@@ -2,4 +2,4 @@
 #
 # Ensure this file is checked in to source control!
 
-gem 'google-api-client', require: 'google/apis/drive_v3'
+gem 'google-apis-drive_v3'
