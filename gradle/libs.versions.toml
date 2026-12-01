@@ -5,7 +5,7 @@ targetSdk = "37"
 minSdk = "24"
 jvmTarget = "18"
 versionCode = "2"
-versionName = "0.0.2"
+versionName = "0.2.0"
 # Plugin verisons
 androidGradlePlugin = "9.4.0"
 kotlin = "2.4.10"
