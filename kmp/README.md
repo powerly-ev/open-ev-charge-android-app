@@ -15,6 +15,7 @@ build: open this folder in the IDE.
 | `core:domain` | Models, and the repository and manager interfaces |
 | `core:database` | `StorageManager`: login, user and app settings, and the cached countries |
 | `core:network` | `KtorClient`: the API client, and its error handling |
+| `core:data` | Repositories, API endpoints and their models |
 | `common:http` | The HTTP engine of each platform |
 | `common:logging` | `AppLog`: the logger for all platforms |
 | `common:platform` | Device info, dispatchers and small functions each platform implements |

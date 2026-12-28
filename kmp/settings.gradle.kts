@@ -54,6 +54,7 @@ include(":shared")
 
 // core
 include(":core:config")
+include(":core:data")
 include(":core:database")
 include(":core:domain")
 include(":core:network")
