@@ -13,8 +13,10 @@ build: open this folder in the IDE.
 | `shared` | The root UI the three apps start |
 | `core:config` | `BuildInfo`: build type, version and secrets |
 | `core:domain` | Models, and the repository and manager interfaces |
+| `core:database` | `StorageManager`: login, user and app settings, and the cached countries |
 | `common:logging` | `AppLog`: the logger for all platforms |
-| `common:platform` | Small functions each platform implements |
+| `common:platform` | Device info, dispatchers and small functions each platform implements |
+| `common:storage` | `Settings`, and `SecureStorage` for the login token |
 
 ## Adding a module
 

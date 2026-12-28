@@ -54,10 +54,12 @@ include(":shared")
 
 // core
 include(":core:config")
+include(":core:database")
 include(":core:domain")
 
 // common
 include(":common:logging")
 include(":common:platform")
+include(":common:storage")
 
 // features
