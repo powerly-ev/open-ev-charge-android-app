@@ -12,7 +12,9 @@ build: open this folder in the IDE.
 | `webApp` | Wasm app |
 | `shared` | The root UI the three apps start |
 | `core:config` | `BuildInfo`: build type, version and secrets |
+| `core:domain` | Models, and the repository and manager interfaces |
 | `common:logging` | `AppLog`: the logger for all platforms |
+| `common:platform` | Small functions each platform implements |
 
 ## Adding a module
 

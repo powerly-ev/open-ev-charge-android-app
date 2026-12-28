@@ -54,8 +54,10 @@ include(":shared")
 
 // core
 include(":core:config")
+include(":core:domain")
 
 // common
 include(":common:logging")
+include(":common:platform")
 
 // features
