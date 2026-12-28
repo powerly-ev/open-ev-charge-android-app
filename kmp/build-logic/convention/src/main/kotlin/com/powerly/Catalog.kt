@@ -21,6 +21,18 @@ internal fun VersionCatalog.library(name: String): Provider<MinimalExternalModul
 internal val VersionCatalog.jvmTarget: JvmTarget
     get() = JvmTarget.fromTarget(version("java-version"))
 
-/** The module's package, ex: `:feature:power-source:details` -> `com.powerly.feature.powersource.details`. */
+/**
+ * The module's package, the same as in the Android app:
+ * - `:core:network` -> `com.powerly.core.network`
+ * - `:common:ui` -> `com.powerly.ui`
+ * - `:feature:main:account` -> `com.powerly.account`
+ * - `:feature:power-source:details` -> `com.powerly.powersource.details`
+ */
 internal val Project.moduleNamespace: String
-    get() = libs.version("project-packageName") + path.replace(':', '.').replace("-", "")
+    get() {
+        val module = path
+            .removePrefix(":common")
+            .removePrefix(":feature")
+            .replace(Regex("^:main(?=:)"), "")
+        return libs.version("project-packageName") + module.replace(':', '.').replace("-", "")
+    }

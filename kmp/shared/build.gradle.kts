@@ -18,7 +18,9 @@ kotlin {
         commonMain.dependencies {
             // core
             implementation(projects.core.config)
-            implementation(projects.core.logging)
+
+            // common
+            implementation(projects.common.logging)
         }
     }
 }

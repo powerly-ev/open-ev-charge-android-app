@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.powerly.core.config.BuildInfo
-import com.powerly.core.logging.AppLog
+import com.powerly.logging.AppLog
 import org.jetbrains.compose.resources.painterResource
 
 import com.powerly.shared.resources.Res

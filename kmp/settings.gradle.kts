@@ -54,8 +54,8 @@ include(":shared")
 
 // core
 include(":core:config")
-include(":core:logging")
 
 // common
+include(":common:logging")
 
 // features

@@ -14,7 +14,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 /**
  * Base setup of every shared module: the Android, iOS and Wasm targets.
  *
- * The Android namespace comes from the module path, ex: `:core:network` -> `com.powerly.core.network`.
+ * `core` and `feature` modules hold common code only, in `src/main/java` and `src/test/java`.
+ * Other modules use the `commonMain`, `androidMain`, `iosMain` and `wasmJsMain` folders.
  */
 class KmpLibraryConventionPlugin : Plugin<Project> {
     @OptIn(ExperimentalWasmDsl::class)
@@ -42,6 +43,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     compilerOptions.jvmTarget.set(libs.jvmTarget)
                     // runs commonTest on the JVM
                     withHostTest { isReturnDefaultValues = true }
+                }
+
+                if (path.startsWith(":core:") || path.startsWith(":feature:")) {
+                    sourceSets.commonMain.configure { kotlin.srcDir("src/main/java") }
+                    sourceSets.commonTest.configure { kotlin.srcDir("src/test/java") }
                 }
 
                 sourceSets.commonTest.dependencies {

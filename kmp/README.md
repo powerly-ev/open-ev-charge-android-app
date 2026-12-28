@@ -12,24 +12,30 @@ build: open this folder in the IDE.
 | `webApp` | Wasm app |
 | `shared` | The root UI the three apps start |
 | `core:config` | `BuildInfo`: build type, version and secrets |
-| `core:logging` | `AppLog`: the logger for all platforms |
+| `common:logging` | `AppLog`: the logger for all platforms |
 
 ## Adding a module
 
 1. Add `include(":core:network")` to `settings.gradle.kts`.
 2. Create `core/network/build.gradle.kts` with the plugins it needs.
-3. Put common code in `src/commonMain/kotlin`, and platform code in `androidMain`, `iosMain` and `wasmJsMain`.
+3. Add the code, in the folders of its group:
+
+| Group | Holds | Folders |
+|---|---|---|
+| `core`, `feature` | Common code only | `src/main/java`, `src/test/java` |
+| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain` |
 
 | Plugin | Adds |
 |---|---|
 | `powerly.kmp.library` | Android, iOS and Wasm targets, and the test libraries |
 | `powerly.kmp.compose` | The above, Compose, lifecycle and `composeResources` |
-| `powerly.kmp.feature` | The above, Koin, serialization, navigation, `core:config` and `core:logging` |
+| `powerly.kmp.feature` | The above, Koin, serialization, navigation, `core:config` and `common:logging` |
 | `powerly.koin` | Koin and its compiler plugin |
 | `powerly.serialization` | Kotlin serialization with JSON |
 | `powerly.buildinfo` | The generated `BuildInfo` object |
 
-The Android namespace is the module path: `:core:network` is `com.powerly.core.network`.
+Packages are the same as in the Android app: `:core:network` is `com.powerly.core.network`, `:common:ui` is
+`com.powerly.ui` and `:feature:main:account` is `com.powerly.account`.
 
 ## Configuration
 

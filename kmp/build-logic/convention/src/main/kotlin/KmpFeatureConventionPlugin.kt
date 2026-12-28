@@ -20,7 +20,7 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
             extensions.configure<KotlinMultiplatformExtension> {
                 sourceSets.commonMain.dependencies {
                     implementation(project(":core:config"))
-                    implementation(project(":core:logging"))
+                    implementation(project(":common:logging"))
                     implementation(libs.library("navigation-compose"))
                     implementation(libs.library("koin-compose"))
                     implementation(libs.library("koin-compose-viewmodel"))
