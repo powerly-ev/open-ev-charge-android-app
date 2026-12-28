@@ -1,6 +1,7 @@
 import com.powerly.AppBuildType
 import com.powerly.GenerateBuildInfo
 import com.powerly.appBuildType
+import com.powerly.appId
 import com.powerly.appVersionCode
 import com.powerly.appVersionName
 import com.powerly.libs
@@ -23,6 +24,7 @@ class BuildInfoConventionPlugin : Plugin<Project> {
                 group = "build"
                 description = "Writes BuildInfo.kt, the build facts and secrets common code needs."
                 packageName.set(moduleNamespace)
+                applicationId.set(appId)
                 buildType.set(type.id)
                 debug.set(type != AppBuildType.RELEASE)
                 test.set(type == AppBuildType.DEBUG)
