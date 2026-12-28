@@ -12,6 +12,7 @@ build: open this folder in the IDE.
 | `webApp` | Wasm app |
 | `shared` | The root UI the three apps start |
 | `core:config` | `BuildInfo`: build type, version and secrets |
+| `core:logging` | `AppLog`: the logger for all platforms |
 
 ## Adding a module
 
@@ -23,7 +24,7 @@ build: open this folder in the IDE.
 |---|---|
 | `powerly.kmp.library` | Android, iOS and Wasm targets, and the test libraries |
 | `powerly.kmp.compose` | The above, Compose, lifecycle and `composeResources` |
-| `powerly.kmp.feature` | The above, Koin, serialization, navigation and `core:config` |
+| `powerly.kmp.feature` | The above, Koin, serialization, navigation, `core:config` and `core:logging` |
 | `powerly.koin` | Koin and its compiler plugin |
 | `powerly.serialization` | Kotlin serialization with JSON |
 | `powerly.buildinfo` | The generated `BuildInfo` object |
@@ -45,3 +46,10 @@ Each file is read from this folder first, then from the parent folder.
 `BuildInfo` follows the requested task, so build one build type per run. `assemble` counts as debug.
 
 Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
+
+## Logging
+
+`AppLog.i(TAG, "message")` writes to logcat, the iOS system log or the browser console.
+
+- `AppLog.minLevel` drops lower levels. It is `VERBOSE` in debug and preRelease, and `NONE` in release.
+- `AppLog.mutedTags` drops the lines of the given tags.

@@ -15,14 +15,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.powerly.core.config.BuildInfo
+import com.powerly.core.logging.AppLog
 import org.jetbrains.compose.resources.painterResource
 
 import com.powerly.shared.resources.Res
 import com.powerly.shared.resources.compose_multiplatform
 
+private const val TAG = "App"
+
 @Composable
 @Preview
 fun App() {
+    LaunchedEffect(Unit) {
+        AppLog.i(TAG, "started ${BuildInfo.VERSION_NAME} (${BuildInfo.BUILD_TYPE})")
+    }
+
     MaterialTheme {
         var showContent by remember { mutableStateOf(false) }
         Column(
