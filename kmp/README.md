@@ -18,9 +18,11 @@ build: open this folder in the IDE.
 | `core:data` | Repositories, API endpoints and their models |
 | `common:http` | The HTTP engine of each platform |
 | `common:logging` | `AppLog`: the logger for all platforms |
+| `common:navigation` | `AppRoutes`: the screens of the app |
 | `common:platform` | Device info, dispatchers and small functions each platform implements |
 | `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
 | `common:storage` | `Settings`, and `SecureStorage` for the login token |
+| `common:ui` | `AppTheme`, and the shared components, containers, dialogs and screens |
 
 ## Adding a module
 
@@ -60,6 +62,7 @@ They are in `common/resources/src/commonMain/composeResources`. Android code cha
 - Apostrophes and quotes are written as they are, without `\`.
 - Vector images take hex colors only, not `@color/...`.
 
+`AppTheme(language)` sets the app language.
 
 ## Configuration
 

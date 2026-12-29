@@ -21,6 +21,7 @@ kotlin {
 
             // common
             implementation(projects.common.logging)
+            implementation(projects.common.ui)
         }
     }
 }

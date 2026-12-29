@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.powerly.core.config.BuildInfo
 import com.powerly.logging.AppLog
+import com.powerly.ui.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 
 import com.powerly.shared.resources.Res
@@ -30,7 +31,7 @@ fun App() {
         AppLog.i(TAG, "started ${BuildInfo.VERSION_NAME} (${BuildInfo.BUILD_TYPE})")
     }
 
-    MaterialTheme {
+    AppTheme {
         var showContent by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier

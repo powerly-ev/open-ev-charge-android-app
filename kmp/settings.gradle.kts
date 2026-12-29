@@ -62,8 +62,10 @@ include(":core:network")
 // common
 include(":common:http")
 include(":common:logging")
+include(":common:navigation")
 include(":common:platform")
 include(":common:resources")
 include(":common:storage")
+include(":common:ui")
 
 // features
