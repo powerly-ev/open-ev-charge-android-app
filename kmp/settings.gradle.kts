@@ -60,6 +60,13 @@ include(":core:domain")
 include(":core:network")
 
 // common
+include(":feature:main:account")
+include(":feature:main:orders")
+include(":feature:power-source:charging")
+include(":feature:power-source:details")
+include(":feature:splash")
+include(":feature:user")
+include(":feature:vehicles")
 include(":common:http")
 include(":common:logging")
 include(":common:navigation")

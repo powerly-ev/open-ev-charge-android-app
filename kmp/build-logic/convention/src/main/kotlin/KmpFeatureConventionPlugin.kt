@@ -6,9 +6,10 @@ import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
- * Setup of a feature module: Compose, Koin, serialization and navigation.
+ * Setup of a feature module: Compose, Koin, serialization, navigation, and the project modules every
+ * feature uses.
  *
- * Other project modules a feature uses are declared in its own build file.
+ * Other project modules are declared in the feature's own build file.
  */
 class KmpFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -20,7 +21,10 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
             extensions.configure<KotlinMultiplatformExtension> {
                 sourceSets.commonMain.dependencies {
                     implementation(project(":core:config"))
+                    implementation(project(":core:domain"))
+                    implementation(project(":core:network"))
                     implementation(project(":common:logging"))
+                    implementation(project(":common:ui"))
                     implementation(libs.library("navigation-compose"))
                     implementation(libs.library("koin-compose"))
                     implementation(libs.library("koin-compose-viewmodel"))

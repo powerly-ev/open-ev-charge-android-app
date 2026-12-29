@@ -16,6 +16,13 @@ build: open this folder in the IDE.
 | `core:database` | `StorageManager`: login, user and app settings, and the cached countries |
 | `core:network` | `KtorClient`: the API client, and its error handling |
 | `core:data` | Repositories, API endpoints and their models |
+| `feature:main:account` | Account tab, profile, invite and language |
+| `feature:main:orders` | Active and past charging sessions |
+| `feature:power-source:charging` | Starting a charge, the running session and the feedback |
+| `feature:power-source:details` | Station details, photos, reviews and the how-to |
+| `feature:splash` | Splash and the update screen |
+| `feature:user` | Welcome, login and registration |
+| `feature:vehicles` | The user's vehicles |
 | `common:http` | The HTTP engine of each platform |
 | `common:logging` | `AppLog`: the logger for all platforms |
 | `common:navigation` | `AppRoutes`: the screens of the app |
@@ -33,13 +40,13 @@ build: open this folder in the IDE.
 | Group | Holds | Folders |
 |---|---|---|
 | `core`, `feature` | Common code only | `src/main/java`, `src/test/java` |
-| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain` |
+| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain`, and `skikoMain` in `common:ui` for iOS and web together |
 
 | Plugin | Adds |
 |---|---|
 | `powerly.kmp.library` | Android, iOS and Wasm targets, and the test libraries |
 | `powerly.kmp.compose` | The above, Compose, lifecycle and `composeResources` |
-| `powerly.kmp.feature` | The above, Koin, serialization, navigation, `core:config` and `common:logging` |
+| `powerly.kmp.feature` | The above, Koin, serialization, navigation, `core:config`, `core:domain`, `core:network`, `common:logging` and `common:ui` |
 | `powerly.koin` | Koin and its compiler plugin |
 | `powerly.serialization` | Kotlin serialization with JSON |
 | `powerly.buildinfo` | The generated `BuildInfo` object |
