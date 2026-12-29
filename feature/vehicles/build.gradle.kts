@@ -1,17 +1,12 @@
-import com.powerly.MyProject
-
 plugins {
-    alias(libs.plugins.powerly.feature)
-    alias(libs.plugins.powerly.koin)
-    alias(libs.plugins.powerly.serialization)
-    alias(libs.plugins.powerly.test)
+    alias(libs.plugins.powerly.kmp.feature)
 }
 
-android {
-    namespace = "${MyProject.NAMESPACE}.vehicles"
-}
-
-dependencies {
-    implementation(projects.core.data)
-    implementation(libs.kotlinx.datetime)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.data)
+            implementation(libs.kotlinx.datetime)
+        }
+    }
 }

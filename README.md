@@ -3,7 +3,7 @@
   <img src="screenshots/logo.png" alt="Powerly Logo" width="120" />
 </p>
 
-<h1 align="center">Open EV Charge — Android App</h1>
+<h1 align="center">Open EV Charge — Android, iOS & Web App</h1>
 <p align="center">⚡Powerly EV charging app — manage chargers, enable peer-to-peer sharing, integrate payments, and launch your smart energy services, all powered by the Powerly platform.</p>
 
 ---
@@ -32,7 +32,7 @@
 ## 🌐 About Powerly & Vision
 
 **Powerly** is an open-source EV charging platform designed to make electric mobility accessible, scalable, and customizable.  
-This Android app is part of that ecosystem, allowing businesses, fleet operators, municipalities, and individuals to launch **branded EV charging apps** in minutes.
+This app is part of that ecosystem, allowing businesses, fleet operators, municipalities, and individuals to launch **branded EV charging apps** in minutes.
 
 🔌 Supports **open protocols** like **OCPP** and **OCPI**, ensuring seamless charger compatibility, roaming, and backend integrations.  
 🌍 Features include **AI site planning**, **fleet tools**, **real-time analytics**, and **P2P charging** (share your private charger with others).
@@ -68,16 +68,16 @@ This Android app is part of that ecosystem, allowing businesses, fleet operators
 **Architecture:** Clean Architecture with MVVM
 
 **Languages & Tools:**
-- Kotlin
-- Jetpack Compose
-- Retrofit / OkHttp
+- Kotlin Multiplatform
+- Compose Multiplatform
+- Ktor
 - Coroutines
-- Room / Local persistence
+- Multiplatform Settings for local persistence
 - Koin for dependency injection
-- Google Maps SDK
+- Google Maps on Android and iOS, MapLibre on web
 - Fastlane & GitHub Actions (CI/CD)
 
-📚 For a deeper dive into modules, layering, build variants, and testing, see the [Architecture Guide](docs/architecture.md).
+📚 For a deeper dive into modules, layering, build variants, and testing, see the [Architecture Guide](docs/architecture.md). For the modules and the setup of each platform, see the [Kotlin Multiplatform Guide](docs/kmp.md).
 
 ---
 
@@ -92,8 +92,8 @@ Before building the project, make sure the following environment and configurati
 The project includes two build flavors:
 
 - **`default`** – a build **without Firebase**.
-- **`gms`** – includes Google services (Crashlytics, Analytics, Messaging).
-    - ✅ Requires a Firebase project and a `google-services.json` file placed in the `app/` directory.
+- **`gms`** – includes Google services (Crashlytics, Messaging).
+    - ✅ Requires a Firebase project and a `google-services.json` file placed in the `androidApp/src/gms/` directory.
 
 #### 📦 Build Variants
 
@@ -118,7 +118,9 @@ Each file must define the following keys:
 PLACES_API_KEY=your_google_places_api_key        # required for map functionality
 STRIP_PUBLISHABLE_KEY=your_stripe_publishable_key # required for payments
 API_BASE_URL=https://api.example.com             # base URL for test or production
-API_API_KEY=your_api_key                         # API key for test or production
+API_KEY=your_api_key                             # API key for test or production
+PUSHER_HOST=your_pusher_host                      # required for live charging updates
+PUSHER_APP_KEY=your_pusher_app_key                # required for live charging updates
 PRIVACY_POLICY_URL=https://example.com/privacy   # optional
 TERMS_AND_CONDITIONS_URL=https://example.com/terms # optional
 SUPPORT_NUMBER=" "                       # optional
@@ -157,7 +159,7 @@ cd open-ev-charge-android-app
 
 2. **Add configuration files:**
 
-- Place `google-services.json` in the `app/` directory (for `gms` flavor).
+- Place `google-services.json` in the `androidApp/src/gms/` directory (for `gms` flavor).
 - Add `secrets.debug.properties` and `secrets.production.properties` to the project root.
 - Fill `local.properties` with package name and signing credentials (if required).
 
@@ -176,10 +178,14 @@ You can build any combination using Gradle tasks:
 Example:
 
 ```bash
-./gradlew assembleDefaultDebug
+./gradlew :androidApp:assembleDefaultDebug
 ```
 
-5. **Run the app** on an emulator or device from Android Studio, or install the APK from `app/build/outputs/apk/`.
+5. **Run the app** on an emulator or device from Android Studio, or install the APK from `androidApp/build/outputs/apk/`.
+
+6. **iOS:** open `iosApp/iosApp.xcodeproj` in Xcode on a Mac, and set `TEAM_ID` in `iosApp/Configuration/Local.xcconfig`. The packages to add are in the [Kotlin Multiplatform Guide](docs/kmp.md).
+
+7. **Web:** run `./gradlew :webApp:wasmJsBrowserDevelopmentRun`.
 
 ---
 
@@ -210,7 +216,7 @@ See [LICENSE](LICENSE) for more information.
 
 - 🌐 Website: [https://www.powerly.app](https://www.powerly.app)
 - 📘 API Docs: [https://api.powerly.app/docs/](https://api.powerly.app/docs/)
-- 📱 iOS App: [https://github.com/powerly-ev/open-ev-charge-ios-app](https://github.com/powerly-ev/open-ev-charge-ios-app)
+- 📱 Native iOS App: [https://github.com/powerly-ev/open-ev-charge-ios-app](https://github.com/powerly-ev/open-ev-charge-ios-app)
 - 🛠 Powerly Open Source: [https://www.powerly.app/open-source/](https://www.powerly.app/open-source/)
 
 ---

@@ -1,10 +1,10 @@
 package com.powerly.user.presentation.email.password.reset
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.powerly.ui.util.BackHandler
 import com.powerly.user.presentation.email.EmailLoginViewModel
 import kotlinx.coroutines.launch
 
@@ -53,5 +53,3 @@ internal fun EmailPasswordResetScreen(
         }
     )
 }
-
-

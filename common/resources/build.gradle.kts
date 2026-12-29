@@ -1,13 +1,8 @@
-import com.powerly.MyProject
-
 plugins {
-    alias(libs.plugins.powerly.library)
+    alias(libs.plugins.powerly.kmp.compose)
 }
 
-dependencies {
-    implementation(libs.material)
-}
-
-android {
-    namespace = "${MyProject.NAMESPACE}.resources"
+compose.resources {
+    // read as com.powerly.resources.Res
+    packageOfResClass = "com.powerly.resources"
 }

@@ -8,7 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.powerly.ui.dialogs.languages.LanguagesDialogContent
 import com.powerly.ui.dialogs.loading.LoadingDialog
 import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun LanguagesDialog(

@@ -1,14 +1,14 @@
 package com.powerly.core.network
 
-import android.util.Log
+import com.powerly.core.config.BuildInfo
 import com.powerly.core.database.StorageManager
 import com.powerly.core.network.api.FlexibleBooleanSerializer
+import com.powerly.logging.AppLog
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.DefaultRequest
+import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.logging.DEFAULT
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
@@ -20,26 +20,19 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import org.koin.core.annotation.Single
-import java.util.concurrent.TimeUnit
 
 
 @Single
 class KtorClient(
     private val deviceHelper: DeviceHelper,
     private val storageManager: StorageManager,
-    // Injectable so tests can supply a MockEngine; production keeps the OkHttp engine.
-    engine: HttpClientEngine = OkHttp.create {
-        config {
-            connectTimeout(60, TimeUnit.SECONDS)
-            readTimeout(60, TimeUnit.SECONDS)
-        }
-    }
+    engine: HttpClientEngine
 ) {
 
     val client: HttpClient
 
     init {
-        Log.v(TAG, "init..")
+        AppLog.v(TAG, "init..")
         client = HttpClient(engine) {
             expectSuccess = true
 
@@ -63,23 +56,16 @@ class KtorClient(
 
             // ✅ Logging (similar to HttpLoggingInterceptor)
             install(Logging) {
-                if (BuildConfig.DEBUG) {
-                    level = LogLevel.ALL
-                    logger = object : Logger {
-                        override fun log(message: String) {
-                            val maxLogLength = 4000
-                            val chunks = message.length / maxLogLength
+                level = if (BuildInfo.DEBUG) LogLevel.ALL else LogLevel.NONE
+                logger = object : Logger {
+                    override fun log(message: String) = AppLog.i("Ktor", message)
+                }
+            }
 
-                            for (i in 0..chunks) {
-                                val start = i * maxLogLength
-                                val end = minOf(start + maxLogLength, message.length)
-                                Log.i("Ktor", message.substring(start, end))
-                            }
-                        }
-                    }
-                } else {
-                    level = LogLevel.NONE
-                    logger = Logger.DEFAULT
+            // On web a failed connection is an Error, which `catch (e: Exception)` misses
+            HttpResponseValidator {
+                handleResponseExceptionWithRequest { cause, _ ->
+                    if (cause !is Exception) throw Exception(cause.message, cause)
                 }
             }
 
@@ -90,7 +76,7 @@ class KtorClient(
                 header("App-Type", deviceHelper.appType.toString())
                 header("App-Version", deviceHelper.appVersion)
                 header("Device-Type", deviceHelper.deviceType.toString())
-                header("Device-Model", deviceHelper.deviceModel())
+                header("Device-Model", deviceHelper.deviceModel)
                 header("Device-Version", deviceHelper.deviceVersion)
                 contentType(ContentType.Application.Json)
             }

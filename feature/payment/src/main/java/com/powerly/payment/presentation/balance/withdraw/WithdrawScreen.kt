@@ -8,10 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.powerly.core.domain.model.ApiStatus
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.dialog_ok
+import com.powerly.resources.wallet_policy
+import com.powerly.resources.wallet_policy_terms
+import com.powerly.resources.wallet_withdraw_failed
+import com.powerly.resources.wallet_withdraw_successful
 import com.powerly.ui.dialogs.alert.AlertDialogProperties
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.alert.rememberAlertDialogState
@@ -19,13 +22,14 @@ import com.powerly.ui.dialogs.rememberMyDialogState
 import com.powerly.ui.dialogs.webview.WebViewDialog
 import com.powerly.ui.dialogs.webview.WebViewPage
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun WithdrawScreen(
     viewModel: WithdrawViewModel,
     onClose: () -> Unit,
 ) {
-    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val paymentDialog = rememberAlertDialogState()
     val screenState = remember { viewModel.screenState }
@@ -44,12 +48,12 @@ internal fun WithdrawScreen(
                 screenState.loading = it is ApiStatus.Loading
                 when (it) {
                     is ApiStatus.Error -> paymentDialog.show(
-                        title = context.getString(R.string.wallet_withdraw_failed),
+                        title = getString(Res.string.wallet_withdraw_failed),
                         message = it.msg.value
                     )
 
                     is ApiStatus.Success -> paymentDialog.show(
-                        title = context.getString(R.string.wallet_withdraw_successful),
+                        title = getString(Res.string.wallet_withdraw_successful),
                         message = it.data.value
                     )
 
@@ -63,9 +67,9 @@ internal fun WithdrawScreen(
         coroutineScope.launch {
             val url = viewModel.getUserAgreementLink(type) ?: return@launch
             val title = if (type == 1) {
-                context.getString(R.string.wallet_policy)
+                getString(Res.string.wallet_policy)
             } else {
-                context.getString(R.string.wallet_policy_terms)
+                getString(Res.string.wallet_policy_terms)
             }
             webViewPage = WebViewPage(
                 url = url,
@@ -82,7 +86,7 @@ internal fun WithdrawScreen(
 
     MyAlertDialog(
         state = paymentDialog,
-        positiveButton = stringResource(R.string.dialog_ok),
+        positiveButton = stringResource(Res.string.dialog_ok),
         properties = AlertDialogProperties(
             type = AlertDialogProperties.MODAL_DIALOG
         )

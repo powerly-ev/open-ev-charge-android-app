@@ -1,12 +1,11 @@
 package com.powerly.scan.presentation
 
-import android.view.View
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,28 +14,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
-import com.google.zxing.BarcodeFormat
-import com.journeyapps.barcodescanner.DecoratedBarcodeView
-import com.journeyapps.barcodescanner.DefaultDecoderFactory
-import com.powerly.resources.R
+import com.powerly.logging.AppLog
+import com.powerly.resources.Res
+import com.powerly.resources.camera_permission_message
+import com.powerly.resources.flash_off
+import com.powerly.resources.flash_on
+import com.powerly.resources.scan_qr_code
 import com.powerly.ui.components.ButtonText
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
@@ -46,6 +41,13 @@ import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import com.powerly.ui.util.OnLifecycleEvent
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.ncgroup.kscan.BarcodeFormat
+import org.ncgroup.kscan.BarcodeResult
+import org.ncgroup.kscan.ScannerController
+import org.ncgroup.kscan.ScannerView
 
 private const val TAG = "ScannerScreen"
 
@@ -56,8 +58,8 @@ private fun ScannerScreenPreview() {
         ScannerScreenContent(
             showScanner = { true },
             onRequestCamera = {},
-            title = R.string.scan_qr_code,
-            onScan = { _, _ -> }
+            title = Res.string.scan_qr_code,
+            onScan = {}
         )
     }
 }
@@ -66,15 +68,17 @@ private fun ScannerScreenPreview() {
 @Composable
 fun ScannerScreenContent(
     screenState: ScreenState = rememberScreenState(),
-    @StringRes title: Int,
+    title: StringResource,
     showScanner: () -> Boolean,
+    scanned: () -> Boolean = { false },
     onRequestCamera: () -> Unit,
-    onScan: (DecoratedBarcodeView?, String) -> Unit,
+    onScan: (String) -> Unit,
+    onScannerError: () -> Unit = {},
 ) {
     MyScreen(
         header = {
             DialogHeader(
-                title = stringResource(id = title),
+                title = stringResource(title),
                 closeIcon = null
             )
         },
@@ -85,8 +89,11 @@ fun ScannerScreenContent(
                 MaterialTheme.colorScheme.background
             )
         ) {
-            if (showScanner()) SectionScanner(
-                onScan = onScan
+            // closes the camera after the scan
+            if (scanned()) Spacer(Modifier.fillMaxSize())
+            else if (showScanner()) SectionScanner(
+                onScan = onScan,
+                onError = onScannerError
             )
             else SectionCameraPermission(
                 onRequestCamera = onRequestCamera
@@ -97,43 +104,29 @@ fun ScannerScreenContent(
 
 @Composable
 private fun SectionScanner(
-    onScan: (DecoratedBarcodeView?, String) -> Unit
+    onScan: (String) -> Unit,
+    onError: () -> Unit
 ) {
-    var flashOn by remember { mutableStateOf(false) }
-    var barcodeView by remember {
-        mutableStateOf<DecoratedBarcodeView?>(null)
-    }
+    val controller = remember { ScannerController() }
+
     OnLifecycleEvent { _, event ->
-        when (event) {
-            Lifecycle.Event.ON_PAUSE -> {
-                barcodeView.release()
-                flashOn = false
-            }
-
-            Lifecycle.Event.ON_RESUME -> {
-                barcodeView?.resume()
-            }
-
-            else -> {}
-        }
+        if (event == Lifecycle.Event.ON_PAUSE) controller.setTorch(false)
     }
 
     Box {
-        val preview = isPreview()
-        AndroidView(
-            factory = { context ->
-                DecoratedBarcodeView(context).apply {
-                    if (preview.not()) barcodeView = this
-                    statusView.visibility = View.GONE
-                    viewFinder.setLaserVisibility(false)
-                    viewFinder.setMaskColor(android.R.color.transparent)
+        if (isPreview().not()) ScannerView(
+            codeTypes = listOf(BarcodeFormat.FORMAT_QR_CODE),
+            scannerController = controller,
+            result = { result ->
+                when (result) {
+                    is BarcodeResult.OnSuccess -> {
+                        controller.setTorch(false)
+                        onScan(result.barcode.data.trim())
+                    }
 
-                    val formats = listOf(BarcodeFormat.QR_CODE)
-                    decoderFactory = DefaultDecoderFactory(formats)
-                    decodeContinuous { result ->
-                        result.text?.trim()?.let { code ->
-                            onScan(barcodeView, code)
-                        }
+                    is BarcodeResult.OnFailed -> {
+                        AppLog.e(TAG, "scan failed", result.exception)
+                        onError()
                     }
                 }
             }
@@ -149,12 +142,8 @@ private fun SectionScanner(
         )
 
         ButtonFlash(
-            flashOn = { flashOn },
-            onToggle = {
-                flashOn = flashOn.not()
-                if (flashOn) barcodeView?.setTorchOn()
-                else barcodeView?.setTorchOff()
-            }
+            flashOn = { controller.torchEnabled },
+            onToggle = { controller.setTorch(controller.torchEnabled.not()) }
         )
     }
 }
@@ -172,8 +161,8 @@ private fun BoxScope.ButtonFlash(
             .zIndex(2f)
             .clickable(onClick = onToggle),
         painter = painterResource(
-            id = if (flashOn()) R.drawable.flash_on
-            else R.drawable.flash_off
+            if (flashOn()) Res.drawable.flash_on
+            else Res.drawable.flash_off
         ),
         contentDescription = "",
         tint = Color.White
@@ -191,7 +180,7 @@ private fun SectionCameraPermission(
         contentAlignment = Alignment.Center
     ) {
         ButtonText(
-            text = stringResource(id = R.string.camera_permission_message),
+            text = stringResource(Res.string.camera_permission_message),
             background = MaterialTheme.colorScheme.secondary,
             color = MyColors.white,
             onClick = onRequestCamera
@@ -253,9 +242,4 @@ private fun QrCodeFrame(
             style = Stroke(stroke.value)
         )
     }
-}
-
-fun DecoratedBarcodeView?.release() {
-    this?.pause()
-    this?.setTorchOff()
 }

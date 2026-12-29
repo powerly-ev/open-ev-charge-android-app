@@ -1,7 +1,7 @@
 package com.powerly.user.domain.use_case
 
+import com.powerly.core.domain.manager.ReminderManager
 import com.powerly.core.domain.repository.AppRepository
-import com.powerly.user.reminder.ReminderManager
 import org.koin.core.annotation.Single
 
 /**

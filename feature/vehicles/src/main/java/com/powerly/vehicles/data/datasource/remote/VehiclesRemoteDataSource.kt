@@ -1,5 +1,6 @@
 package com.powerly.vehicles.data.datasource.remote
 
+import com.powerly.core.data.api.ApiEndpoints
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.map
 import com.powerly.core.domain.model.powerly.Vehicle
@@ -9,7 +10,6 @@ import com.powerly.core.network.KtorClient
 import com.powerly.core.network.api.ApiResponse
 import com.powerly.core.network.safeApiAction
 import com.powerly.core.network.safeApiCall
-import com.powerly.core.data.api.ApiEndpoints
 import com.powerly.vehicles.data.model.VehicleAddBody
 import com.powerly.vehicles.data.model.dto.VehicleDto
 import com.powerly.vehicles.data.model.dto.VehicleMakerDto

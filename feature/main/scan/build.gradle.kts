@@ -1,18 +1,11 @@
-import com.powerly.MyProject
-
 plugins {
-    alias(libs.plugins.powerly.feature)
-    alias(libs.plugins.powerly.koin)
-    alias(libs.plugins.powerly.test)
+    alias(libs.plugins.powerly.kmp.feature)
 }
 
-android {
-    namespace = "${MyProject.NAMESPACE}.scan"
-}
-
-dependencies {
-
-    //For QR code scanner
-    implementation(libs.zxing.android) { isTransitive = false }
-    implementation(libs.zxing.core)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.kscan)
+        }
+    }
 }

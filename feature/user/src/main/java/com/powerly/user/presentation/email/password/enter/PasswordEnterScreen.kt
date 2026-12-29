@@ -6,14 +6,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalAutofillManager
-import androidx.compose.ui.res.stringResource
-import com.powerly.user.presentation.email.EmailLoginViewModel
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.login_email_password_forget
+import com.powerly.resources.login_email_password_forget_msg
+import com.powerly.resources.no
+import com.powerly.resources.yes
 import com.powerly.ui.dialogs.alert.AlertDialogProperties
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.alert.rememberAlertDialogState
 import com.powerly.user.domain.model.LoginResult
+import com.powerly.user.presentation.email.EmailLoginViewModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "PasswordEnterScreen"
 
@@ -57,10 +61,10 @@ internal fun EmailPasswordEnterScreen(
 
     MyAlertDialog(
         state = forgetPasswordDialog,
-        title = stringResource(R.string.login_email_password_forget),
-        message = stringResource(R.string.login_email_password_forget_msg, email),
-        positiveButton = stringResource(R.string.yes),
-        negativeButton = stringResource(R.string.no),
+        title = stringResource(Res.string.login_email_password_forget),
+        message = stringResource(Res.string.login_email_password_forget_msg, email),
+        positiveButton = stringResource(Res.string.yes),
+        negativeButton = stringResource(Res.string.no),
         positiveButtonClick = ::forgetPassword,
         properties = AlertDialogProperties(showClose = true)
     )

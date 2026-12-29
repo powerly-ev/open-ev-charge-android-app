@@ -1,22 +1,24 @@
 package com.powerly.payment.presentation.balance.add
 
-import android.util.Log
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.powerly.core.domain.repository.UserRepository
-import com.powerly.payment.domain.model.StripCard
 import com.powerly.core.domain.model.Message
-import com.powerly.payment.PaymentManager
+import com.powerly.core.domain.repository.UserRepository
+import com.powerly.logging.AppLog
 import com.powerly.payment.domain.model.BalanceRefillStatus
+import com.powerly.payment.domain.model.StripCard
 import com.powerly.payment.domain.repository.BalanceRepository
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.payment_failed
+import com.powerly.stripe.PaymentManager
+import com.powerly.stripe.PaymentResult
 import com.powerly.ui.dialogs.alert.initAlertDialogState
-import com.stripe.android.payments.paymentlauncher.PaymentResult
+import io.ktor.http.parseQueryString
+import kotlin.coroutines.resume
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.jetbrains.compose.resources.getString
 import org.koin.core.annotation.KoinViewModel
-import kotlin.coroutines.resume
 
 @KoinViewModel
 class AddBalanceViewModel(
@@ -65,32 +67,29 @@ class AddBalanceViewModel(
     private suspend fun authenticatePayment(
         redirectUrl: String,
         message: Message
-    ): Boolean = suspendCancellableCoroutine { continuation ->
-        val clientSecret = redirectUrl.toUri()
-            .getQueryParameter("payment_intent_client_secret")
-            .orEmpty()
-        Log.v(TAG, " clientSecret - $clientSecret")
-        paymentManager.handleNextActionForPayment(
-            clientSecret = clientSecret,
-            onResult = {
-                when (it) {
-                    is PaymentResult.Canceled -> {
-                        val msg = paymentManager.appContext.getString(R.string.payment_failed)
-                        paymentFailureDialog.show(msg)
-                        continuation.resume(false)
-                    }
-
-                    is PaymentResult.Failed -> {
-                        paymentFailureDialog.show(it.throwable.message.orEmpty())
-                        continuation.resume(false)
-                    }
-
-                    is PaymentResult.Completed -> {
-                        continuation.resume(true)
-                    }
-                }
+    ): Boolean {
+        val query = redirectUrl.substringAfter('?', "").substringBefore('#')
+        val clientSecret = parseQueryString(query)["payment_intent_client_secret"].orEmpty()
+        AppLog.v(TAG, " clientSecret - $clientSecret")
+        val result = suspendCancellableCoroutine<PaymentResult> { continuation ->
+            paymentManager.handleNextActionForPayment(
+                clientSecret = clientSecret,
+                onResult = { if (continuation.isActive) continuation.resume(it) }
+            )
+        }
+        return when (result) {
+            is PaymentResult.Canceled -> {
+                paymentFailureDialog.show(getString(Res.string.payment_failed))
+                false
             }
-        )
+
+            is PaymentResult.Failed -> {
+                paymentFailureDialog.show(result.message)
+                false
+            }
+
+            is PaymentResult.Completed -> true
+        }
     }
 
     companion object {

@@ -1,19 +1,18 @@
 package com.powerly.home.presentation.map
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.powerly.ui.util.ActivityResultState
-import com.powerly.ui.util.PermissionsState
+import com.powerly.core.domain.manager.UserLocationManager
 import com.powerly.core.domain.model.SourcesStatus
-import com.powerly.core.domain.repository.PowerSourceRepository
 import com.powerly.core.domain.model.location.Target
 import com.powerly.core.domain.model.powerly.PowerSource
-import com.powerly.core.domain.manager.UserLocationManager
+import com.powerly.core.domain.repository.PowerSourceRepository
 import com.powerly.home.domain.use_case.LocationServicesUseCase
+import com.powerly.logging.AppLog
 import com.powerly.ui.map.initMapViewState
+import com.powerly.ui.util.PermissionsState
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
@@ -58,7 +57,7 @@ class MyMapViewModel(
 
     suspend fun loadNearPowerSources() {
         val target = userLocation.value ?: return
-        Log.v(TAG, "loadNearPowerSources - ($target.latitude, $target.longitude)")
+        AppLog.v(TAG, "loadNearPowerSources - ($target)")
         powerSourcesMap.clear()
         nearPowerSources.clear()
         val result = powerSourceRepository.getNearPowerSources(target.latitude, target.longitude)
@@ -86,14 +85,12 @@ class MyMapViewModel(
 
     fun requestLocationServices(
         permissionsState: PermissionsState,
-        activityResult: ActivityResultState,
         requestManually: Boolean = false,
         onAllowed: () -> Unit
     ) {
         viewModelScope.launch {
             locationServicesUseCase(
                 permissionsState = permissionsState,
-                activityResult = activityResult,
                 requestManually = requestManually,
                 onAllowed = onAllowed
             )
@@ -101,7 +98,7 @@ class MyMapViewModel(
     }
 
     suspend fun initMap() {
-        Log.i(TAG, "initMap")
+        AppLog.i(TAG, "initMap")
         mapState.locationEnabled.value = true
         val location = locationManager.requestLocation(forceUpdate = true)
         if (location != null) {

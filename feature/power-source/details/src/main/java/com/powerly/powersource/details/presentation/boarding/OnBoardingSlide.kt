@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import com.powerly.ui.components.MyIcon
 import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.theme.AppTheme
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 @Preview(locale = "ar")
 @Composable
@@ -59,7 +60,7 @@ internal fun OnBoardingSlide(
                 Image(
                     modifier = modifier,
                     contentScale = ContentScale.Fit,
-                    painter = painterResource(id = item.image),
+                    painter = painterResource(item.image),
                     contentDescription = item.title.text
                 )
             }
@@ -93,7 +94,7 @@ internal fun OnBoardingSlide(
 
 @Composable
 private fun inlineContent(
-    icons: List<Int>
+    icons: List<DrawableResource>
 ): Map<String, InlineTextContent> {
     val map = mutableMapOf<String, InlineTextContent>()
     icons.forEachIndexed { index, icon ->

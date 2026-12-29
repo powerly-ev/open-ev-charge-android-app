@@ -11,7 +11,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.powerly.core.domain.model.powerly.Media
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.logo
 import com.powerly.ui.components.NetworkImage
 import com.powerly.ui.components.SlidingCarousel
 import com.powerly.ui.screen.MyScreen
@@ -69,7 +70,7 @@ internal fun MediaScreenContent(
 private fun ItemMedia(media: Media) {
     NetworkImage(
         src = media.url,
-        placeHolder = R.drawable.logo,
+        placeHolder = Res.drawable.logo,
         description = media.title,
         modifier = Modifier
             .fillMaxWidth()

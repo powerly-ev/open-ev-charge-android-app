@@ -1,43 +1,48 @@
 package com.powerly.main
 
-import android.util.Log
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
+import com.powerly.logging.AppLog
 import com.powerly.navigation.AppRoutes
 import com.powerly.navigation.Route
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.account
+import com.powerly.resources.cart
+import com.powerly.resources.home
+import com.powerly.resources.orders
+import com.powerly.resources.scan
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 
 internal sealed class MainTab(
     val route: Route,
-    @StringRes val title: Int,
-    @DrawableRes val icon: Int,
+    val title: StringResource,
+    val icon: DrawableResource,
 ) {
     data object Home : MainTab(
         AppRoutes.Navigation.Home,
-        R.string.home,
-        R.drawable.home
+        Res.string.home,
+        Res.drawable.home
     )
 
     data object Scan : MainTab(
         AppRoutes.Navigation.Scan,
-        R.string.scan,
-        R.drawable.scan
+        Res.string.scan,
+        Res.drawable.scan
     )
 
     data object Orders : MainTab(
         AppRoutes.Navigation.Orders(),
-        R.string.orders,
-        R.drawable.cart
+        Res.string.orders,
+        Res.drawable.cart
     )
 
     data object Account : MainTab(
         AppRoutes.Navigation.Account,
-        R.string.account,
-        R.drawable.account
+        Res.string.account,
+        Res.drawable.account
     )
 }
 
@@ -62,7 +67,7 @@ internal fun NavHostController.navigateToTab(
     destination: Route,
     current: Route? = null
 ) {
-    Log.i("NavigationScreen", "navigateToTab: $destination")
+    AppLog.i("NavigationScreen", "navigateToTab: $destination")
     // don't do anything if the destination is the same
     if (destination == current) return
     // if user at Map screen and tabbed on Home icon, just pop back stack

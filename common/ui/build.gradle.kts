@@ -1,51 +1,59 @@
-import com.powerly.MyProject
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
-    alias(libs.plugins.powerly.library)
-    alias(libs.plugins.powerly.compose)
+    alias(libs.plugins.powerly.kmp.compose)
+    alias(libs.plugins.powerly.koin)
 }
 
-android {
-    namespace = "${MyProject.NAMESPACE}.ui"
-}
+kotlin {
+    // skikoMain: code shared by iOS and web
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("skiko") {
+                withIos()
+                withWasmJs()
+            }
+        }
+    }
 
-dependencies {
-    // Foundational deps (mirrors what powerly.feature bundles for feature modules,
-    // minus common/ui itself which would be self-circular).
-    implementation(projects.common.navigation)
-    implementation(projects.common.resources)
-    implementation(projects.core.domain)
-    implementation(projects.core.network)
-    implementation(projects.core.managers)
+    sourceSets {
+        // mobileMain: code shared by Android and iOS
+        val mobileMain by creating {
+            dependsOn(commonMain.get())
+            dependencies {
+                implementation(libs.kmpMaps.compose)
+            }
+        }
+        androidMain.get().dependsOn(mobileMain)
+        iosMain.get().dependsOn(mobileMain)
 
-    "preReleaseApi"(libs.androidx.ui.tooling)
+        commonMain.dependencies {
+            api(projects.common.navigation)
+            api(projects.common.resources)
+            implementation(projects.core.config)
+            implementation(projects.core.domain)
+            implementation(projects.core.managers)
+            implementation(projects.core.network)
+            implementation(projects.common.platform)
 
-    api(libs.compose.foundation)
-    api(libs.compose.material3)
-    // UI Tests
-    androidTestImplementation(libs.androidx.ui.test.junit4)
-    debugImplementation(libs.androidx.ui.test.manifest)
-
-    // Material icons — used internally for star ratings; not re-exported
-    implementation(libs.androidx.material.icons.core)
-    implementation(libs.androidx.material.icons.extended)
-
-    // Compose Activity integration — needed by feature screens
-    api(libs.androidx.activity.compose)
-
-    api(libs.androidx.lifecycle.runtime.compose)
-
-    //compose network image
-    api(libs.compose.coil)
-    api(libs.compose.coil.gif)
-
-    api(libs.navigation.compose)
-
-    api(libs.androidx.paging.compose)
-
-    implementation(libs.lottie.compose)
-
-    // Google Maps
-    implementation(libs.maps.compose)
-    implementation(libs.maps.compose.utils)
+            api(libs.navigation.compose)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.compose.materialIconsExtended)
+            implementation(libs.compose.uiBackhandler)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
+            implementation(libs.compottie)
+            implementation(libs.webview)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.coil.gif)
+        }
+        wasmJsMain.dependencies {
+            implementation(libs.maplibre.compose)
+        }
+    }
 }

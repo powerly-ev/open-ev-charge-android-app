@@ -1,6 +1,5 @@
 package com.powerly.main
 
-import android.util.Log
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.LinearEasing
@@ -18,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.flowWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,14 +26,16 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
 import com.powerly.account.presentation.AccountEvents
 import com.powerly.account.presentation.AccountScreen
-import com.powerly.navigation.OrderTabs
 import com.powerly.core.domain.model.powerly.Session
-import com.powerly.home.presentation.map.MyMapViewModel
 import com.powerly.home.presentation.home.HomeScreen
 import com.powerly.home.presentation.home.HomeViewModel
 import com.powerly.home.presentation.home.NavigationEvents
 import com.powerly.home.presentation.map.MapScreen
+import com.powerly.home.presentation.map.MyMapViewModel
+import com.powerly.logging.AppLog
 import com.powerly.navigation.AppRoutes
+import com.powerly.navigation.DeepLink
+import com.powerly.navigation.OrderTabs
 import com.powerly.navigation.Route
 import com.powerly.orders.presentation.OrdersScreen
 import com.powerly.orders.presentation.SessionsViewModel
@@ -40,9 +43,8 @@ import com.powerly.orders.presentation.history.details.CompleteSessionDetailsScr
 import com.powerly.scan.presentation.ScannerScreen
 import com.powerly.ui.HomeUiState
 import com.powerly.ui.extensions.openUriSafely
-import com.powerly.ui.theme.LocalMainActivity
-import com.powerly.ui.util.rememberActivityResultState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -56,8 +58,8 @@ fun MainGraph(
     rootNavController: NavHostController,
     innerNavController: NavHostController,
 ) {
-    val activity = LocalMainActivity.current!!
     val uriHandler = LocalUriHandler.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val coroutineScope = rememberCoroutineScope()
     val navigationEntry = remember(rootNavController) {
         rootNavController.getBackStackEntry(AppRoutes.Navigation)
@@ -66,7 +68,6 @@ fun MainGraph(
     val homeViewModel: HomeViewModel = koinViewModel(viewModelStoreOwner = navigationEntry)
     var doOnce by rememberSaveable { mutableStateOf(true) }
     var sessionToReview by rememberSaveable { mutableStateOf("") }
-    val activityResult = rememberActivityResultState()
 
     fun sessionFeedBack(
         session: Session,
@@ -75,7 +76,7 @@ fun MainGraph(
         // to avoid multiple feedback for the same session
         if (session.id == sessionToReview) return
         sessionToReview = session.id
-        Log.i(TAG, "sessionFeedBack ${session.id} - openHistory = $openHistory")
+        AppLog.i(TAG, "sessionFeedBack ${session.id} - openHistory = $openHistory")
 
         // navigate to completed sessions
         if (openHistory) {
@@ -96,11 +97,18 @@ fun MainGraph(
 
     // open a power source passed in a deep link
     LaunchedEffect(Unit) {
-        if (homeViewModel.isLoggedIn().not()) return@LaunchedEffect
-        val powerSource = homeViewModel.getPowerSourceFromDeepLink(activity.intent)
-        if (powerSource != null) {
-            rootNavController.navigate(NavigationEvents.SourceDetails(powerSource))
+        DeepLink.powerSourceId.flowWithLifecycle(lifecycle).filterNotNull().collect { identifier ->
+            if (homeViewModel.isLoggedIn().not()) return@collect
+            DeepLink.clear()
+            val powerSource = homeViewModel.getPowerSourceFromDeepLink(identifier)
+            if (powerSource != null) {
+                rootNavController.navigate(AppRoutes.PowerSource.Details(powerSource.id))
+            }
         }
+    }
+
+    LaunchedEffect(Unit) {
+        if (homeViewModel.isLoggedIn().not()) return@LaunchedEffect
 
         if (doOnce) {
             doOnce = false
@@ -114,14 +122,15 @@ fun MainGraph(
 
     LaunchedEffect(Unit) {
         sessionsViewModel.sessionCompletionFlow.collect { session ->
-            Log.v(TAG, "sessionCompletionFlow - ${session.id}")
+            AppLog.v(TAG, "sessionCompletionFlow - ${session.id}")
             sessionFeedBack(session)
         }
     }
 
 
     fun openSupport() {
-        uriHandler.openUriSafely("tel: ${homeViewModel.supportNumber}")
+        val number = homeViewModel.supportNumber.replace(" ", "")
+        uriHandler.openUriSafely("tel:$number")
     }
 
 
@@ -135,7 +144,6 @@ fun MainGraph(
         composable<AppRoutes.Navigation.Home> {
             HomeScreen(
                 uiState = uiState,
-                activityResult = activityResult,
                 mapViewModel = mapViewModel,
                 navigate = {
                     when (it) {
@@ -276,4 +284,3 @@ fun MainGraph(
         }
     }
 }
-

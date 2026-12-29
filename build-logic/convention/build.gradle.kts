@@ -6,76 +6,55 @@ plugins {
 
 group = "com.powerly.buildlogic"
 
-// Configure the build-logic plugins to target the JDK named by libs.versions.jvmTarget.
-// This matches the JDK used to build the project, and is not related to what is running on device.
-val jvmTargetVersion = libs.versions.jvmTarget.get()
+val javaVersion = libs.versions.java.version.get()
 
 java {
-    sourceCompatibility = JavaVersion.toVersion(jvmTargetVersion)
-    targetCompatibility = JavaVersion.toVersion(jvmTargetVersion)
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget = JvmTarget.fromTarget(jvmTargetVersion)
+        jvmTarget = JvmTarget.fromTarget(javaVersion)
     }
 }
-
 
 dependencies {
-    compileOnly(libs.build.gradle)
-    compileOnly(libs.android.tools.common)
-    compileOnly(libs.compose.gradlePlugin)
-    compileOnly(libs.kotlin.gradlePlugin)
-    compileOnly(libs.ksp.gradlePlugin)
-    compileOnly(libs.room.gradlePlugin)
-    compileOnly(libs.koin.gradlePlugin)
-}
-
-tasks {
-    validatePlugins {
-        enableStricterValidation = true
-        failOnWarning = true
-    }
+    compileOnly(libs.gradlePlugin.android)
+    compileOnly(libs.gradlePlugin.kotlin)
+    compileOnly(libs.gradlePlugin.compose)
+    compileOnly(libs.gradlePlugin.koin)
 }
 
 gradlePlugin {
     plugins {
-        register("androidApp") {
-            id = "powerly.application"
-            implementationClass = "AndroidAppConventionPlugin"
+        register("kmpLibrary") {
+            id = "powerly.kmp.library"
+            implementationClass = "KmpLibraryConventionPlugin"
         }
-        register("androidLibrary") {
-            id = "powerly.library"
-            implementationClass = "AndroidLibraryConventionPlugin"
+        register("kmpCompose") {
+            id = "powerly.kmp.compose"
+            implementationClass = "KmpComposeConventionPlugin"
         }
-        register("androidFeature") {
-            id = "powerly.feature"
-            implementationClass = "AndroidFeatureConventionPlugin"
+        register("kmpFeature") {
+            id = "powerly.kmp.feature"
+            implementationClass = "KmpFeatureConventionPlugin"
         }
-        register("koin") {
-            id = "powerly.koin"
-            implementationClass = "KoinConventionPlugin"
-        }
-        register("compose") {
-            id = "powerly.compose"
-            implementationClass = "ComposeConventionPlugin"
+        register("buildInfo") {
+            id = "powerly.buildinfo"
+            implementationClass = "BuildInfoConventionPlugin"
         }
         register("androidTest") {
             id = "powerly.android.test"
             implementationClass = "AndroidTestConventionPlugin"
         }
+        register("koin") {
+            id = "powerly.koin"
+            implementationClass = "KoinConventionPlugin"
+        }
         register("serialization") {
             id = "powerly.serialization"
             implementationClass = "SerializationConventionPlugin"
-        }
-        register("androidRoom") {
-            id = "powerly.room"
-            implementationClass = "RoomConventionPlugin"
-        }
-        register("unitTest") {
-            id = "powerly.test"
-            implementationClass = "UnitTestConventionPlugin"
         }
     }
 }

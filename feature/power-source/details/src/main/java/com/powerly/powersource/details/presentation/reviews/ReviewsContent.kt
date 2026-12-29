@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -33,7 +32,11 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.powerly.core.domain.model.powerly.Review
 import com.powerly.core.domain.model.powerly.Reviewer
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.helpful
+import com.powerly.resources.helpful_checked
+import com.powerly.resources.station_reviews
+import com.powerly.resources.station_reviews_helpful
 import com.powerly.ui.components.ButtonSmall
 import com.powerly.ui.components.RatingBar
 import com.powerly.ui.containers.MyCardColum
@@ -48,6 +51,7 @@ import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.flow.flow
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -86,7 +90,7 @@ internal fun ReviewScreenContent(
         screenState = screenState,
         header = {
             ScreenHeader(
-                title = stringResource(id = R.string.station_reviews),
+                title = stringResource(Res.string.station_reviews),
                 textAlign = TextAlign.Center,
                 onClose = onClose
             )
@@ -166,12 +170,12 @@ private fun ItemReview(
             var isHelpful by remember { mutableStateOf(false) }
             ButtonSmall(
                 background = MyColors.viewColor,
-                text = stringResource(id = R.string.station_reviews_helpful),
+                text = stringResource(Res.string.station_reviews_helpful),
                 color = MaterialTheme.colorScheme.secondary,
                 padding = PaddingValues(horizontal = 4.dp),
                 layoutDirection = LayoutDirection.Rtl,
-                icon = if (isHelpful) R.drawable.helpful_checked
-                else R.drawable.helpful,
+                icon = if (isHelpful) Res.drawable.helpful_checked
+                else Res.drawable.helpful,
                 iconTint = if (isHelpful) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.secondary,
                 height = 30.dp,

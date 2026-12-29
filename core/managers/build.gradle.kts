@@ -1,31 +1,21 @@
-import com.powerly.MyProject
-
 plugins {
-    alias(libs.plugins.powerly.library)
-    alias(libs.plugins.powerly.serialization)
+    alias(libs.plugins.powerly.kmp.library)
     alias(libs.plugins.powerly.koin)
+    alias(libs.plugins.powerly.serialization)
 }
 
-android {
-    namespace = "${MyProject.NAMESPACE}.core.managers"
-}
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.domain)
+            api(projects.common.platform)
+            implementation(projects.core.data)
+            implementation(projects.core.database)
+            implementation(projects.core.network)
+            implementation(projects.common.resources)
 
-dependencies {
-    implementation(projects.common.resources)
-    implementation(projects.common.navigation)
-    implementation(projects.core.domain)
-    implementation(projects.core.network)
-    implementation(projects.core.data)
-    implementation(projects.core.database)
-    implementation(projects.core.analytics)
-    implementation(projects.core.analytics.impl)
-
-    implementation(libs.core.ktx)
-    implementation(libs.androidx.annotation)
-    implementation(libs.kotlinx.datetime)
-
-    implementation(libs.pusher.client)
-    implementation(libs.google.places)
-    implementation(libs.play.services.location)
-    gmsImplementation(libs.firebase.messaging)
+            implementation(libs.compose.components.resources)
+            implementation(libs.ktor.client.websockets)
+        }
+    }
 }

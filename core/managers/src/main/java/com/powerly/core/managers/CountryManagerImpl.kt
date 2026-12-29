@@ -1,69 +1,57 @@
 package com.powerly.core.managers
 
-import android.content.Context
-import android.content.Context.TELEPHONY_SERVICE
-import android.telephony.TelephonyManager
-import android.util.Log
 import com.powerly.core.domain.manager.CountryManager
 import com.powerly.core.domain.manager.UserLocationManager
-import com.powerly.core.domain.repository.AppRepository
 import com.powerly.core.domain.model.location.Country
+import com.powerly.core.domain.repository.AppRepository
+import com.powerly.location.DeviceCountry
+import com.powerly.logging.AppLog
 import org.koin.core.annotation.Single
 
 /**
- * Default [CountryManager]: detects the country via the TelephonyManager, then falls
+ * Default [CountryManager]: detects the country via the mobile network, then falls
  * back to the user's location (reverse-geocoded) and finally a default country.
  */
 @Single(binds = [CountryManager::class])
 internal class CountryManagerImpl(
-    private val context: Context,
+    private val deviceCountry: DeviceCountry,
     private val appRepository: AppRepository,
     private val locationManager: UserLocationManager,
     private val placesManager: PlacesManager,
 ) : CountryManager {
 
     override suspend fun detectActualCountry(): Country? {
-        val phoneCountry = detectCountryByTelephonyManager()
-        if (phoneCountry != null) {
-            return phoneCountry
-        } else {
-            // request user location (latitude,longitude)
-            val location = locationManager.requestLocation() ?: return getDefaultCountry()
-            // detect geo address by (latitude,longitude) to get country code
-            val myAddress = placesManager.detectAddress(location.latitude, location.longitude)
-            val countryCode = myAddress?.countryCode.orEmpty()
-            // search for country by code
-            val country = appRepository.getCountryByIso(iso = countryCode) ?: getDefaultCountry()
-            return country
-        }
+        val phoneCountry = detectCountryByNetwork()
+        if (phoneCountry != null) return phoneCountry
+
+        // request user location (latitude,longitude)
+        val location = locationManager.requestLocation() ?: return getDefaultCountry()
+        // detect geo address by (latitude,longitude) to get country code
+        val myAddress = placesManager.detectAddress(location.latitude, location.longitude)
+        // search for country by code
+        return getCountry(myAddress?.countryCode) ?: getDefaultCountry()
     }
 
     override suspend fun detectCountry(): Country? {
-        return detectCountryByTelephonyManager()
+        return detectCountryByNetwork()
             ?: appRepository.getUserCountry()
             ?: getDefaultCountry()
     }
 
     override suspend fun getSavedCountry(): Country? {
         val country = appRepository.getUserCountry() ?: detectCountry()
-        Log.v(TAG, "getSavedCountry - ${country?.name}")
+        AppLog.v(TAG, "getSavedCountry - ${country?.name}")
         return country
     }
 
-    private suspend fun getDefaultCountry(): Country? {
-        return appRepository.getCountryByIso(DEFAULT_COUNTRY_ISO)
-    }
+    private suspend fun getDefaultCountry(): Country? =
+        getCountry(deviceCountry.regionIso) ?: getCountry(DEFAULT_COUNTRY_ISO)
 
-    private suspend fun detectCountryByTelephonyManager(): Country? {
-        return try {
-            val tm = context.getSystemService(TELEPHONY_SERVICE) as TelephonyManager
-            val countryIso = tm.networkCountryIso.uppercase()
-            Log.v(TAG, "countryIso - $countryIso")
-            return appRepository.getCountryByIso(countryIso)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
+    private suspend fun detectCountryByNetwork(): Country? = getCountry(deviceCountry.networkIso)
+
+    private suspend fun getCountry(iso: String?): Country? {
+        if (iso.isNullOrEmpty()) return null
+        return appRepository.getCountryByIso(iso.uppercase())
     }
 
     companion object {

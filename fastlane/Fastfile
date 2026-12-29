@@ -24,7 +24,7 @@ def build_apk
     }
   )
 
-  apk_path = Dir["../app/build/outputs/apk/#{BUILD_FLAVOR}/#{BUILD_VARIANT}/*.apk"].first
+  apk_path = Dir["../androidApp/build/outputs/apk/#{BUILD_FLAVOR}/#{BUILD_VARIANT}/*.apk"].first
   UI.user_error!("APK not found for build type: #{BUILD_TYPE}") unless apk_path
   apk_path
 end

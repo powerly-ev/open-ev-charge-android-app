@@ -4,7 +4,6 @@ import com.powerly.core.network.api.ApiResponse
 import com.powerly.core.domain.model.ApiStatus
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.statement.HttpResponse
-import kotlinx.coroutines.CancellationException
 
 /** Wraps a Ktor call and maps its payload + HTTP errors into [ApiStatus]. */
 suspend inline fun <T> safeApiCall(
@@ -16,10 +15,10 @@ suspend inline fun <T> safeApiCall(
 } /*catch (e: CancellationException) {
     throw e
 }*/ catch (e: ResponseException) {
-    e.printStackTrace()
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 } catch (e: Exception) {
-    e.printStackTrace()
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 }
 
@@ -33,10 +32,10 @@ suspend inline fun safeApiAction(
 } /*catch (e: CancellationException) {
     throw e
 }*/ catch (e: ResponseException) {
-    e.printStackTrace()
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 } catch (e: Exception) {
-    e.printStackTrace()
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 }
 
@@ -51,9 +50,9 @@ suspend inline fun safeApiActionRaw(
     if (response.isSuccessful) ApiStatus.Success(true)
     else ApiStatus.Error(response.asErrorMessage())
 } catch (e: ResponseException) {
-    e.printStackTrace()
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 } catch (e: Exception) {
-    e.printStackTrace()
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 }

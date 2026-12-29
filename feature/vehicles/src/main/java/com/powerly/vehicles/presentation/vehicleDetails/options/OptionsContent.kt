@@ -15,29 +15,40 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.powerly.core.domain.model.powerly.Connector
-import com.powerly.resources.R
-import com.powerly.ui.containers.MyCardColum
-import com.powerly.ui.containers.MyCardRow
-import com.powerly.ui.screen.MyScreen
+import com.powerly.resources.Res
+import com.powerly.resources.arrow_right
+import com.powerly.resources.color_picker
+import com.powerly.resources.fuel_electric
+import com.powerly.resources.fuel_plug_in_hybrid
+import com.powerly.resources.select
+import com.powerly.resources.station_save_next
+import com.powerly.resources.vehicle_details
+import com.powerly.resources.vehicle_details_charging
+import com.powerly.resources.vehicle_details_color
+import com.powerly.resources.vehicle_details_fuel
+import com.powerly.resources.vehicle_details_year
 import com.powerly.ui.components.ButtonLarge
-import com.powerly.ui.screen.IndexedScreenHeader
 import com.powerly.ui.components.MySlidingPicker
 import com.powerly.ui.components.PickerState
 import com.powerly.ui.components.rememberPickerState
+import com.powerly.ui.containers.MyCardColum
+import com.powerly.ui.containers.MyCardRow
+import com.powerly.ui.screen.IndexedScreenHeader
+import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
 private fun OptionsScreenPreview() {
-    val fuelType = stringResource(id = R.string.fuel_electric)
+    val fuelType = stringResource(Res.string.fuel_electric)
     AppTheme {
         OptionsScreenContent(
             index = 1,
@@ -60,8 +71,8 @@ internal fun OptionsScreenContent(
     action: (OptionsEvents) -> Unit
 ) {
     val electricTypes = listOf(
-        stringResource(id = R.string.fuel_electric),
-        stringResource(id = R.string.fuel_plug_in_hybrid)
+        stringResource(Res.string.fuel_electric),
+        stringResource(Res.string.fuel_plug_in_hybrid)
     )
 
     fun isElectricType(): Boolean = electricTypes.contains(fuelType.value)
@@ -71,7 +82,7 @@ internal fun OptionsScreenContent(
             IndexedScreenHeader(
                 index = index,
                 pages = 3,
-                title = stringResource(id = R.string.vehicle_details),
+                title = stringResource(Res.string.vehicle_details),
                 onClose = { action(OptionsEvents.Close) },
             )
         },
@@ -87,8 +98,8 @@ internal fun OptionsScreenContent(
                                 || (isElectricType() && connector() != null))
                     },
                     layoutDirection = LayoutDirection.Ltr,
-                    text = stringResource(id = R.string.station_save_next),
-                    icon = R.drawable.arrow_right,
+                    text = stringResource(Res.string.station_save_next),
+                    icon = Res.drawable.arrow_right,
                     background = MaterialTheme.colorScheme.secondary,
                     color = MyColors.white,
                 )
@@ -134,7 +145,7 @@ private fun SectionChargingType(
         ) {
             Text(
                 text = "* " + stringResource(
-                    id = R.string.vehicle_details_charging,
+                    Res.string.vehicle_details_charging,
                 ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.secondary
@@ -148,7 +159,7 @@ private fun SectionChargingType(
                 spacing = 8.dp,
                 background = MyColors.viewColor
             ) {
-                val select = stringResource(id = R.string.select)
+                val select = stringResource(Res.string.select)
                 Text(
                     text = plug()?.name ?: select,
                     style = MaterialTheme.typography.bodyMedium,
@@ -156,7 +167,7 @@ private fun SectionChargingType(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    painter = painterResource(id = R.drawable.arrow_right),
+                    painter = painterResource(Res.drawable.arrow_right),
                     contentDescription = ""
                 )
             }
@@ -177,7 +188,7 @@ private fun SectionFuelType(
     ) {
         Text(
             text = "* " + stringResource(
-                id = R.string.vehicle_details_fuel,
+                Res.string.vehicle_details_fuel,
                 state.value
             ),
             style = MaterialTheme.typography.bodyMedium,
@@ -185,7 +196,7 @@ private fun SectionFuelType(
         )
 
         MySlidingPicker(
-            items = fuelTypes.map { stringResource(id = it.title) },
+            items = fuelTypes.map { stringResource(it.title) },
             pickerState = state,
             fontSize = 20.sp
         )
@@ -205,7 +216,7 @@ private fun SectionYear(
     ) {
         Text(
             text = "* " + stringResource(
-                id = R.string.vehicle_details_year,
+                Res.string.vehicle_details_year,
                 state.value
             ),
             style = MaterialTheme.typography.bodyLarge,
@@ -237,7 +248,7 @@ private fun SectionColor(
     ) {
         Text(
             text = "* " + stringResource(
-                id = R.string.vehicle_details_color,
+                Res.string.vehicle_details_color,
             ) + if (color != null) " (${color.name})" else "",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary
@@ -264,7 +275,7 @@ private fun SectionColor(
                 )
             }
             Image(
-                painter = painterResource(id = R.drawable.color_picker),
+                painter = painterResource(Res.drawable.color_picker),
                 contentDescription = "",
                 modifier = Modifier
                     .size(32.dp)
@@ -273,4 +284,3 @@ private fun SectionColor(
         }
     }
 }
-

@@ -1,7 +1,9 @@
 package com.powerly.home.presentation.home
 
-import android.content.Intent
 import com.powerly.core.domain.model.AppInfo
+import com.powerly.core.domain.model.SourceStatus
+import com.powerly.core.domain.model.asErrorMessage
+import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.core.domain.repository.PowerSourceRepository
 import com.powerly.core.domain.repository.UserRepository
 import io.mockk.coEvery
@@ -35,10 +37,17 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `getPowerSourceFromDeepLink returns null when the intent has no source extra`() = runTest {
-        val intent = mockk<Intent>()
-        every { intent.hasExtra(any()) } returns false
+    fun `getPowerSourceFromDeepLink returns the station with the identifier`() = runTest {
+        val source = PowerSource(id = "p1")
+        coEvery { powerSourceRepository.getPowerSourceByIdentifier("ID-1") } returns
+            SourceStatus.Success(source)
+        assertEquals(source, viewModel.getPowerSourceFromDeepLink("ID-1"))
+    }
 
-        assertNull(viewModel.getPowerSourceFromDeepLink(intent))
+    @Test
+    fun `getPowerSourceFromDeepLink returns null when the lookup fails`() = runTest {
+        coEvery { powerSourceRepository.getPowerSourceByIdentifier("ID-1") } returns
+            SourceStatus.Error("not found".asErrorMessage)
+        assertNull(viewModel.getPowerSourceFromDeepLink("ID-1"))
     }
 }

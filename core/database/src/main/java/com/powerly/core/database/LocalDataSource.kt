@@ -1,58 +1,57 @@
 package com.powerly.core.database
 
-import com.powerly.core.database.dao.CountriesDao
 import com.powerly.core.database.model.CountryEntity
 import com.powerly.core.database.model.asCountry
 import com.powerly.core.database.model.asEntity
 import com.powerly.core.domain.model.location.Country
+import com.powerly.logging.AppLog
+import com.russhwolf.settings.Settings
+import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Single
 
+/** Keeps the countries as a JSON list in [settings]. */
 @Single
 class LocalDataSource(
-    private val countriesDao: CountriesDao
+    private val settings: Settings
 ) {
-    suspend fun getCountries(): List<Country>? {
-        return try {
-            if (countriesDao.getCount() > 0)
-                countriesDao.getCountries().map(CountryEntity::asCountry)
-            else null
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
+    private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun getCountryById(id: Int): Country? {
-        return try {
-            countriesDao.getCountryById(id)?.asCountry()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
+    /** Returns the stored countries sorted by id, or null when there are none. */
+    suspend fun getCountries(): List<Country>? =
+        readCountries().map(CountryEntity::asCountry).ifEmpty { null }
 
-    suspend fun getCountryByIso(iso: String): Country? {
-        return try {
-            countriesDao.getCountryByIso(iso)?.asCountry()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
+    suspend fun getCountryById(id: Int): Country? =
+        readCountries().firstOrNull { it.id == id }?.asCountry()
 
+    suspend fun getCountryByIso(iso: String): Country? =
+        readCountries().firstOrNull { it.iso == iso }?.asCountry()
+
+    /** Adds [countries], replacing the stored ones with the same id. */
     suspend fun insertCountries(countries: List<Country>) {
+        val merged = (readCountries() + countries.map(Country::asEntity))
+            .associateBy { it.id }
+            .values
+            .sortedBy { it.id }
         try {
-            countriesDao.insert(countries.map(Country::asEntity))
+            settings.putString(COUNTRIES, json.encodeToString(merged))
         } catch (e: Exception) {
-            e.printStackTrace()
+            AppLog.e(TAG, "couldn't save countries", e)
         }
     }
 
-    suspend fun clearCountry() {
-        try {
-            countriesDao.clear()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+    suspend fun clearCountry() = settings.remove(COUNTRIES)
+
+    private fun readCountries(): List<CountryEntity> = try {
+        settings.getStringOrNull(COUNTRIES)
+            ?.let { json.decodeFromString<List<CountryEntity>>(it) }
+            .orEmpty()
+    } catch (e: Exception) {
+        AppLog.e(TAG, "couldn't read countries", e)
+        emptyList()
+    }
+
+    private companion object {
+        const val TAG = "LocalDataSource"
+        const val COUNTRIES = "countries"
     }
 }

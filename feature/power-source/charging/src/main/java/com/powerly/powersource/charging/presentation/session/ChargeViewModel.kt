@@ -1,16 +1,16 @@
 package com.powerly.powersource.charging.presentation.session
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.powerly.core.domain.model.ChargingStatus
-import com.powerly.core.domain.repository.UserRepository
-import com.powerly.core.domain.model.powerly.Session
-import com.powerly.navigation.AppRoutes
 import com.powerly.core.domain.manager.PusherManager
+import com.powerly.core.domain.model.ChargingStatus
+import com.powerly.core.domain.model.powerly.Session
+import com.powerly.core.domain.repository.UserRepository
+import com.powerly.logging.AppLog
+import com.powerly.navigation.AppRoutes
 import com.powerly.powersource.charging.domain.repository.ChargingRepository
 import com.powerly.powersource.charging.timer.ChargingTimerManager
 import com.powerly.powersource.charging.timer.ChargingTimerState
@@ -46,7 +46,7 @@ class ChargeViewModel(
         }
 
     private suspend fun getSessionDetails(sessionId: String) {
-        Log.i(TAG, "getSessionDetails sessionId $sessionId")
+        AppLog.i(TAG, "getSessionDetails sessionId $sessionId")
         val result = chargingRepository.sessionDetails(sessionId)
         updateSession(result)
     }
@@ -74,7 +74,7 @@ class ChargeViewModel(
 
 
     fun stopCharging() {
-        Log.v(TAG, "stopCharging")
+        AppLog.v(TAG, "stopCharging")
         val session = session.value ?: return
         // Prevent calling stop charging multiple times.
         if (session.id == pendingSessionId) return
@@ -98,17 +98,17 @@ class ChargeViewModel(
     }
 
     private fun initChargingTimer(session: Session) {
-        Log.i(TAG, "UpdateChargingTime")
+        AppLog.i(TAG, "UpdateChargingTime")
         chargingTimerManager.initTimer(
             isFull = session.isFull,
             chargingTime = session.chargingTime(),
             timeShift = session.elapsedTime,
             onUpdate = { elapsed, remaining ->
-                Log.v(TAG, "elapsed = $elapsed s")
+                AppLog.v(TAG, "elapsed = $elapsed s")
                 timerState.update(elapsed, remaining)
             },
             onDone = {
-                Log.v(TAG, "onDone")
+                AppLog.v(TAG, "onDone")
                 // Stop charging when the timer is completed after n seconds.
                 viewModelScope.launch {
                     delay(10 * 1000)
@@ -119,12 +119,12 @@ class ChargeViewModel(
     }
 
     suspend fun initSocketEvent(sessionId: String) {
-        Log.i(TAG, "initSocketEvent - $sessionId")
+        AppLog.i(TAG, "initSocketEvent - $sessionId")
         pusherManager.connect()
         pusherManager.subscribeConsumption(
             sessionId = sessionId,
             onUpdate = {
-                Log.i(TAG, "onReceiveConsumption - $it")
+                AppLog.i(TAG, "onReceiveConsumption - $it")
                 viewModelScope.launch {
                     updateSession(ChargingStatus.Success(it))
                 }
@@ -134,7 +134,7 @@ class ChargeViewModel(
         viewModelScope.launch {
             pusherManager.sessionCompletionFlow.collect { session ->
                 if (session != null && session.id == sessionId) {
-                    Log.i(TAG, "sessionCompletionFlow - $session")
+                    AppLog.i(TAG, "sessionCompletionFlow - $session")
                     _chargingStatus.emit(ChargingStatus.Stop(session))
                     refreshUserBalance()
                 }

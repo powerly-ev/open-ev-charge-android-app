@@ -1,13 +1,13 @@
 
 # 🈯 Android Strings Translator using Gemini
 
-This Python script automates the translation of Android `strings.xml` files into multiple languages using Gemini API.
+This Python script automates the translation of the app's `strings.xml` files into multiple languages using Gemini API.
 
 ---
 
 ## 📦 Features
 
-- Parses English string resources from `../common/resources/src/main/res/values/strings.xml`.
+- Parses English string resources from `../common/resources/src/commonMain/composeResources/values/strings.xml`.
 - Translates them into any number of locales using gemini.
 - Saves translated files in proper Android folder structure at strings-translator/res (`values-tr/`, `values-zh/`, etc.).
 

@@ -24,8 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -35,7 +33,15 @@ import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.home.presentation.home.slider.SectionSlider
 import com.powerly.powersource.details.presentation.boarding.OnBoardingScreenContent
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.app_name
+import com.powerly.resources.home_help
+import com.powerly.resources.location_disabled
+import com.powerly.resources.location_enable
+import com.powerly.resources.login_option_title
+import com.powerly.resources.logo
+import com.powerly.resources.station_location_allow
+import com.powerly.resources.support
 import com.powerly.ui.HomeUiState
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.ButtonSmall
@@ -55,6 +61,8 @@ import com.powerly.ui.map.rememberMapState
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "HomeScreen"
 
@@ -224,7 +232,7 @@ private fun SectionEnableLocation(onRequestLocation: () -> Unit) {
     ) {
         Spacer(modifier = Modifier.height(16.dp))
         Icon(
-            painter = painterResource(id = R.drawable.location_disabled),
+            painter = painterResource(Res.drawable.location_disabled),
             contentDescription = "",
             modifier = Modifier.size(40.dp),
             tint = MaterialTheme.colorScheme.secondary
@@ -233,8 +241,8 @@ private fun SectionEnableLocation(onRequestLocation: () -> Unit) {
         ButtonLarge(
             modifier = Modifier.fillMaxWidth(),
             onClick = onRequestLocation,
-            text = stringResource(id = R.string.station_location_allow),
-            icon = R.drawable.location_enable,
+            text = stringResource(Res.string.station_location_allow),
+            icon = Res.drawable.location_enable,
             background = MaterialTheme.colorScheme.secondary,
             layoutDirection = LayoutDirection.Rtl,
             color = MyColors.white
@@ -308,7 +316,7 @@ private fun Header(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = R.drawable.logo),
+                painter = painterResource(Res.drawable.logo),
                 modifier = Modifier
                     .width(35.dp)
                     .height(35.dp),
@@ -317,13 +325,13 @@ private fun Header(
             )
             Box(Modifier.weight(1f)) {
                 MyTextDynamic(
-                    text = stringResource(id = R.string.app_name),
+                    text = stringResource(Res.string.app_name),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
             if (loggedIn.not()) {
                 ButtonSmall(
-                    text = stringResource(id = R.string.login_option_title),
+                    text = stringResource(Res.string.login_option_title),
                     color = Color.White,
                     cornerRadius = 8.dp,
                     height = 30.dp,
@@ -332,8 +340,8 @@ private fun Header(
                 )
             }
             if (hasSupportNumber) ButtonSmall(
-                text = stringResource(id = R.string.home_help),
-                icon = R.drawable.support,
+                text = stringResource(Res.string.home_help),
+                icon = Res.drawable.support,
                 layoutDirection = LayoutDirection.Rtl,
                 cornerRadius = 8.dp,
                 padding = PaddingValues(horizontal = 8.dp),

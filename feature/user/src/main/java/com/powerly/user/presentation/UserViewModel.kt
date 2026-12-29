@@ -1,13 +1,13 @@
 package com.powerly.user.presentation
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.powerly.core.domain.repository.AppRepository
-import com.powerly.core.domain.model.location.Country
 import com.powerly.core.domain.model.AppInfo
+import com.powerly.core.domain.model.location.Country
+import com.powerly.core.domain.repository.AppRepository
+import com.powerly.logging.AppLog
 import com.powerly.user.domain.use_case.CancelRegistrationRemindersUseCase
 import com.powerly.user.domain.use_case.DetectCountryUseCase
 import com.powerly.user.domain.use_case.InitRegistrationRemindersUseCase
@@ -42,9 +42,9 @@ class UserViewModel(
             countries.clear()
             val result = detectCountryUseCase()
             countries.addAll(result.countries)
-            Log.v(TAG, "getCountries - ${countries.size}")
+            AppLog.v(TAG, "getCountries - ${countries.size}")
             country.value = result.country
-            Log.v(TAG, "country - ${country.value}")
+            AppLog.v(TAG, "country - ${country.value}")
         }
     }
 
@@ -63,11 +63,7 @@ class UserViewModel(
 
 
     val appVersion: String
-        get() = String.format(
-            "Version : %s %s",
-            appInfo.buildType,
-            appInfo.appVersion
-        )
+        get() = "Version : ${appInfo.buildType} ${appInfo.appVersion}"
 
     val supportNumber: String get() = appInfo.supportNumber
 

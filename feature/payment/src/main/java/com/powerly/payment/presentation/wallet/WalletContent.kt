@@ -12,25 +12,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.powerly.payment.domain.model.StripCard
-import com.powerly.resources.R
-import com.powerly.ui.containers.MyColumn
-import com.powerly.ui.containers.MyRow
-import com.powerly.ui.screen.MyScreen
-import com.powerly.ui.containers.MySurface
-import com.powerly.ui.screen.ScreenHeader
-import com.powerly.ui.extensions.asPadding
+import com.powerly.resources.Res
+import com.powerly.resources.ic_three_dot_horizontal
+import com.powerly.resources.icon_card
+import com.powerly.resources.payment_add_new_card
+import com.powerly.resources.payment_default
+import com.powerly.resources.wallet
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.MyIconButton
+import com.powerly.ui.containers.MyColumn
+import com.powerly.ui.containers.MyRow
+import com.powerly.ui.containers.MySurface
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
+import com.powerly.ui.extensions.asPadding
 import com.powerly.ui.extensions.onClick
+import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -65,13 +70,13 @@ internal fun WalletScreenContent(
         background = Color.White,
         header = {
             ScreenHeader(
-                title = stringResource(R.string.wallet),
+                title = stringResource(Res.string.wallet),
                 onClose = onClose
             )
         },
         footer = {
             ButtonLarge(
-                text = stringResource(R.string.payment_add_new_card),
+                text = stringResource(Res.string.payment_add_new_card),
                 color = Color.White,
                 background = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.fillMaxWidth(),
@@ -109,7 +114,7 @@ private fun ItemCard(
                 modifier = Modifier.padding(4.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.payment_default),
+                    text = stringResource(Res.string.payment_default),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White
                 )
@@ -121,7 +126,7 @@ private fun ItemCard(
                 modifier = Modifier.padding(10.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.icon_card),
+                    painter = painterResource(Res.drawable.icon_card),
                     contentDescription = "",
                     modifier = Modifier
                         .size(32.dp)
@@ -144,7 +149,7 @@ private fun ItemCard(
                 )
             }
             MyIconButton(
-                icon = R.drawable.ic_three_dot_horizontal,
+                icon = Res.drawable.ic_three_dot_horizontal,
                 onClick = onClick
             )
         }

@@ -1,18 +1,21 @@
-import org.gradle.kotlin.dsl.register
-
 plugins {
-    alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.android.library) apply false
-    alias(libs.plugins.compose.compiler) apply false
-    alias(libs.plugins.kotlin.serialization) apply false
+    // kotlin
+    alias(libs.plugins.kotlinMultiplatform) apply false
+    alias(libs.plugins.kotlinSerialization) apply false
+
+    // android
+    alias(libs.plugins.androidApplication) apply false
+    alias(libs.plugins.androidMultiplatformLibrary) apply false
+    alias(libs.plugins.androidTest) apply false
+
+    // compose
+    alias(libs.plugins.composeMultiplatform) apply false
+    alias(libs.plugins.composeCompiler) apply false
+
+    // koin
+    alias(libs.plugins.koinCompiler) apply false
+
+    // firebase
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics) apply false
-    alias(libs.plugins.kotlin.ksp) apply false
-    alias(libs.plugins.koin.compiler) apply false
-    alias(libs.plugins.room) apply false
-    alias(libs.plugins.secrets) apply false
-}
-
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
 }

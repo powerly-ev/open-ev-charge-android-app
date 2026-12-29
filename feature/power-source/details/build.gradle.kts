@@ -1,16 +1,12 @@
-import com.powerly.MyProject
-
 plugins {
-    alias(libs.plugins.powerly.feature)
-    alias(libs.plugins.powerly.koin)
-    alias(libs.plugins.powerly.test)
+    alias(libs.plugins.powerly.kmp.feature)
 }
 
-android {
-    namespace = "${MyProject.NAMESPACE}.powersource.details"
-}
-
-dependencies {
-    implementation(projects.core.managers)
-    implementation(projects.feature.powerSource.charging)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.feature.powerSource.charging)
+            implementation(libs.paging.compose)
+        }
+    }
 }

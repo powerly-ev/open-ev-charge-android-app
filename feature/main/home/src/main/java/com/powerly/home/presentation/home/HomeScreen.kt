@@ -1,8 +1,5 @@
 package com.powerly.home.presentation.home
 
-import android.Manifest
-import android.os.Build
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,16 +8,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.powerly.ui.util.ActivityResultState
-import com.powerly.home.presentation.map.MyMapViewModel
 import com.powerly.home.presentation.home.NavigationEvents.Login
 import com.powerly.home.presentation.home.NavigationEvents.Map
 import com.powerly.home.presentation.home.NavigationEvents.SourceDetails
+import com.powerly.home.presentation.map.MyMapViewModel
+import com.powerly.logging.AppLog
 import com.powerly.ui.HomeUiState
 import com.powerly.ui.dialogs.loading.LoadingState
 import com.powerly.ui.dialogs.loading.rememberBasicScreenState
 import com.powerly.ui.dialogs.rememberMyDialogState
 import com.powerly.ui.dialogs.signIn.SignInOptionsDialog
+import com.powerly.ui.util.AppPermission
 import com.powerly.ui.util.rememberPermissionsState
 import kotlinx.coroutines.launch
 
@@ -30,7 +28,6 @@ private const val TAG = "HomeScreen"
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
-    activityResult: ActivityResultState,
     mapViewModel: MyMapViewModel,
     navigate: (NavigationEvents) -> Unit
 ) {
@@ -41,31 +38,25 @@ fun HomeScreen(
     val isLoggedIn by remember { uiState.isLoggedIn }
     var doOnce by rememberSaveable { mutableStateOf(true) }
 
-    val permissionsState = rememberPermissionsState(
-        Manifest.permission.ACCESS_COARSE_LOCATION,
-        Manifest.permission.ACCESS_FINE_LOCATION
-    )
+    val permissionsState = rememberPermissionsState(AppPermission.LOCATION)
     val mapState = remember { mapViewModel.mapState }
     val nearPowerSources = remember { mapViewModel.nearPowerSources }
     var selectedPowerSource by remember { mapViewModel.selectedPowerSource }
 
     fun requestNotificationsPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val permission = Manifest.permission.POST_NOTIFICATIONS
-            if (permissionsState.isItGranted(permission).not()) {
-                permissionsState.requestSpecific(permission) {}
-            }
+        val permission = AppPermission.NOTIFICATIONS
+        if (permissionsState.isItGranted(permission).not()) {
+            permissionsState.requestSpecific(permission) {}
         }
     }
 
     fun initMapAndLocation(requestManually: Boolean = false) {
-        Log.v(TAG, "initMapAndLocation")
+        AppLog.v(TAG, "initMapAndLocation")
         mapViewModel.requestLocationServices(
             permissionsState = permissionsState,
-            activityResult = activityResult,
             requestManually = requestManually,
             onAllowed = {
-                Log.v(TAG, "on-location-allowed")
+                AppLog.v(TAG, "on-location-allowed")
                 coroutineScope.launch {
                     requestNotificationsPermission()
                     screenState.loading = true

@@ -2,12 +2,13 @@ package com.powerly.core.domain.model.powerly
 
 import com.powerly.core.domain.model.location.MyAddress
 import com.powerly.core.domain.model.location.Target
+import com.powerly.core.domain.util.isOpenBetween
+import com.powerly.core.domain.util.roundTo2Decimals
+import com.powerly.core.domain.util.to12hTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
+import kotlinx.datetime.TimeZone
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.pow
@@ -62,19 +63,20 @@ data class PowerSource(
 
     fun distance(latitude: Double?, longitude: Double?): Double {
         val r = 6371.0
-        val lat1 = Math.toRadians(latitude ?: 0.0)
-        val lon1 = Math.toRadians(longitude ?: 0.0)
-        val lat2 = Math.toRadians(this.latitude ?: 0.0)
-        val lon2 = Math.toRadians(this.longitude ?: 0.0)
+        val lat1 = (latitude ?: 0.0).toRadians()
+        val lon1 = (longitude ?: 0.0).toRadians()
+        val lat2 = (this.latitude ?: 0.0).toRadians()
+        val lon2 = (this.longitude ?: 0.0).toRadians()
 
         val diffLon = lon2 - lon1
         val diffLat = lat2 - lat1
 
         val a = sin(diffLat / 2).pow(2) + cos(lat1) * cos(lat2) * sin(diffLon / 2).pow(2)
         val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-        distance = String.format(Locale.US, "%.2f", (r * c)).toDoubleOrNull()
-        return distance!!.toDouble()
+        return (r * c).roundTo2Decimals().also { distance = it }
     }
+
+    private fun Double.toRadians(): Double = this * PI / 180
 
     val isNear: Boolean get() = distance() <= 0.1
 
@@ -82,7 +84,7 @@ data class PowerSource(
 
     val isAvailable: Boolean get() = isOffline.not() && inUse.not() && reserved.not()
 
-    val shareLink: String get() = "https://powerly.app/charging-point?cp_id=$identifier"
+    val shareLink: String get() = "https://www.powerly.app/charging-point/?cp_id=$identifier"
 
     /**
      * Time properties
@@ -100,33 +102,13 @@ data class PowerSource(
             if (_openTime.isNullOrEmpty() || _closeTime.isNullOrEmpty()) return false
             else if (open24h7) return true
 
-            val sdf = SimpleDateFormat("HH:mm:ss", Locale.US)
-            val current = sdf.format(Date())
-            val currentTime = sdf.parse(current) ?: return false
-            sdf.timeZone = TimeZone.getTimeZone("UTC")
-            val openingTime = sdf.parse(_openTime) ?: return false
-            val closingTime = sdf.parse(_closeTime) ?: return false
-            val case1 = openingTime < closingTime &&
-                    currentTime.after(openingTime) && currentTime.before(closingTime)
-            val case2 = openingTime > closingTime && currentTime.before(closingTime)
-
-            return case1 || case2
+            return isOpenBetween(open = _openTime, close = _closeTime)
         }
 
     private fun timeTo12h(time: String?): String? {
         if (time.isNullOrEmpty()) return null
-        val inputFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
-        inputFormat.timeZone = TimeZone.getTimeZone("UTC")
-
-        val outputFormat = SimpleDateFormat("hh:mm", Locale.US)
-        val outputFormat2 = SimpleDateFormat("a", Locale.getDefault())
-
-        val timeZone = if (open24h7) TimeZone.getTimeZone("UTC") else TimeZone.getDefault()
-        outputFormat.timeZone = timeZone
-        outputFormat2.timeZone = timeZone
-
-        val inputDate = inputFormat.parse(time) ?: return null
-        return outputFormat.format(inputDate) + " " + outputFormat2.format(inputDate)
+        val timeZone = if (open24h7) TimeZone.UTC else TimeZone.currentSystemDefault()
+        return time.to12hTime(timeZone)
     }
 
     /**

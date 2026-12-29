@@ -1,12 +1,12 @@
-# Application Architecture — Open Powerly Android
+# Application Architecture — Open Powerly
 
-This document describes the architecture of **`open-powerly-android`**, the Android client of the **Powerly** open-source EV charging ecosystem. The architecture is designed to keep the application **scalable**, **modular**, **testable**, and **maintainable** as it grows.
+This document describes the architecture of **`open-ev-charge`**, the Android, iOS and Web client of the **Powerly** open-source EV charging ecosystem. All three apps share their code and UI with **Kotlin Multiplatform** and **Compose Multiplatform**; see the [Kotlin Multiplatform Guide](kmp.md) for the setup of each platform. The architecture is designed to keep the application **scalable**, **modular**, **testable**, and **maintainable** as it grows.
 
 ---
 
 ## 1. Architectural Overview
 
-The project follows the **MVVM (Model–View–ViewModel)** pattern, guided by **Clean Architecture** principles and a clear separation of concerns. It uses a **single-activity architecture**: one host `Activity` owns navigation and lifecycle, while every screen is a **Jetpack Compose** destination.
+The project follows the **MVVM (Model–View–ViewModel)** pattern, guided by **Clean Architecture** principles and a clear separation of concerns. Each app has one host (an `Activity`, a view controller or a web page) that shows the shared `App()`, and every screen is a **Compose** destination.
 
 ### Layered Architecture
 
@@ -23,11 +23,14 @@ Each layer has a single responsibility, depends only on the layer beneath it, an
 
 ## 2. Module Structure
 
-The application is split into Gradle modules, each owning a well-defined part of the system. Feature modules depend only on `core` and `common` — never on one another — and the `app` module wires everything together.
+The application is split into Gradle modules, each owning a well-defined part of the system. Feature modules depend only on `core` and `common` — never on one another — and the `shared` module wires everything together for the three apps.
 
 ```
-open-powerly-android
-├── app                     # Single Activity host, navigation graph, DI bootstrap
+open-ev-charge
+├── androidApp             # Android app: Activity, flavors, signing
+├── iosApp                 # iOS app: Xcode project
+├── webApp                 # Web app (Wasm)
+├── shared                 # Root UI, navigation graph, DI bootstrap
 │
 ├── feature
 │   ├── splash              # Launch & initial routing
@@ -47,14 +50,14 @@ open-powerly-android
 │   ├── domain             # Use cases and domain entities (business rules)
 │   ├── data               # Repository implementations & data-source contracts
 │   ├── network            # Ktor setup, DTOs, API services
-│   ├── database           # Room database, entities, and DAOs
-│   ├── managers           # Cross-cutting managers (storage, device, app state)
-│   └── analytics          # Analytics abstraction
-│       └── impl           # Concrete analytics implementation (Firebase)
+│   ├── database           # App settings, login and the cached countries
+│   ├── config             # BuildInfo: build type, version and secrets
+│   └── managers           # Cross-cutting managers (location, live updates, notifications)
 │
 ├── common
 │   ├── navigation         # Shared navigation routes & contracts
-│   ├── ui                 # Reusable Jetpack Compose components
+│   ├── platform           # Platform code: logging, storage, HTTP, location, notifications, Stripe
+│   ├── ui                 # Reusable Compose components
 │   ├── resources          # Themes, strings, drawables, dimensions
 │   └── testing            # Test utilities, fixtures, and base classes
 │
@@ -62,9 +65,10 @@ open-powerly-android
 └── benchmark              # Macrobenchmark & profiling for critical flows
 ```
 
-### App Module
+### App Modules
 
-- **`app`** — the entry point. Hosts the main `Activity`, owns the top-level navigation graph, initializes the dependency graph, and holds global configuration.
+- **`shared`** — the root UI, the top-level navigation graph and the dependency graph.
+- **`androidApp`**, **`iosApp`**, **`webApp`** — the entry point of each platform. They start `shared` and hold what only that platform needs.
 
 ### Feature Modules
 
@@ -72,11 +76,11 @@ Feature modules encapsulate user-facing functionality and apply MVVM internally.
 
 ### Core Modules
 
-Core modules provide the business and infrastructure foundation shared across features — the domain layer (`core:domain`), data layer (`core:data`), and the platform integrations they rely on (`network`, `database`, `managers`, `analytics`).
+Core modules provide the business and infrastructure foundation shared across features — the domain layer (`core:domain`), data layer (`core:data`), and the platform integrations they rely on (`network`, `database`, `managers`).
 
 ### Common Modules
 
-Common modules host the shared presentation and tooling layer: navigation contracts, reusable UI components, design resources, and testing infrastructure.
+Common modules host the shared presentation and tooling layer: navigation contracts, reusable UI components, design resources, platform code, and testing infrastructure.
 
 ### Benchmark Module
 
@@ -87,7 +91,7 @@ Common modules host the shared presentation and tooling layer: navigation contra
 ## 3. Dependency Management
 
 - **Dependency Injection** — [Koin](https://insert-koin.io/) provides the DI graph. Modules declare their own definitions, which are injected into ViewModels, repositories, and use cases.
-- **Module Dependencies** — Feature modules depend only on `core` and `common` modules, never on each other, preserving loose coupling. The `app` module composes the full graph.
+- **Module Dependencies** — Feature modules depend only on `core` and `common` modules, never on each other, preserving loose coupling. The `shared` module composes the full graph.
 - **Version Catalog** — Dependencies and versions are centralized in a Gradle [version catalog](https://docs.gradle.org/current/userguide/version_catalogs.html) (`gradle/libs.versions.toml`).
 
 ---
@@ -95,8 +99,9 @@ Common modules host the shared presentation and tooling layer: navigation contra
 ## 4. Tech Stack
 
 - **Language:** [Kotlin](https://kotlinlang.org/)
-- **UI:** [Jetpack Compose](https://developer.android.com/jetpack/compose)
-- **Architecture Components:** ViewModel, StateFlow, Room, Navigation
+- **UI:** [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/)
+- **Architecture Components:** ViewModel, StateFlow, Navigation
+- **Storage:** [Multiplatform Settings](https://github.com/russhwolf/multiplatform-settings)
 - **Networking:** Ktor
 - **Asynchrony:** Kotlin Coroutines & Flow
 - **Dependency Injection:** [Koin](https://insert-koin.io/)
@@ -104,21 +109,22 @@ Common modules host the shared presentation and tooling layer: navigation contra
 
 **Testing:**
 
-- Unit — [JUnit 5](https://junit.org/junit5/), [MockK](https://mockk.io/), [Turbine](https://github.com/cashapp/turbine)
-- UI — [Espresso](https://developer.android.com/training/testing/espresso), Compose Test APIs
+- Unit — `kotlin.test` for `core`, on every target; [JUnit 4](https://junit.org/junit4/) and [MockK](https://mockk.io/) for `feature`, on the JVM; [Turbine](https://github.com/cashapp/turbine)
+- UI — Compose Test APIs, in `src/androidTest/java` of a feature
 - E2E — on-device journeys with fake repositories, installed via a custom instrumentation runner
 - QA — [Maestro](https://maestro.mobile.dev/) black-box flows
 
 ### Running the Test Suites
 
-Tasks are flavor-qualified (`default` / `gms` — see §5). Replace `Default` with `Gms` to target the GMS flavor.
-
 ```bash
 # Unit tests (JVM, no device) — all modules
-./gradlew testDefaultDebugUnitTest
+./gradlew testAndroidHostTest
 
-# Instrumented + Compose UI + on-device E2E (needs a device/emulator)
-./gradlew connectedDefaultDebugAndroidTest
+# Compose UI tests of the features (needs a device/emulator)
+./gradlew connectedAndroidDeviceTest
+
+# On-device E2E journeys (needs a device/emulator)
+./gradlew :androidApp:connectedDefaultDebugAndroidTest
 ```
 
 **Maestro QA flows** live in `.maestro/` and run against the installed app (`appId: com.powerly.open.test`), independent of Gradle. Install the [Maestro CLI](https://maestro.mobile.dev/getting-started/installing-maestro), then with a device/emulator connected and the app installed:
@@ -144,12 +150,12 @@ The app uses Gradle's variant system to support multiple build configurations.
 
 ### Product Flavors
 
-Flavors are defined on the `contentType` dimension:
+Flavors are defined on the `services` dimension:
 
 - **`default`** — Base build without Firebase / Google services.
-- **`gms`** — Google Mobile Services build, adding Firebase Analytics, Cloud Messaging, and Crashlytics.
+- **`gms`** — Google Mobile Services build, adding Firebase Cloud Messaging and Crashlytics.
 
-> `gms` builds require a `google-services.json` under `app/src/gms/`.
+> `gms` builds require a `google-services.json` under `androidApp/src/gms/`.
 
 **Resulting variants:**
 
@@ -165,20 +171,18 @@ Flavors are defined on the `contentType` dimension:
 
 The included `build-logic` build centralizes Gradle configuration through Kotlin DSL **convention plugins**, keeping module build scripts DRY and type-safe. It provides shared conventions for:
 
-- Android application & library modules
-- Kotlin JVM modules
-- Jetpack Compose setup
-- Product flavors (see §5)
-- Feature and core module conventions
+- Multiplatform library, Compose and feature modules
+- Koin and serialization
+- `BuildInfo`, the build type and the secrets
+- On-device test modules
 
 ---
 
 ## 7. CI/CD with Fastlane
 
-[Fastlane](https://fastlane.tools/) automates the build, test, and release pipelines:
+[Fastlane](https://fastlane.tools/) automates the Android build and release pipelines:
 
 - **Build Automation** — Generates debug and release builds across flavors.
-- **Testing** — Runs unit, instrumentation, and UI tests.
 - **Code Signing** — Manages signing keys and provisioning.
 - **Distribution** — Publishes builds to the configured distribution channels.
 

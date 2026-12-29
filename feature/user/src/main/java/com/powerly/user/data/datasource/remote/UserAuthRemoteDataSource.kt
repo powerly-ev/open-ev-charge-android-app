@@ -1,15 +1,13 @@
 package com.powerly.user.data.datasource.remote
 
+import com.powerly.core.data.api.ApiEndpoints
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.map
-import com.powerly.user.domain.model.EmailCheck
 import com.powerly.core.domain.model.user.User
-import com.powerly.user.domain.model.UserVerification
 import com.powerly.core.network.KtorClient
 import com.powerly.core.network.api.ApiResponse
 import com.powerly.core.network.safeApiAction
 import com.powerly.core.network.safeApiCall
-import com.powerly.core.data.api.ApiEndpoints
 import com.powerly.user.data.model.EmailCheckBody
 import com.powerly.user.data.model.EmailCheckDto
 import com.powerly.user.data.model.EmailForgetBody
@@ -21,6 +19,8 @@ import com.powerly.user.data.model.UserDto
 import com.powerly.user.data.model.UserVerificationDto
 import com.powerly.user.data.model.VerificationBody
 import com.powerly.user.data.model.toDomain
+import com.powerly.user.domain.model.EmailCheck
+import com.powerly.user.domain.model.UserVerification
 import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody

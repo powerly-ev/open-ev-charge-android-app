@@ -17,13 +17,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.payment.domain.model.BalanceItem
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.balance_add
+import com.powerly.resources.balance_available
+import com.powerly.resources.balance_popular
+import com.powerly.resources.balance_show
 import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.containers.MyRefreshBox
 import com.powerly.ui.containers.MySurfaceRow
@@ -31,6 +34,7 @@ import com.powerly.ui.dialogs.ProgressView
 import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -64,7 +68,7 @@ internal fun ShowBalanceScreenContent(
         containerColor = Color.White,
         topBar = {
             ScreenHeader(
-                title = stringResource(R.string.balance_show),
+                title = stringResource(Res.string.balance_show),
                 onClose = onClose
             )
         }
@@ -107,7 +111,7 @@ private fun SectionBalanceAvailable(
     currency: String
 ) {
     Text(
-        text = stringResource(R.string.balance_available),
+        text = stringResource(Res.string.balance_available),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.secondary
     )
@@ -142,7 +146,7 @@ private fun SectionBalanceList(
     onAddBalance: (BalanceItem) -> Unit
 ) {
     Text(
-        text = stringResource(R.string.balance_add),
+        text = stringResource(Res.string.balance_add),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.secondary
     )
@@ -187,7 +191,7 @@ private fun ItemBalance(
             shape = RoundedCornerShape(4.dp)
         ) {
             Text(
-                text = stringResource(R.string.balance_popular),
+                text = stringResource(Res.string.balance_popular),
                 color = Color.White,
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.padding(6.dp)

@@ -60,3 +60,28 @@ captures/
 .claude
 # Maestro QA automation screenshots/output
 artifacts/
+
+# Xcode
+xcuserdata
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
+GoogleService-Info.plist
+iosApp/Configuration/Local.xcconfig
+
+# Native builds
+.externalNativeBuild
+.cxx
+
+# Web
+node_modules/
+
+# Signing keys
+*.keystore
+*.jks
+
+# Created by fastlane on each run
+fastlane/report.xml

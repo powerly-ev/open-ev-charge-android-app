@@ -3,8 +3,8 @@ package com.powerly.payment.presentation.balance.withdraw
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.powerly.core.domain.repository.UserRepository
 import com.powerly.core.domain.model.ApiStatus
+import com.powerly.core.domain.repository.UserRepository
 import com.powerly.payment.domain.model.Wallet
 import com.powerly.payment.domain.repository.BalanceRepository
 import com.powerly.ui.dialogs.loading.LoadingState
@@ -26,9 +26,11 @@ class WithdrawViewModel(
     fun loadWallets() {
         viewModelScope.launch {
             screenState.loading = true
-            when (val it = balanceRepository.walletList()) {
-                is ApiStatus.Error -> screenState.showMessage(it.msg)
-                is ApiStatus.Success -> wallets.addAll(it.data)
+            val result = balanceRepository.walletList()
+            screenState.loading = false
+            when (result) {
+                is ApiStatus.Error -> screenState.showMessage(result.msg)
+                is ApiStatus.Success -> wallets.addAll(result.data)
                 else -> {}
             }
         }

@@ -1,6 +1,5 @@
 package com.powerly.user.presentation.email.login
 
-import android.util.Patterns
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,22 +16,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.arrow_back
+import com.powerly.resources.continue_
+import com.powerly.resources.login_email
+import com.powerly.resources.login_email_enter
+import com.powerly.resources.login_email_enter_msg
+import com.powerly.resources.login_email_error_msg
+import com.powerly.resources.login_email_title
 import com.powerly.ui.components.ButtonLarge
-import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.components.MyTextField
-import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
+import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
+import org.jetbrains.compose.resources.stringResource
+
+/** The same pattern as Android's `Patterns.EMAIL_ADDRESS`. */
+private val EMAIL_ADDRESS = Regex(
+    "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+"
+)
 
 @Preview
 @Composable
@@ -53,12 +63,11 @@ internal fun EmailLoginScreenContent(
     onContinue: (email: String) -> Unit,
     onBack: () -> Unit
 ) {
-    val context = LocalContext.current
     var email by remember { mutableStateOf(userEmail) }
     var invalidEmail by remember { mutableStateOf(false) }
 
     fun validateEmail(): Boolean {
-        if (Patterns.EMAIL_ADDRESS.matcher(email).matches())
+        if (EMAIL_ADDRESS.matches(email))
             return true
         else invalidEmail = true
         return false
@@ -69,8 +78,8 @@ internal fun EmailLoginScreenContent(
         horizontalAlignment = Alignment.Start,
         header = {
             ScreenHeader(
-                title = stringResource(id = R.string.login_email_title),
-                closeIcon = R.drawable.arrow_back,
+                title = stringResource(Res.string.login_email_title),
+                closeIcon = Res.drawable.arrow_back,
                 onClose = onBack
             )
         },
@@ -79,13 +88,13 @@ internal fun EmailLoginScreenContent(
     ) {
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(id = R.string.login_email),
+            text = stringResource(Res.string.login_email),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = stringResource(id = R.string.login_email_enter_msg),
+            text = stringResource(Res.string.login_email_enter_msg),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.fillMaxWidth()
@@ -93,14 +102,14 @@ internal fun EmailLoginScreenContent(
         Spacer(Modifier.height(8.dp))
         MyTextField(
             value = email,
-            label = stringResource(R.string.login_email_enter),
+            label = stringResource(Res.string.login_email_enter),
             onValueChange = {
                 email = it
                 if (it.isNotBlank()) invalidEmail = false
             },
             error = {
                 if (email.isBlank()) ""
-                else context.getString(R.string.login_email_error_msg)
+                else stringResource(Res.string.login_email_error_msg)
             },
             isError = { invalidEmail },
             showKeyboard = true,
@@ -114,7 +123,7 @@ internal fun EmailLoginScreenContent(
 
         ButtonLarge(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(id = R.string.continue_),
+            text = stringResource(Res.string.continue_),
             background = MaterialTheme.colorScheme.secondary,
             color = Color.White,
             onClick = {
@@ -123,4 +132,3 @@ internal fun EmailLoginScreenContent(
         )
     }
 }
-

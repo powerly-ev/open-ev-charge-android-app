@@ -14,25 +14,29 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.powerly.payment.domain.model.StripCard
 import com.powerly.payment.presentation.balance.add.paymentMethodDetails
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.ic_add
+import com.powerly.resources.ic_true
+import com.powerly.resources.order_payment_methods
+import com.powerly.resources.payment_method_add
+import com.powerly.ui.components.MyIcon
 import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.containers.MyRow
-import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.containers.MySurface
-import com.powerly.ui.screen.ScreenHeader
-import com.powerly.ui.components.MyIcon
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.extensions.onClick
+import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors.dividerColor
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -68,7 +72,7 @@ internal fun PaymentMethodsScreenContent(
         verticalScroll = true,
         header = {
             ScreenHeader(
-                title = stringResource(R.string.order_payment_methods),
+                title = stringResource(Res.string.order_payment_methods),
                 onClose = onClose,
                 showDivider = false
             )
@@ -129,7 +133,7 @@ private fun ItemPaymentMethod(
                 }
             }
             if (method.default) MyIcon(
-                icon = R.drawable.ic_true,
+                icon = Res.drawable.ic_true,
                 tint = MaterialTheme.colorScheme.primary
             )
         }
@@ -148,12 +152,12 @@ private fun ButtonAddMethod(
         modifier = Modifier.fillMaxWidth()
     ) {
         MyIcon(
-            icon = R.drawable.ic_add,
+            icon = Res.drawable.ic_add,
             tint = MaterialTheme.colorScheme.secondary
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.payment_method_add),
+            text = stringResource(Res.string.payment_method_add),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.weight(1f)

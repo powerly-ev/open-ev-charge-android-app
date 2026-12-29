@@ -1,7 +1,7 @@
 package com.powerly.orders.presentation
 
-import androidx.annotation.StringRes
+import org.jetbrains.compose.resources.StringResource
 
 data class OrderTab(
-    @StringRes val title: Int
+    val title: StringResource
 )

@@ -2,11 +2,11 @@ package com.powerly.vehicles.presentation.vehicleDetails.options.connectors
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import org.koin.androidx.compose.koinViewModel
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.ui.dialogs.MyDialogState
 import com.powerly.ui.dialogs.MyScreenBottomSheet
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAG = "ConnectorsDialog"
 

@@ -1,7 +1,5 @@
 package com.powerly.powersource.charging.presentation.session
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -36,8 +34,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -49,7 +45,18 @@ import com.powerly.powersource.charging.timer.ChargingTimerState
 import com.powerly.powersource.charging.timer.asFormattedTime
 import com.powerly.powersource.charging.timer.chargingAnimation
 import com.powerly.powersource.charging.timer.rememberChargingTimerState
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.charge
+import com.powerly.resources.ic_arrow_down
+import com.powerly.resources.ic_arrow_up
+import com.powerly.resources.order_total_price
+import com.powerly.resources.station_app_fees
+import com.powerly.resources.station_charged
+import com.powerly.resources.station_charging_stop
+import com.powerly.resources.station_number
+import com.powerly.resources.station_price
+import com.powerly.resources.station_time
+import com.powerly.resources.station_total_price
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.containers.MyRow
@@ -62,6 +69,10 @@ import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -101,7 +112,7 @@ internal fun ChargingScreenContent(
         header = {
             ScreenHeader(
                 title = stringResource(
-                    id = R.string.station_number,
+                    Res.string.station_number,
                     session?.chargePointId.orEmpty()
                 ),
                 onClose = onClose,
@@ -121,8 +132,8 @@ internal fun ChargingScreenContent(
             modifier = Modifier.fillMaxWidth(),
             onClick = onStop,
             layoutDirection = LayoutDirection.Rtl,
-            text = stringResource(id = R.string.station_charging_stop),
-            icon = R.drawable.charge,
+            text = stringResource(Res.string.station_charging_stop),
+            icon = Res.drawable.charge,
             color = MaterialTheme.colorScheme.secondary,
             background = MyColors.viewColor2
         )
@@ -139,20 +150,20 @@ private fun SectionDetails(
         modifier = Modifier.padding(horizontal = 16.dp)
     ) {
         DetailsItem(
-            title = R.string.order_total_price,
+            title = Res.string.order_total_price,
             value = { session.price },
             unit = session.currency
         )
         Spacer(modifier = Modifier.height(16.dp))
 
         DetailsItem(
-            title = R.string.station_charged,
+            title = Res.string.station_charged,
             value = { session.chargingSessionEnergy }
         )
         Spacer(modifier = Modifier.height(16.dp))
 
         DetailsItem(
-            title = R.string.station_time,
+            title = Res.string.station_time,
             value = {
                 if (session.isFull) timerState.elapsedTime.asFormattedTime()
                 else session.displayTime.asFormattedTime()
@@ -171,12 +182,12 @@ private fun SectionPrice(
     var showPriceDetails by remember { mutableStateOf(false) }
 
     DetailsItem(
-        title = R.string.station_total_price,
+        title = Res.string.station_total_price,
         value = { "${totalPrice()} $currency" },
         showArrow = true,
         paddingVertical = 0.dp,
-        arrowIcon = if (showPriceDetails) R.drawable.ic_arrow_down
-        else R.drawable.ic_arrow_up,
+        arrowIcon = if (showPriceDetails) Res.drawable.ic_arrow_down
+        else Res.drawable.ic_arrow_up,
         onClick = { showPriceDetails = showPriceDetails.not() }
     )
     AnimatedVisibility(showPriceDetails) {
@@ -186,11 +197,11 @@ private fun SectionPrice(
             spacing = 0.dp
         ) {
             DetailsSubItem(
-                title = R.string.station_price,
+                title = Res.string.station_price,
                 value = "${chargingPrice()} $currency"
             )
             DetailsSubItem(
-                title = R.string.station_app_fees,
+                title = Res.string.station_app_fees,
                 value = "${appFess()} $currency"
             )
         }
@@ -268,7 +279,7 @@ private fun BoxScope.SectionProgressLabel(
         spacing = 16.dp
     ) {
         Icon(
-            painter = painterResource(id = R.drawable.charge),
+            painter = painterResource(Res.drawable.charge),
             contentDescription = "",
             modifier = Modifier.size(40.dp),
             tint = MaterialTheme.colorScheme.primary
@@ -285,12 +296,12 @@ private fun BoxScope.SectionProgressLabel(
 
 @Composable
 private fun DetailsItem(
-    @StringRes title: Int,
+    title: StringResource,
     value: () -> Any,
     unit: String? = null,
     showArrow: Boolean = false,
     paddingVertical: Dp = 4.dp,
-    @DrawableRes arrowIcon: Int = R.drawable.ic_arrow_down,
+    arrowIcon: DrawableResource = Res.drawable.ic_arrow_down,
     onClick: (() -> Unit)? = null
 ) {
     MyRow(
@@ -305,7 +316,7 @@ private fun DetailsItem(
             )
     ) {
         Text(
-            text = stringResource(id = title),
+            text = stringResource(title),
             style = MaterialTheme.typography.bodyLarge,
             color = MyColors.subColor,
             modifier = Modifier.weight(1f)
@@ -324,7 +335,7 @@ private fun DetailsItem(
             )
         }
         if (showArrow) Icon(
-            painter = painterResource(id = arrowIcon),
+            painter = painterResource(arrowIcon),
             contentDescription = "",
             tint = MaterialTheme.colorScheme.secondary
         )
@@ -333,7 +344,7 @@ private fun DetailsItem(
 
 @Composable
 private fun DetailsSubItem(
-    @StringRes title: Int,
+    title: StringResource,
     value: String,
 ) {
     MyRow(
@@ -344,7 +355,7 @@ private fun DetailsSubItem(
             .padding(vertical = 0.dp)
     ) {
         Text(
-            text = stringResource(id = title),
+            text = stringResource(title),
             style = MaterialTheme.typography.bodyMedium,
             color = MyColors.subColor,
             modifier = Modifier.weight(1f)

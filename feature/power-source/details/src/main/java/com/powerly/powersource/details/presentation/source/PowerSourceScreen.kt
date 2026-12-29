@@ -1,6 +1,5 @@
 package com.powerly.powersource.details.presentation.source
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import com.powerly.core.domain.model.SourceStatus
 import com.powerly.core.domain.model.powerly.PowerSource
+import com.powerly.logging.AppLog
 import com.powerly.powersource.details.presentation.DetailsViewModel
 import com.powerly.ui.HomeUiState
 import com.powerly.ui.dialogs.loading.rememberScreenState
@@ -31,7 +31,7 @@ fun PowerSourceScreen(
     val balance by remember { uiState.balance }
 
     LaunchedEffect(userLocation) {
-        Log.i(TAG, "powerSourceId - $powerSourceId")
+        AppLog.i(TAG, "powerSourceId - $powerSourceId")
 
         if (viewModel.showOnBoardingOnce()) {
             onNavigate(SourceEvents.HowToCharge)

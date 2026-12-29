@@ -1,13 +1,21 @@
 package com.powerly.account.presentation.invite
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.copy_code
+import com.powerly.resources.invite
+import com.powerly.resources.share_code
 import com.powerly.ui.theme.AppTheme
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +31,7 @@ class InviteScreenContentTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun string(id: Int): String = composeTestRule.activity.getString(id)
+    private fun string(id: StringResource): String = runBlocking { getString(id) }
 
     @Test
     fun shows_title_and_fires_share_and_copy_callbacks() {
@@ -33,7 +41,7 @@ class InviteScreenContentTest {
         composeTestRule.setContent {
             AppTheme {
                 InviteScreenContent(
-                    qrDrawable = { null },
+                    qrPainter = ColorPainter(Color.White),
                     onCopyLink = { copied = true },
                     onShare = { shared = true },
                     onClose = {},
@@ -41,12 +49,12 @@ class InviteScreenContentTest {
             }
         }
 
-        composeTestRule.onNodeWithText(string(R.string.invite)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(Res.string.invite)).assertIsDisplayed()
 
-        composeTestRule.onNodeWithText(string(R.string.share_code)).performClick()
+        composeTestRule.onNodeWithText(string(Res.string.share_code)).performClick()
         assertTrue("onShare should fire", shared)
 
-        composeTestRule.onNodeWithText(string(R.string.copy_code)).performClick()
+        composeTestRule.onNodeWithText(string(Res.string.copy_code)).performClick()
         assertTrue("onCopyLink should fire", copied)
     }
 }
