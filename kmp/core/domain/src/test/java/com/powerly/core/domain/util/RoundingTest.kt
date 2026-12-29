@@ -26,4 +26,18 @@ class RoundingTest {
             assertEquals(expected, value.roundTo2Decimals(), "rounding $value")
         }
     }
+
+    // expected values are the results of Java's String.format
+    @Test
+    fun writesFixedDecimals() {
+        assertEquals("0.00", 0.0.toFixed(2))
+        assertEquals("1.01", 1.005.toFixed(2))
+        assertEquals("0.05", 0.05.toFixed(2))
+        assertEquals("-1.50", (-1.5).toFixed(2))
+        assertEquals("12345678.91", 12345678.905.toFixed(2))
+        assertEquals("4.0", 4.0.toFixed(1))
+        assertEquals("4.3", 4.25.toFixed(1))
+        assertEquals("0.0", 0.0004.toFixed(1))
+        assertEquals("10.0", 9.95.toFixed(1))
+    }
 }
