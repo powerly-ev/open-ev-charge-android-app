@@ -15,7 +15,7 @@ android-minSdk = "24"
 agp = "9.5.3"
 kotlin = "2.5.0"
 composeMultiplatform = "1.13.0"
-koinCompilerPlugin = "1.2.4"
+koinCompilerPlugin = "1.3.0-Beta1"
 googleServices = "4.6.0"
 firebaseCrashlytics = "3.0.8"
 #common
