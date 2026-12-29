@@ -61,15 +61,9 @@ include(":core:managers")
 include(":core:network")
 
 // common
-include(":common:http")
-include(":common:location")
-include(":common:logging")
 include(":common:navigation")
-include(":common:notifications")
 include(":common:platform")
 include(":common:resources")
-include(":common:storage")
-include(":common:stripe")
 include(":common:testing")
 include(":common:ui")
 

@@ -19,7 +19,7 @@ class PlacesManager(
 
     /** The location of a place, or null when it can't be fetched. */
     suspend fun fetchPlaceLocation(placeId: String): Target? =
-        placesSearch.fetchLocation(placeId)
+        placesSearch.fetchLocation(placeId)?.toTarget()
 
     /**
      * Finds the address of a location, or null when there is none.
@@ -30,5 +30,5 @@ class PlacesManager(
         latitude: Double,
         longitude: Double,
         lang: String? = null
-    ): MyAddress? = placesProvider.detectAddress(latitude, longitude, lang)
+    ): MyAddress? = placesProvider.detectAddress(latitude, longitude, lang)?.toMyAddress()
 }

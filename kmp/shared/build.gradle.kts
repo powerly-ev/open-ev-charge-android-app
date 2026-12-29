@@ -11,7 +11,7 @@ kotlin {
             baseName = "Shared"
             isStatic = true
             // iosApp implements its StripeBridge
-            export(projects.common.stripe)
+            export(projects.common.platform)
         }
     }
 
@@ -23,10 +23,7 @@ kotlin {
             implementation(projects.core.managers)
 
             // common
-            api(projects.common.stripe)
-            implementation(projects.common.location)
-            implementation(projects.common.notifications)
-            implementation(projects.common.storage)
+            api(projects.common.platform)
 
             // features
             implementation(projects.feature.main)

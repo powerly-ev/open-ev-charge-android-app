@@ -35,7 +35,7 @@ kotlin {
             implementation(projects.core.domain)
             implementation(projects.core.managers)
             implementation(projects.core.network)
-            implementation(projects.common.logging)
+            implementation(projects.common.platform)
 
             api(libs.navigation.compose)
             implementation(libs.koin.compose)

@@ -23,7 +23,7 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
                     implementation(project(":core:config"))
                     implementation(project(":core:domain"))
                     implementation(project(":core:network"))
-                    implementation(project(":common:logging"))
+                    implementation(project(":common:platform"))
                     implementation(project(":common:ui"))
                     implementation(libs.library("navigation-compose"))
                     implementation(libs.library("koin-compose"))

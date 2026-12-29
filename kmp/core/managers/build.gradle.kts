@@ -8,12 +8,10 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.core.domain)
-            api(projects.common.location)
+            api(projects.common.platform)
             implementation(projects.core.data)
             implementation(projects.core.database)
             implementation(projects.core.network)
-            implementation(projects.common.logging)
-            implementation(projects.common.notifications)
             implementation(projects.common.resources)
 
             implementation(libs.compose.components.resources)

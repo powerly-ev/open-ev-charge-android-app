@@ -10,8 +10,6 @@ kotlin {
             api(projects.core.domain)
             implementation(projects.core.config)
             implementation(projects.core.database)
-            implementation(projects.common.http)
-            implementation(projects.common.logging)
             implementation(projects.common.platform)
 
             api(libs.ktor.client.core)
@@ -20,7 +18,6 @@ kotlin {
             implementation(libs.ktor.client.logging)
         }
         commonTest.dependencies {
-            implementation(projects.common.storage)
             implementation(libs.ktor.client.mock)
             implementation(libs.settings.test)
         }

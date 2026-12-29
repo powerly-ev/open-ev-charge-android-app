@@ -26,7 +26,7 @@ internal class UserLocationManagerImpl(
     override suspend fun requestLocation(forceUpdate: Boolean): Target? {
         if (!permissionGranted) return null
         val savedLocation = if (forceUpdate) null else locationProvider.requestPhysicalLocation()
-        val location = savedLocation ?: locationProvider.requestUpdatedPhysicalLocation()
+        val location = (savedLocation ?: locationProvider.requestUpdatedPhysicalLocation())?.toTarget()
         if (location != null) lastLocation = location
         return location
     }

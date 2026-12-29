@@ -122,7 +122,7 @@ kotlin {
 dependencies {
     implementation(projects.shared)
     implementation(projects.common.navigation)
-    implementation(projects.common.stripe)
+    implementation(projects.common.platform)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.material)

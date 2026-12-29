@@ -28,15 +28,9 @@ build: open this folder in the IDE.
 | `feature:splash` | Splash and the update screen |
 | `feature:user` | Welcome, login and registration |
 | `feature:vehicles` | The user's vehicles |
-| `common:http` | The HTTP engine of each platform |
-| `common:location` | Location, geocoder, Google Places search and country of each platform |
-| `common:logging` | `AppLog`: the logger for all platforms |
 | `common:navigation` | `AppRoutes`: the screens of the app |
-| `common:notifications` | The notifications the app shows or schedules itself |
-| `common:platform` | Device info, dispatchers and small functions each platform implements |
+| `common:platform` | The platform code: logging (`AppLog`), storage, HTTP engine, location and places, notifications, Stripe, device info |
 | `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
-| `common:storage` | `Settings`, and `SecureStorage` for the login token |
-| `common:stripe` | `PaymentManager` and the card field, on the Stripe SDKs |
 | `common:testing` | `MainDispatcherRule`, for the `feature` tests |
 | `common:ui` | `AppTheme`, and the shared components, containers, dialogs and screens |
 
@@ -55,13 +49,16 @@ build: open this folder in the IDE.
 |---|---|
 | `powerly.kmp.library` | Android, iOS and Wasm targets, and the test libraries |
 | `powerly.kmp.compose` | The above, Compose, lifecycle and `composeResources` |
-| `powerly.kmp.feature` | The above, Koin, serialization, navigation, `core:config`, `core:domain`, `core:network`, `common:logging` and `common:ui` |
+| `powerly.kmp.feature` | The above, Koin, serialization, navigation, `core:config`, `core:domain`, `core:network`, `common:platform` and `common:ui` |
 | `powerly.koin` | Koin and its compiler plugin |
 | `powerly.serialization` | Kotlin serialization with JSON |
 | `powerly.buildinfo` | The generated `BuildInfo` object |
 
 Tests of `core` run on every target. Tests of `feature` use MockK and JUnit, so they run on the JVM only, with the rules of
 `common:testing`.
+
+`common:platform` has a package for each part, ex: `com.powerly.location`. It can't use `core:domain`, which uses it, so
+`core:managers` converts its types to the app's models.
 
 Packages are the same as in the Android app: `:core:network` is `com.powerly.core.network`, `:common:ui` is
 `com.powerly.ui` and `:feature:main:account` is `com.powerly.account`.
