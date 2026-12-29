@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7A1E5C0D2F4B4E0A9C3D6B01 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1E5C0D2F4B4E0A9C3D6B02 /* GoogleMaps */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		36752642B31FF0EA30CFDE70 /* open-ev-charge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = open-ev-charge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -41,6 +45,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A1E5C0D2F4B4E0A9C3D6B01 /* GoogleMaps in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -85,6 +90,7 @@
 			);
 			name = iosApp;
 			packageProductDependencies = (
+				7A1E5C0D2F4B4E0A9C3D6B02 /* GoogleMaps */,
 			);
 			productName = iosApp;
 			productReference = 36752642B31FF0EA30CFDE70 /* open-ev-charge.app */;
@@ -114,6 +120,9 @@
 			);
 			mainGroup = 013E375938409852DB01DBED;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7A1E5C0D2F4B4E0A9C3D6B03 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 09FD8719C0CBFF09D8FE5CDF /* Products */;
 			projectDirPath = "";
@@ -312,6 +321,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -339,6 +352,10 @@
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
 				);
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -368,6 +385,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7A1E5C0D2F4B4E0A9C3D6B03 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlemaps/ios-maps-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 10.15.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7A1E5C0D2F4B4E0A9C3D6B02 /* GoogleMaps */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A1E5C0D2F4B4E0A9C3D6B03 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
+			productName = GoogleMaps;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 890ED0191E2AFC0A6B3F1EC7 /* Project object */;
 }

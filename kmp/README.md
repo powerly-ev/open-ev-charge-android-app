@@ -17,8 +17,11 @@ build: open this folder in the IDE.
 | `core:managers` | Live charging updates (Pusher), location, country, places, notifications and reminders |
 | `core:network` | `KtorClient`: the API client, and its error handling |
 | `core:data` | Repositories, API endpoints and their models |
+| `feature:main` | The bottom tabs and their screens |
 | `feature:main:account` | Account tab, profile, invite and language |
+| `feature:main:home` | Home and the station map |
 | `feature:main:orders` | Active and past charging sessions |
+| `feature:main:scan` | The QR scanner |
 | `feature:payment` | Wallet, cards, adding balance and withdrawing |
 | `feature:power-source:charging` | Starting a charge, the running session and the feedback |
 | `feature:power-source:details` | Station details, photos, reviews and the how-to |
@@ -45,7 +48,7 @@ build: open this folder in the IDE.
 | Group | Holds | Folders |
 |---|---|---|
 | `core`, `feature` | Common code only | `src/main/java`, `src/test/java` |
-| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain`, and `skikoMain` in `common:ui` for iOS and web together |
+| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain`, and in `common:ui` also `mobileMain` for Android and iOS, and `skikoMain` for iOS and web |
 
 | Plugin | Adds |
 |---|---|
@@ -107,6 +110,17 @@ Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
 - **Web:** a placeholder. Cards can't be added, and payments the bank must confirm fail.
 
 `STRIP_PUBLISHABLE_KEY` is the Stripe key of all platforms.
+
+## Map
+
+- **Android and iOS:** Google Maps. `PLACES_API_KEY` also needs the Maps SDK for Android and the Maps SDK for iOS.
+- **iOS:** the Xcode project has the `ios-maps-sdk` package. Keep it at the version `kmp-maps-compose` was built with:
+  `10.15.0` for `0.7.0`.
+- **Web:** MapLibre with OpenFreeMap, which need no key.
+
+## Scanner
+
+On web the camera covers what is drawn over it, so the frame and the flash button aren't visible.
 
 ## Location and places
 

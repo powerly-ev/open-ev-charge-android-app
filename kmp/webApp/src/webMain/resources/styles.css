@@ -4,4 +4,6 @@ html, body {
     margin: 0;
     padding: 0;
     overflow: hidden;
+    /* a pinch zooms the map, not the page */
+    touch-action: none;
 }

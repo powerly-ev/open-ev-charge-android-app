@@ -8,6 +8,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.domain)
             implementation(libs.navigation.compose)
+            api(libs.kotlinx.coroutines.core)
         }
     }
 }

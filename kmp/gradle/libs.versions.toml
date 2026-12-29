@@ -48,7 +48,8 @@ googlePlaces = "6.1.0"
 playServicesLocation = "21.4.0"
 stripeAndroid = "24.3.0"
 #web
-maplibreCompose = "0.22.0"
+# 0.22.0 has no web build on Maven
+maplibreCompose = "0.21.0"
 #test
 turbine = "1.2.1"
 

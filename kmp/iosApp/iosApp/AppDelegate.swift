@@ -27,6 +27,17 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         completionHandler([.banner, .list, .sound])
     }
 
+    // opens the station of the notification
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = response.notification.request.content.userInfo
+        PushNotifications.shared.onNotificationOpened(powerSourceId: userInfo["cp_id"] as? String)
+        completionHandler()
+    }
+
     // push messages need the Firebase package and GoogleService-Info.plist
     private func startFirebase(_ application: UIApplication) {
         #if canImport(FirebaseMessaging)

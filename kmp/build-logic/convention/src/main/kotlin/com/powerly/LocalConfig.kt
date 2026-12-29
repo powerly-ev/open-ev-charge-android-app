@@ -57,6 +57,10 @@ internal fun Project.secrets(type: AppBuildType): Map<String, String> {
     }
 }
 
+/** The Google key of the current build, for the map on Android. Empty when it isn't set. */
+val Project.mapsApiKey: String
+    get() = secrets(appBuildType).getValue("PLACES_API_KEY")
+
 data class SigningCredentials(
     val storeFile: File,
     val storePassword: String,

@@ -1,0 +1,50 @@
+package com.powerly.ui.map
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import com.powerly.core.domain.model.location.Target
+
+/** The camera of the platform's map. Zoom levels are the ones of Google Maps. */
+@Stable
+internal interface MapCamera {
+    val target: Target
+    val zoom: Float
+    val isMoving: Boolean
+
+    /** True when the last movement was a gesture. */
+    val movedByUser: Boolean
+
+    fun move(target: Target, zoom: Float)
+
+    suspend fun animateTo(target: Target, zoom: Float, durationMs: Int)
+}
+
+/** Remembers a camera that starts at the given location. */
+@Composable
+internal expect fun rememberMapCamera(target: Target, zoom: Float): MapCamera
+
+/** The native map. [content] holds its [MapMarker]s. */
+@Composable
+internal expect fun PlatformMap(
+    camera: MapCamera,
+    mapState: MapViewState,
+    onMapLoaded: () -> Unit,
+    onMapClick: () -> Unit,
+    onMapLongClick: () -> Unit,
+    content: @Composable () -> Unit
+)
+
+/**
+ * Shows [content] on the map, with its bottom center at [position].
+ *
+ * @param keys What [content] shows. Google Maps draws the marker as an image, and draws it again only
+ * when these change.
+ */
+@Composable
+internal expect fun MapMarker(
+    position: Target,
+    zIndex: Float,
+    keys: List<Any>,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+)

@@ -1,6 +1,7 @@
 import com.powerly.appId
 import com.powerly.appVersionCode
 import com.powerly.appVersionName
+import com.powerly.mapsApiKey
 import com.powerly.signingCredentials
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -34,6 +35,7 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = appVersionCode
         versionName = appVersionName
+        manifestPlaceholders["PLACES_API_KEY"] = mapsApiKey
     }
 
     signingConfigs {
@@ -119,6 +121,7 @@ kotlin {
 
 dependencies {
     implementation(projects.shared)
+    implementation(projects.common.navigation)
     implementation(projects.common.stripe)
 
     implementation(libs.androidx.activity.compose)

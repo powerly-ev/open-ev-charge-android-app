@@ -18,9 +18,20 @@ kotlin {
     }
 
     sourceSets {
+        // mobileMain: code shared by Android and iOS
+        val mobileMain by creating {
+            dependsOn(commonMain.get())
+            dependencies {
+                implementation(libs.kmpMaps.compose)
+            }
+        }
+        androidMain.get().dependsOn(mobileMain)
+        iosMain.get().dependsOn(mobileMain)
+
         commonMain.dependencies {
             api(projects.common.navigation)
             api(projects.common.resources)
+            implementation(projects.core.config)
             implementation(projects.core.domain)
             implementation(projects.core.managers)
             implementation(projects.core.network)
@@ -40,6 +51,9 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
             implementation(libs.coil.gif)
+        }
+        wasmJsMain.dependencies {
+            implementation(libs.maplibre.compose)
         }
     }
 }
