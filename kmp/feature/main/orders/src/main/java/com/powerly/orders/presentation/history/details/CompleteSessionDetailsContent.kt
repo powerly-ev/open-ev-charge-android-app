@@ -34,6 +34,7 @@ import com.powerly.core.domain.model.location.MyAddress
 import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.core.domain.model.powerly.Price
 import com.powerly.core.domain.model.powerly.Session
+import com.powerly.core.domain.util.DateStyle
 import com.powerly.resources.Res
 import com.powerly.resources.balance
 import com.powerly.resources.close
@@ -131,12 +132,12 @@ private fun SectionHeader(
     }
 
     val sessionDate = remember {
-        if (session.isScheduled) session.reservedAt("yyyy-MM-dd")
-        else session.deliveredAt("yyyy-MM-dd")
+        if (session.isScheduled) session.reservedAt(DateStyle.DATE)
+        else session.deliveredAt(DateStyle.DATE)
     }
     val sessionTime = remember {
-        if (session.isScheduled) session.reservedAt("h:mm a")
-        else session.deliveredAt("h:mm a")
+        if (session.isScheduled) session.reservedAt(DateStyle.TIME)
+        else session.deliveredAt(DateStyle.TIME)
     }
 
     Row(
