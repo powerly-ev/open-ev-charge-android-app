@@ -14,6 +14,7 @@ build: open this folder in the IDE.
 | `core:config` | `BuildInfo`: build type, version and secrets |
 | `core:domain` | Models, and the repository and manager interfaces |
 | `core:database` | `StorageManager`: login, user and app settings, and the cached countries |
+| `core:managers` | Live charging updates (Pusher), location, country, places, notifications and reminders |
 | `core:network` | `KtorClient`: the API client, and its error handling |
 | `core:data` | Repositories, API endpoints and their models |
 | `feature:main:account` | Account tab, profile, invite and language |
@@ -24,8 +25,10 @@ build: open this folder in the IDE.
 | `feature:user` | Welcome, login and registration |
 | `feature:vehicles` | The user's vehicles |
 | `common:http` | The HTTP engine of each platform |
+| `common:location` | Location, geocoder, Google Places search and country of each platform |
 | `common:logging` | `AppLog`: the logger for all platforms |
 | `common:navigation` | `AppRoutes`: the screens of the app |
+| `common:notifications` | The notifications the app shows or schedules itself |
 | `common:platform` | Device info, dispatchers and small functions each platform implements |
 | `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
 | `common:storage` | `Settings`, and `SecureStorage` for the login token |
@@ -86,6 +89,18 @@ Each file is read from this folder first, then from the parent folder.
 `BuildInfo` follows the requested task, so build one build type per run. `assemble` counts as debug.
 
 Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
+
+## Push messages
+
+- **Android:** the `gms` flavor, with `androidApp/src/gms/google-services.json`.
+- **iOS:** in Xcode, add the `firebase-ios-sdk` package (`FirebaseMessaging`), the Push Notifications capability and
+  `iosApp/iosApp/GoogleService-Info.plist`. Without them the app runs without push messages.
+- **Web:** none.
+
+## Location and places
+
+`PLACES_API_KEY` needs the Places API (New), and must allow the Android package and the iOS bundle ID. Place search
+and addresses are placeholders on web.
 
 ## Logging
 

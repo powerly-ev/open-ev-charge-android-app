@@ -22,10 +22,12 @@ kotlin {
             api(projects.common.navigation)
             api(projects.common.resources)
             implementation(projects.core.domain)
+            implementation(projects.core.managers)
             implementation(projects.core.network)
             implementation(projects.common.logging)
 
             api(libs.navigation.compose)
+            implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.compose.materialIconsExtended)
             implementation(libs.compose.uiBackhandler)

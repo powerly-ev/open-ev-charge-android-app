@@ -4,6 +4,10 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera scans the QR code of a charging station.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location is used to find charging stations near you.</string>
 	<key>UIUserInterfaceStyle</key>
 	<string>Light</string>
 </dict>

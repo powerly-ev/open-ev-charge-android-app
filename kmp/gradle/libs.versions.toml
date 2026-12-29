@@ -35,7 +35,6 @@ compottie = "2.4.0"
 qrose = "1.3.1"
 kscan = "0.10.0"
 webview = "2.0.3"
-compass = "4.0.2"
 #mobile (android + ios)
 kmpMapsCompose = "0.7.0"
 gitliveFirebase = "3.0.0"
@@ -46,6 +45,7 @@ desugarJdk = "2.1.5"
 material = "1.14.0"
 firebaseBom = "35.3.0"
 googlePlaces = "6.1.0"
+playServicesLocation = "21.4.0"
 stripeAndroid = "24.3.0"
 #web
 maplibreCompose = "0.22.0"
@@ -94,14 +94,9 @@ compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "comp
 qrose = { module = "io.github.alexzhirkevich:qrose", version.ref = "qrose" }
 kscan = { module = "io.github.ismai117:KScan", version.ref = "kscan" }
 webview = { module = "io.github.kevinnzou:compose-webview-multiplatform", version.ref = "webview" }
-compass-geolocation = { module = "dev.jordond.compass:geolocation", version.ref = "compass" }
-compass-geocoder = { module = "dev.jordond.compass:geocoder", version.ref = "compass" }
 
 #mobile (android + ios)
 kmpMaps-compose = { module = "eu.buney.maps:kmp-maps-compose", version.ref = "kmpMapsCompose" }
-compass-geolocation-mobile = { module = "dev.jordond.compass:geolocation-mobile", version.ref = "compass" }
-compass-geocoder-mobile = { module = "dev.jordond.compass:geocoder-mobile", version.ref = "compass" }
-compass-permissions-mobile = { module = "dev.jordond.compass:permissions-mobile", version.ref = "compass" }
 
 #android
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -111,6 +106,7 @@ coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 koin-android = { module = "io.insert-koin:koin-android" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 google-places = { module = "com.google.android.libraries.places:places", version.ref = "googlePlaces" }
+play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 stripe-android = { module = "com.stripe:stripe-android", version.ref = "stripeAndroid" }
 stripe-cardScan = { module = "com.stripe:stripecardscan", version.ref = "stripeAndroid" }
 # required by the stripe CardInputWidget
@@ -122,12 +118,10 @@ firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 
 #ios
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
-gitlive-firebase-messaging = { module = "dev.gitlive:firebase-messaging", version.ref = "gitliveFirebase" }
 gitlive-firebase-crashlytics = { module = "dev.gitlive:firebase-crashlytics", version.ref = "gitliveFirebase" }
 
 #web
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
-compass-geolocation-browser = { module = "dev.jordond.compass:geolocation-browser", version.ref = "compass" }
 maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "maplibreCompose" }
 
 #test

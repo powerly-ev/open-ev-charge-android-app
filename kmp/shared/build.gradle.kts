@@ -18,6 +18,7 @@ kotlin {
         commonMain.dependencies {
             // core
             implementation(projects.core.config)
+            implementation(projects.core.managers)
 
             // common
             implementation(projects.common.logging)
