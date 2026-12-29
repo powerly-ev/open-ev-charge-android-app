@@ -70,6 +70,7 @@ include(":common:platform")
 include(":common:resources")
 include(":common:storage")
 include(":common:stripe")
+include(":common:testing")
 include(":common:ui")
 
 // features

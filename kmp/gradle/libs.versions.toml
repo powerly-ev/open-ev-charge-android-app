@@ -51,6 +51,8 @@ stripeAndroid = "24.3.0"
 # 0.22.0 has no web build on Maven
 maplibreCompose = "0.21.0"
 #test
+junit = "4.13.2"
+mockk = "1.14.11"
 turbine = "1.2.1"
 
 [libraries]
@@ -126,8 +128,10 @@ ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "maplibreCompose" }
 
 #test
+junit = { module = "junit:junit", version.ref = "junit" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatformSettings" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }

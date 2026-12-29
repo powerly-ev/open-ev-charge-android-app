@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
  * Base setup of every shared module: the Android, iOS and Wasm targets.
  *
  * `core` and `feature` modules hold common code only, in `src/main/java` and `src/test/java`.
+ * `core` tests run on every target. `feature` tests use MockK, so they run on the JVM only.
  * Other modules use the `commonMain`, `androidMain`, `iosMain` and `wasmJsMain` folders.
  */
 class KmpLibraryConventionPlugin : Plugin<Project> {
@@ -47,7 +48,18 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
 
                 if (path.startsWith(":core:") || path.startsWith(":feature:")) {
                     sourceSets.commonMain.configure { kotlin.srcDir("src/main/java") }
+                }
+                if (path.startsWith(":core:")) {
                     sourceSets.commonTest.configure { kotlin.srcDir("src/test/java") }
+                }
+                if (path.startsWith(":feature:")) {
+                    sourceSets.matching { it.name == "androidHostTest" }.configureEach {
+                        kotlin.srcDir("src/test/java")
+                        dependencies {
+                            implementation(project(":common:testing"))
+                            implementation(libs.library("mockk"))
+                        }
+                    }
                 }
 
                 sourceSets.commonTest.dependencies {

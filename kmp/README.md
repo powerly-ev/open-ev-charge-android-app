@@ -37,6 +37,7 @@ build: open this folder in the IDE.
 | `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
 | `common:storage` | `Settings`, and `SecureStorage` for the login token |
 | `common:stripe` | `PaymentManager` and the card field, on the Stripe SDKs |
+| `common:testing` | `MainDispatcherRule`, for the `feature` tests |
 | `common:ui` | `AppTheme`, and the shared components, containers, dialogs and screens |
 
 ## Adding a module
@@ -58,6 +59,9 @@ build: open this folder in the IDE.
 | `powerly.koin` | Koin and its compiler plugin |
 | `powerly.serialization` | Kotlin serialization with JSON |
 | `powerly.buildinfo` | The generated `BuildInfo` object |
+
+Tests of `core` run on every target. Tests of `feature` use MockK and JUnit, so they run on the JVM only, with the rules of
+`common:testing`.
 
 Packages are the same as in the Android app: `:core:network` is `com.powerly.core.network`, `:common:ui` is
 `com.powerly.ui` and `:feature:main:account` is `com.powerly.account`.
