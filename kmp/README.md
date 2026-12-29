@@ -19,6 +19,7 @@ build: open this folder in the IDE.
 | `common:http` | The HTTP engine of each platform |
 | `common:logging` | `AppLog`: the logger for all platforms |
 | `common:platform` | Device info, dispatchers and small functions each platform implements |
+| `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
 | `common:storage` | `Settings`, and `SecureStorage` for the login token |
 
 ## Adding a module
@@ -43,6 +44,22 @@ build: open this folder in the IDE.
 
 Packages are the same as in the Android app: `:core:network` is `com.powerly.core.network`, `:common:ui` is
 `com.powerly.ui` and `:feature:main:account` is `com.powerly.account`.
+
+## Strings and images
+
+They are in `common/resources/src/commonMain/composeResources`. Android code changes like this:
+
+| Android | KMP |
+|---|---|
+| `R.string.home` | `Res.string.home` |
+| `@StringRes title: Int` | `title: StringResource` |
+| `@DrawableRes icon: Int` | `icon: DrawableResource` |
+| `context.getString(...)` | `getString(...)` in a coroutine |
+
+- Arguments are numbered: `%1$s`. `%s`, `%d` and `%.1f` are not replaced, so format decimals in code.
+- Apostrophes and quotes are written as they are, without `\`.
+- Vector images take hex colors only, not `@color/...`.
+
 
 ## Configuration
 

@@ -63,6 +63,7 @@ include(":core:network")
 include(":common:http")
 include(":common:logging")
 include(":common:platform")
+include(":common:resources")
 include(":common:storage")
 
 // features
