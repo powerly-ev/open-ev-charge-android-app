@@ -66,7 +66,7 @@ data class SigningCredentials(
  * Resolves `<prefix>_STORE_FILE`, `_STORE_PASSWORD`, `_KEY_ALIAS` and `_KEY_PASSWORD` from
  * `local.properties`, or from environment variables on CI.
  *
- * A relative store file is resolved from `androidApp`. Returns null unless every value is present
+ * A relative store file is resolved from the `app` folder. Returns null unless every value is present
  * and the keystore exists.
  */
 fun Project.signingCredentials(prefix: String): SigningCredentials? {
@@ -77,7 +77,7 @@ fun Project.signingCredentials(prefix: String): SigningCredentials? {
 
     return sources.firstNotNullOfOrNull { value ->
         val storeFile = value("${prefix}_STORE_FILE")
-            ?.let { rootDir.resolve("androidApp").resolve(it).normalize() }
+            ?.let { rootDir.resolve("app").resolve(it).normalize() }
             ?.takeIf { it.isFile }
         val storePassword = value("${prefix}_STORE_PASSWORD")
         val keyAlias = value("${prefix}_KEY_ALIAS")

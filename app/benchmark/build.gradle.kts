@@ -17,7 +17,7 @@ android {
     }
 
     buildTypes {
-        // measures the benchmark build of androidApp, which is minified like the release
+        // measures the benchmark build of app:android, which is minified like the release
         create("benchmark") {
             isDebuggable = true
             signingConfig = getByName("debug").signingConfig
@@ -25,7 +25,7 @@ android {
         }
     }
 
-    targetProjectPath = ":androidApp"
+    targetProjectPath = ":app:android"
     experimentalProperties["android.experimental.self-instrumenting"] = true
 }
 

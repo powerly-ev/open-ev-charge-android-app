@@ -47,10 +47,11 @@ dependencyResolutionManagement {
 rootProject.name = "open-ev-charge"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-// apps
-include(":androidApp")
-include(":webApp")
-include(":shared")
+// app: the shared root UI, a launcher per platform and the startup benchmark (app/ios is an Xcode project)
+include(":app:shared")
+include(":app:android")
+include(":app:web")
+include(":app:benchmark")
 
 // core
 include(":core:config")
@@ -79,6 +80,3 @@ include(":feature:power-source:details")
 include(":feature:splash")
 include(":feature:user")
 include(":feature:vehicles")
-
-// startup benchmark of androidApp
-include(":benchmark")

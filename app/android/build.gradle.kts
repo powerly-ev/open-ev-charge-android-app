@@ -136,7 +136,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(projects.shared)
+    implementation(projects.app.shared)
     implementation(projects.common.navigation)
     implementation(projects.common.platform)
 

@@ -101,7 +101,7 @@ jobs:
         run: |
           # Tag v0.0.2 -> Powerly-V0.0.2.apk
           VERSION="${GITHUB_REF_NAME#v}"
-          APK=$(find "androidApp/build/outputs/apk/$BUILD_FLAVOR/$BUILD_VARIANT" -name '*.apk' | head -1)
+          APK=$(find "app/android/build/outputs/apk/$BUILD_FLAVOR/$BUILD_VARIANT" -name '*.apk' | head -1)
           if [ -z "$APK" ]; then
             echo "::error::No APK found to release"
             exit 1

@@ -23,14 +23,16 @@ Each layer has a single responsibility, depends only on the layer beneath it, an
 
 ## 2. Module Structure
 
-The application is split into Gradle modules, each owning a well-defined part of the system. Feature modules depend only on `core` and `common` — never on one another — and the `shared` module wires everything together for the three apps.
+The application is split into Gradle modules, each owning a well-defined part of the system. Feature modules depend only on `core` and `common` — never on one another — and the `app:shared` module wires everything together for the three apps.
 
 ```
 open-ev-charge
-├── androidApp             # Android app: Activity, flavors, signing
-├── iosApp                 # iOS app: Xcode project
-├── webApp                 # Web app (Wasm)
-├── shared                 # Root UI, navigation graph, DI bootstrap
+├── app
+│   ├── shared             # Root UI, navigation graph, DI bootstrap
+│   ├── android            # Android app: Activity, flavors, signing
+│   ├── ios                # iOS app: Xcode project
+│   ├── web                # Web app (Wasm)
+│   └── benchmark          # Macrobenchmark & profiling for critical flows
 │
 ├── feature
 │   ├── splash              # Launch & initial routing
@@ -61,14 +63,13 @@ open-ev-charge
 │   ├── resources          # Themes, strings, drawables, dimensions
 │   └── testing            # Test utilities, fixtures, and base classes
 │
-├── build-logic            # Gradle convention plugins (see §6)
-└── benchmark              # Macrobenchmark & profiling for critical flows
+└── build-logic            # Gradle convention plugins (see §6)
 ```
 
 ### App Modules
 
-- **`shared`** — the root UI, the top-level navigation graph and the dependency graph.
-- **`androidApp`**, **`iosApp`**, **`webApp`** — the entry point of each platform. They start `shared` and hold what only that platform needs.
+- **`app:shared`** — the root UI, the top-level navigation graph and the dependency graph.
+- **`app:android`**, **`app/ios`**, **`app:web`** — the entry point of each platform. They start `app:shared` and hold what only that platform needs.
 
 ### Feature Modules
 
@@ -84,14 +85,14 @@ Common modules host the shared presentation and tooling layer: navigation contra
 
 ### Benchmark Module
 
-- **`benchmark`** — Macrobenchmarks and profiling for performance-critical app flows (e.g. startup and navigation).
+- **`app:benchmark`** — Macrobenchmarks and profiling for performance-critical app flows (e.g. startup and navigation).
 
 ---
 
 ## 3. Dependency Management
 
 - **Dependency Injection** — [Koin](https://insert-koin.io/) provides the DI graph. Modules declare their own definitions, which are injected into ViewModels, repositories, and use cases.
-- **Module Dependencies** — Feature modules depend only on `core` and `common` modules, never on each other, preserving loose coupling. The `shared` module composes the full graph.
+- **Module Dependencies** — Feature modules depend only on `core` and `common` modules, never on each other, preserving loose coupling. The `app:shared` module composes the full graph.
 - **Version Catalog** — Dependencies and versions are centralized in a Gradle [version catalog](https://docs.gradle.org/current/userguide/version_catalogs.html) (`gradle/libs.versions.toml`).
 
 ---
@@ -124,7 +125,7 @@ Common modules host the shared presentation and tooling layer: navigation contra
 ./gradlew connectedAndroidDeviceTest
 
 # On-device E2E journeys (needs a device/emulator)
-./gradlew :androidApp:connectedDefaultDebugAndroidTest
+./gradlew :app:android:connectedDefaultDebugAndroidTest
 ```
 
 **Maestro QA flows** live in `.maestro/` and run against the installed app (`appId: com.powerly.open.test`), independent of Gradle. Install the [Maestro CLI](https://maestro.mobile.dev/getting-started/installing-maestro), then with a device/emulator connected and the app installed:
@@ -155,7 +156,7 @@ Flavors are defined on the `services` dimension:
 - **`default`** — Base build without Firebase / Google services.
 - **`gms`** — Google Mobile Services build, adding Firebase Cloud Messaging and Crashlytics.
 
-> `gms` builds require a `google-services.json` under `androidApp/src/gms/`.
+> `gms` builds require a `google-services.json` under `app/android/src/gms/`.
 
 **Resulting variants:**
 

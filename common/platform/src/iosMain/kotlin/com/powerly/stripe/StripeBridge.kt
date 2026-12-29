@@ -4,7 +4,7 @@ import com.powerly.core.config.BuildInfo
 import platform.UIKit.UIView
 
 /**
- * The Stripe iOS SDK, which only Swift can call. `iosApp` implements it.
+ * The Stripe iOS SDK, which only Swift can call. `app/ios` implements it.
  * Results are delivered on the main thread.
  */
 interface StripeBridge {

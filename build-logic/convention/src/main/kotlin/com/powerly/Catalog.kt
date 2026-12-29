@@ -23,6 +23,7 @@ internal val VersionCatalog.jvmTarget: JvmTarget
 
 /**
  * The module's package, the same as in the Android app:
+ * - `:app:shared` -> `com.powerly.shared`
  * - `:core:network` -> `com.powerly.core.network`
  * - `:common:ui` -> `com.powerly.ui`
  * - `:feature:main:account` -> `com.powerly.account`
@@ -31,6 +32,7 @@ internal val VersionCatalog.jvmTarget: JvmTarget
 internal val Project.moduleNamespace: String
     get() {
         val module = path
+            .removePrefix(":app")
             .removePrefix(":common")
             .removePrefix(":feature")
             .replace(Regex("^:main(?=:)"), "")

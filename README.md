@@ -93,7 +93,7 @@ The project includes two build flavors:
 
 - **`default`** – a build **without Firebase**.
 - **`gms`** – includes Google services (Crashlytics, Messaging).
-    - ✅ Requires a Firebase project and a `google-services.json` file placed in the `androidApp/src/gms/` directory.
+    - ✅ Requires a Firebase project and a `google-services.json` file placed in the `app/android/src/gms/` directory.
 
 #### 📦 Build Variants
 
@@ -159,7 +159,7 @@ cd open-ev-charge-android-app
 
 2. **Add configuration files:**
 
-- Place `google-services.json` in the `androidApp/src/gms/` directory (for `gms` flavor).
+- Place `google-services.json` in the `app/android/src/gms/` directory (for `gms` flavor).
 - Add `secrets.debug.properties` and `secrets.production.properties` to the project root.
 - Fill `local.properties` with package name and signing credentials (if required).
 
@@ -178,14 +178,14 @@ You can build any combination using Gradle tasks:
 Example:
 
 ```bash
-./gradlew :androidApp:assembleDefaultDebug
+./gradlew :app:android:assembleDefaultDebug
 ```
 
-5. **Run the app** on an emulator or device from Android Studio, or install the APK from `androidApp/build/outputs/apk/`.
+5. **Run the app** on an emulator or device from Android Studio, or install the APK from `app/android/build/outputs/apk/`.
 
-6. **iOS:** open `iosApp/iosApp.xcodeproj` in Xcode on a Mac, and set `TEAM_ID` in `iosApp/Configuration/Local.xcconfig`. The packages to add are in the [Kotlin Multiplatform Guide](docs/kmp.md).
+6. **iOS:** open `app/ios/iosApp.xcodeproj` in Xcode on a Mac, and set `TEAM_ID` in `app/ios/Configuration/Local.xcconfig`. The packages to add are in the [Kotlin Multiplatform Guide](docs/kmp.md).
 
-7. **Web:** run `./gradlew :webApp:wasmJsBrowserDevelopmentRun`.
+7. **Web:** run `./gradlew :app:web:wasmJsBrowserDevelopmentRun`.
 
 ---
 

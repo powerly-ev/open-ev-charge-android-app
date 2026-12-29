@@ -7,7 +7,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/** A module that tests the installed Android app, with the flavors of `androidApp`. */
+/** A module that tests the installed Android app, with the flavors of `app:android`. */
 class AndroidTestConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {

@@ -9,13 +9,17 @@ plugins {
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        browser()
+        // index.html loads webApp.js
+        outputModuleName.set("webApp")
+        browser {
+            commonWebpackConfig { outputFileName = "webApp.js" }
+        }
         binaries.executable()
     }
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.shared)
+            implementation(projects.app.shared)
             implementation(libs.compose.ui)
         }
     }

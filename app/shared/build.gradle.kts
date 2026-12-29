@@ -5,12 +5,12 @@ plugins {
 }
 
 kotlin {
-    // the framework iosApp links
+    // the framework app/ios links
     targets.withType<KotlinNativeTarget>().configureEach {
         binaries.framework {
             baseName = "Shared"
             isStatic = true
-            // iosApp implements its StripeBridge
+            // app/ios implements its StripeBridge
             export(projects.common.platform)
         }
     }

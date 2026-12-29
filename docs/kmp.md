@@ -7,10 +7,11 @@ How the shared code for Android, iOS and Web (Wasm) is organized and set up. See
 
 | Module | Holds |
 |---|---|
-| `androidApp` | Android app, flavors and signing |
-| `iosApp` | Xcode project, links the `Shared` framework |
-| `webApp` | Wasm app |
-| `shared` | The root UI the three apps start |
+| `app:android` | Android app, flavors and signing |
+| `app/ios` | Xcode project, links the `Shared` framework |
+| `app:web` | Wasm app |
+| `app:shared` | The root UI the three apps start |
+| `app:benchmark` | The startup benchmark of `app:android` |
 | `core:config` | `BuildInfo`: build type, version and secrets |
 | `core:domain` | Models, and the repository and manager interfaces |
 | `core:database` | `StorageManager`: login, user and app settings, and the cached countries |
@@ -28,7 +29,6 @@ How the shared code for Android, iOS and Web (Wasm) is organized and set up. See
 | `feature:splash` | Splash and the update screen |
 | `feature:user` | Welcome, login and registration |
 | `feature:vehicles` | The user's vehicles |
-| `benchmark` | The startup benchmark of `androidApp` |
 | `common:navigation` | `AppRoutes`: the screens of the app |
 | `common:platform` | The platform code: logging (`AppLog`), storage, HTTP engine, location and places, notifications, Stripe, device info |
 | `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
@@ -90,9 +90,9 @@ The files are in the project root.
   `VERSION_CODE`. Signing keys can also come from environment variables.
 - **Secrets:** `secrets.debug.properties` for debug, `secrets.production.properties` for release and preRelease.
   Missing keys are read from `secrets.default.properties`.
-- **gms flavor:** needs `androidApp/src/gms/google-services.json`.
-- **CI:** `.github/workflows` writes these files from the repository secrets, and `fastlane` builds `androidApp`.
-- **iOS:** `iosApp/Configuration/Config.xcconfig`, with machine values in `Local.xcconfig`.
+- **gms flavor:** needs `app/android/src/gms/google-services.json`.
+- **CI:** `.github/workflows` writes these files from the repository secrets, and `fastlane` builds `app:android`.
+- **iOS:** `app/ios/Configuration/Config.xcconfig`, with machine values in `Local.xcconfig`.
 
 `BuildInfo` follows the requested task, so build one build type per run. `assemble` counts as debug.
 
@@ -105,11 +105,11 @@ it shows `App()`:
 
 | Platform | Where |
 |---|---|
-| Android | `androidApp/.../App.kt` |
-| iOS | `iosApp/iosApp/AppDelegate.swift` |
-| Web | `webApp/.../main.kt` |
+| Android | `app/android/.../App.kt` |
+| iOS | `app/ios/iosApp/AppDelegate.swift` |
+| Web | `app/web/.../main.kt` |
 
-A new Koin module is added in `shared/.../di/InitKoin.kt`.
+A new Koin module is added in `app/shared/.../di/InitKoin.kt`.
 
 ## Links
 
@@ -119,15 +119,15 @@ the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-ass
 
 ## Push messages
 
-- **Android:** the `gms` flavor, with `androidApp/src/gms/google-services.json`.
+- **Android:** the `gms` flavor, with `app/android/src/gms/google-services.json`.
 - **iOS:** in Xcode, add the `firebase-ios-sdk` package (`FirebaseMessaging`), the Push Notifications capability and
-  `iosApp/iosApp/GoogleService-Info.plist`. Without them the app runs without push messages.
+  `app/ios/iosApp/GoogleService-Info.plist`. Without them the app runs without push messages.
 - **Web:** none.
 
 ## Payments
 
 - **Android:** nothing to set up.
-- **iOS:** in Xcode, add the `stripe-ios-spm` package (`StripePaymentsUI`). `iosApp/iosApp/StripePayments.swift`
+- **iOS:** in Xcode, add the `stripe-ios-spm` package (`StripePaymentsUI`). `app/ios/iosApp/StripePayments.swift`
   connects it to the shared code. Without the package the card field shows a message and payments fail.
 - **Web:** a placeholder. Cards can't be added, and payments the bank must confirm fail.
 
