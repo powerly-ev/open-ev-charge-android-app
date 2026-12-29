@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** The station that an opened notification points to. */
+/** The station that an opened notification or web link points to. */
 object DeepLink {
     private val _powerSourceId = MutableStateFlow<String?>(null)
 

@@ -35,8 +35,7 @@ private object IosDevice : Device {
 
     override val version: String get() = UIDevice.currentDevice.systemVersion
 
-    // the App Store link needs the app's numeric id
-    override fun appLink(applicationId: String) = "https://www.powerly.app"
+    override fun appLink(applicationId: String) = "https://apps.apple.com/app/id6470798141"
 
     override suspend fun isOnline(): Boolean = suspendCancellableCoroutine { continuation ->
         val monitor = nw_path_monitor_create()

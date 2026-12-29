@@ -17,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.flowWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -57,6 +59,7 @@ fun MainGraph(
     innerNavController: NavHostController,
 ) {
     val uriHandler = LocalUriHandler.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val coroutineScope = rememberCoroutineScope()
     val navigationEntry = remember(rootNavController) {
         rootNavController.getBackStackEntry(AppRoutes.Navigation)
@@ -94,7 +97,7 @@ fun MainGraph(
 
     // open a power source passed in a deep link
     LaunchedEffect(Unit) {
-        DeepLink.powerSourceId.filterNotNull().collect { identifier ->
+        DeepLink.powerSourceId.flowWithLifecycle(lifecycle).filterNotNull().collect { identifier ->
             if (homeViewModel.isLoggedIn().not()) return@collect
             DeepLink.clear()
             val powerSource = homeViewModel.getPowerSourceFromDeepLink(identifier)

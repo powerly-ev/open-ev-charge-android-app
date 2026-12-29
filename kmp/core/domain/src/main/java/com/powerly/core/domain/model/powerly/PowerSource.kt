@@ -84,7 +84,7 @@ data class PowerSource(
 
     val isAvailable: Boolean get() = isOffline.not() && inUse.not() && reserved.not()
 
-    val shareLink: String get() = "https://powerly.app/charging-point?cp_id=$identifier"
+    val shareLink: String get() = "https://www.powerly.app/charging-point/?cp_id=$identifier"
 
     /**
      * Time properties

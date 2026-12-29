@@ -109,6 +109,12 @@ it shows `App()`:
 
 A new Koin module is added in `shared/.../di/InitKoin.kt`.
 
+## Links
+
+A station link, ex: `https://www.powerly.app/charging-point/?cp_id=ABC`, opens the station. Android reads it in
+`MainActivity`, iOS in `ContentView.swift`, and both pass it to `AppLinks` in `shared`. The website files that connect it to
+the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
+
 ## Push messages
 
 - **Android:** the `gms` flavor, with `androidApp/src/gms/google-services.json`.
