@@ -108,6 +108,7 @@
     <string name="payment_method_add">Add Payment Method</string>
     <string name="payment_card_add">Add Card</string>
     <string name="payment_card_scan">Scan Card</string>
+    <string name="payment_card_unavailable">Adding a card is not available here</string>
     <string name="payment_default">Default Method</string>
     <string name="payment_paypal">Paypal</string>
     <string name="payment_point_checkout">Point Checkout</string>

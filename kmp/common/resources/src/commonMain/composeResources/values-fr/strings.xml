@@ -108,6 +108,7 @@
     <string name="payment_method_add">Ajouter un Mode de Paiement</string>
     <string name="payment_card_add">Ajouter une carte</string>
     <string name="payment_card_scan">Scanner la Carte</string>
+    <string name="payment_card_unavailable">L'ajout d'une carte n'est pas disponible ici</string>
     <string name="payment_default">Méthode par Défaut</string>
     <string name="payment_paypal">Paypal</string>
     <string name="payment_point_checkout">Point Checkout</string>

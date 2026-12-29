@@ -14,6 +14,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         startFirebase(application)
+        startStripe()
         return true
     }
 
@@ -33,6 +34,13 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         FirebaseApp.configure()
         Messaging.messaging().delegate = self
         application.registerForRemoteNotifications()
+        #endif
+    }
+
+    // payments need the Stripe package
+    private func startStripe() {
+        #if canImport(StripePaymentsUI)
+        StripeSetup.shared.start(bridge: StripePaymentBridge())
         #endif
     }
 }

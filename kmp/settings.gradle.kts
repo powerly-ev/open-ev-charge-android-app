@@ -63,6 +63,7 @@ include(":core:network")
 // common
 include(":feature:main:account")
 include(":feature:main:orders")
+include(":feature:payment")
 include(":feature:power-source:charging")
 include(":feature:power-source:details")
 include(":feature:splash")
@@ -76,6 +77,7 @@ include(":common:notifications")
 include(":common:platform")
 include(":common:resources")
 include(":common:storage")
+include(":common:stripe")
 include(":common:ui")
 
 // features

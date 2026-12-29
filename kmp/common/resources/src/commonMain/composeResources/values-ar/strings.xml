@@ -108,6 +108,7 @@
     <string name="payment_method_add">إضافة طريقة الدفع</string>
     <string name="payment_card_add">أضف بطاقة</string>
     <string name="payment_card_scan">مسح البطاقة</string>
+    <string name="payment_card_unavailable">إضافة بطاقة غير متاحة هنا</string>
     <string name="payment_default">الطريقة الافتراضية</string>
     <string name="payment_paypal">Paypal</string>
     <string name="payment_point_checkout">Point Checkout</string>

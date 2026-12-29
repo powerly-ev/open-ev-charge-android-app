@@ -19,6 +19,7 @@ build: open this folder in the IDE.
 | `core:data` | Repositories, API endpoints and their models |
 | `feature:main:account` | Account tab, profile, invite and language |
 | `feature:main:orders` | Active and past charging sessions |
+| `feature:payment` | Wallet, cards, adding balance and withdrawing |
 | `feature:power-source:charging` | Starting a charge, the running session and the feedback |
 | `feature:power-source:details` | Station details, photos, reviews and the how-to |
 | `feature:splash` | Splash and the update screen |
@@ -32,6 +33,7 @@ build: open this folder in the IDE.
 | `common:platform` | Device info, dispatchers and small functions each platform implements |
 | `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
 | `common:storage` | `Settings`, and `SecureStorage` for the login token |
+| `common:stripe` | `PaymentManager` and the card field, on the Stripe SDKs |
 | `common:ui` | `AppTheme`, and the shared components, containers, dialogs and screens |
 
 ## Adding a module
@@ -96,6 +98,15 @@ Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
 - **iOS:** in Xcode, add the `firebase-ios-sdk` package (`FirebaseMessaging`), the Push Notifications capability and
   `iosApp/iosApp/GoogleService-Info.plist`. Without them the app runs without push messages.
 - **Web:** none.
+
+## Payments
+
+- **Android:** nothing to set up.
+- **iOS:** in Xcode, add the `stripe-ios-spm` package (`StripePaymentsUI`). `iosApp/iosApp/StripePayments.swift`
+  connects it to the shared code. Without the package the card field shows a message and payments fail.
+- **Web:** a placeholder. Cards can't be added, and payments the bank must confirm fail.
+
+`STRIP_PUBLISHABLE_KEY` is the Stripe key of all platforms.
 
 ## Location and places
 

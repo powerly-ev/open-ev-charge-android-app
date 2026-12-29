@@ -119,8 +119,10 @@ kotlin {
 
 dependencies {
     implementation(projects.shared)
+    implementation(projects.common.stripe)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.material)
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
