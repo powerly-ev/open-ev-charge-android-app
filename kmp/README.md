@@ -95,6 +95,19 @@ Each file is read from this folder first, then from the parent folder.
 
 Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
 
+## App start
+
+`shared` holds the root of the app: `App()`, `RootGraph` and `MainViewModel`. Each platform calls `AppSetup.start` before
+it shows `App()`:
+
+| Platform | Where |
+|---|---|
+| Android | `androidApp/.../App.kt` |
+| iOS | `iosApp/iosApp/AppDelegate.swift` |
+| Web | `webApp/.../main.kt` |
+
+A new Koin module is added in `shared/.../di/InitKoin.kt`.
+
 ## Push messages
 
 - **Android:** the `gms` flavor, with `androidApp/src/gms/google-services.json`.

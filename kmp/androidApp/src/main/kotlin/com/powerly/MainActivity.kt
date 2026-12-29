@@ -1,17 +1,20 @@
 package com.powerly
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import com.powerly.navigation.CONSTANTS.POWER_SOURCE_ID
 import com.powerly.shared.App
 import com.powerly.shared.PushNotifications
 import com.powerly.stripe.initPayment
 
 class MainActivity : ComponentActivity() {
+
+    @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -22,11 +25,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             App()
         }
+        //force portrait orientation
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
-}
 
-@Preview
-@Composable
-fun AppAndroidPreview() {
-    App()
+    override fun attachBaseContext(base: Context) {
+        val config = base.resources.configuration.apply {
+            fontScale = 1f
+        }
+        val ctx = base.createConfigurationContext(config)
+        super.attachBaseContext(ctx)
+    }
 }
