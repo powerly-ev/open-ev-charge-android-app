@@ -81,6 +81,13 @@ They are in `common/resources/src/commonMain/composeResources`. Android code cha
 
 `AppTheme(language)` sets the app language.
 
+## Wide screens
+
+- `MyScreen` centers a screen in the window, up to `ScreenMaxWidth` wide. `maxWidth = Dp.Unspecified` fills the window.
+- `isMediumWindow()`, from 600 dp, puts the main tabs at the side.
+- `isWideWindow()`, from 840 dp, puts the slider of the home screen beside the map.
+- `@WideScreenPreviews` shows a preview on a tablet and a desktop.
+
 ## Configuration
 
 The files are in the project root.
@@ -113,11 +120,16 @@ Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
 
 A new Koin module is added in `app/shared/.../di/InitKoin.kt`.
 
+Classes created by Koin need a unique name in the whole app: on web, Koin finds them by class name, without the package.
+
 ## Links
 
 A station link, ex: `https://www.powerly.app/charging-point/?cp_id=ABC`, opens the station. Android reads it in
 `MainActivity`, iOS in `ContentView.swift`, and both pass it to `AppLinks.onOpened` in `app:shared`, as they do for a
 tapped notification. The website files that connect it to the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
+
+On web, the address bar shows the current screen, ex: `#powersource/details`, and the browser's Back and Forward
+buttons work. Opening such an address starts the app normally. The code is in `main.kt` of `app:web`.
 
 ## Push messages
 
@@ -150,8 +162,8 @@ On web the camera covers what is drawn over it, so the frame and the flash butto
 
 ## Location and places
 
-`PLACES_API_KEY` needs the Places API (New), and must allow the Android package and the iOS bundle ID. Place search
-and addresses are placeholders on web.
+`PLACES_API_KEY` needs the Places API (New), and must allow the app that calls it. A Google key can be
+restricted to one kind of app: Android, iOS or websites. Addresses are a placeholder on web.
 
 ## Logging
 

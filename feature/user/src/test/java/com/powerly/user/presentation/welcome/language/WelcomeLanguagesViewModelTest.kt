@@ -9,7 +9,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 
-class LanguagesViewModelTest {
+class WelcomeLanguagesViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -20,7 +20,7 @@ class LanguagesViewModelTest {
     fun `changeAppLanguage sets a different language`() = runTest {
         coEvery { appRepository.getLanguage() } returns "en"
 
-        LanguagesViewModel(appRepository).changeAppLanguage("ar")
+        WelcomeLanguagesViewModel(appRepository).changeAppLanguage("ar")
 
         coVerify(exactly = 1) { appRepository.setLanguage("ar") }
     }
@@ -29,7 +29,7 @@ class LanguagesViewModelTest {
     fun `changeAppLanguage skips when the language is unchanged`() = runTest {
         coEvery { appRepository.getLanguage() } returns "en"
 
-        LanguagesViewModel(appRepository).changeAppLanguage("en")
+        WelcomeLanguagesViewModel(appRepository).changeAppLanguage("en")
 
         coVerify(exactly = 0) { appRepository.setLanguage(any()) }
     }

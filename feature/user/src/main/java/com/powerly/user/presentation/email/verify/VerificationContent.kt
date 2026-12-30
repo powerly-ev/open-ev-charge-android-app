@@ -44,6 +44,7 @@ import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.extensions.onClick
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.screen.ScreenHeader
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlin.time.Duration.Companion.seconds
@@ -55,6 +56,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val TAG = "VerificationScreen"
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun VerificationScreenPreview() {
     AppTheme {

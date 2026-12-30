@@ -46,14 +46,15 @@ internal class WebPlacesProvider : PlacesProvider {
     ): DeviceAddress? = null
 }
 
-/** Placeholder. */
+/** The API key must allow the website. */
 @Single(binds = [PlacesSearch::class])
-internal class WebPlacesSearch : PlacesSearch {
-    override suspend fun autoComplete(query: String): List<PlaceItem> = emptyList()
-    override suspend fun fetchLocation(placeId: String): DeviceLocation? = null
+internal class WebPlacesSearch : PlacesWebService() {
+    override val language: String get() = browserLanguage()
 }
 
 private fun isGeolocationSupported(): Boolean = js("'geolocation' in navigator")
+
+private fun browserLanguage(): String = js("navigator.language")
 
 private fun browserRegion(): String = js("(new Intl.Locale(navigator.language).region || '')")
 

@@ -35,7 +35,8 @@ fun RootGraph(
     startDestination: Route = AppRoutes.Splash,
     mainViewModel: MainViewModel = koinViewModel(),
     sessionsViewModel: SessionsViewModel = koinViewModel(),
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    onNavigationReady: suspend (NavHostController) -> Unit = {}
 ) {
 
     val homeTab = remember { mutableStateOf<Route?>(null) }
@@ -95,6 +96,8 @@ fun RootGraph(
             navController = navController
         )
     }
+
+    LaunchedEffect(navController) { onNavigationReady(navController) }
 
     // return to the main screen, which opens the station of a deep link
     LaunchedEffect(Unit) {

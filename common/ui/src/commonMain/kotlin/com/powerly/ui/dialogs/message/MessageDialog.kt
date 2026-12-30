@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.powerly.core.domain.model.Message
+import com.powerly.ui.screen.ScreenMaxWidth
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.delay
 
@@ -65,6 +68,7 @@ fun MessageDialog(
         }
 
         Popup(
+            alignment = Alignment.TopCenter,
             onDismissRequest = { },
             properties = PopupProperties(
                 focusable = false,
@@ -77,7 +81,9 @@ fun MessageDialog(
             Surface(
                 color = if (message.isError) MyColors.red500
                 else MyColors.greenLight,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .widthIn(max = ScreenMaxWidth)
+                    .fillMaxWidth()
             ) {
                 Text(
                     text = message.value,

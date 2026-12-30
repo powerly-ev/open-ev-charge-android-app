@@ -6,10 +6,25 @@ Xcode. Fastlane signs the iOS app and uploads it to TestFlight.
 | Workflow | Runs on | Does |
 |---|---|---|
 | `pull_request.yml` | A pull request into `test` or `main` | Runs the unit tests, and debug builds of Android, web and iOS |
-| `deploy.yml` | A push or merge to `test` or `main` | Sends the APK to Slack, and the iOS app to TestFlight when it is on. `main` also deploys the web app to GitHub Pages |
+| `deploy.yml` | A push or merge to `test` or `main` | Deploys the apps to the testers, see [Deploys](#deploys) |
 | `release.yml` | A `v*` tag | Publishes a GitHub release with the production APK, unsigned IPA and web zip |
 | `manual_build.yml` | **Actions → Manual build → Run workflow** | Builds the chosen app and server, and saves it in the run's artifacts |
-| `build.yml` | The workflows above, except `deploy.yml` | Builds one app or all of them |
+| `build.yml` | The workflows above | Builds one app or all of them |
+
+## Deploys
+
+> **Don't push directly to `test` or `main`.** Every push to them builds and deploys all the apps, including iOS on a Mac
+> runner, which is slow and expensive. Work on another branch and open a pull request into `test`, then one from `test`
+> into `main`.
+
+| Deployed | To | `test` | `main` |
+|---|---|---|---|
+| APK | Slack | Debug | Release |
+| Unsigned IPA | Slack | Debug | Release |
+| iOS app | TestFlight, when it is on | Debug | Release |
+| Web app | GitHub Pages | [/test](https://powerly-ev.github.io/open-ev-charge-android-app/test/) | [/](https://powerly-ev.github.io/open-ev-charge-android-app/) |
+
+Each one is a separate job, so one that fails doesn't stop the others.
 
 ## Servers
 
@@ -31,8 +46,8 @@ APK only: when the iOS or web build fails, it is published without that file.
 
 ## The IPA
 
-The IPA of a release or a manual build is unsigned. Install it with a tool that signs it again. The one for testers is
-on TestFlight.
+The IPA in Slack, a release or a manual build is unsigned. Install it on an iPhone with a tool that signs it again. The
+one for iPhone testers is on TestFlight.
 
 ## Repository secrets
 
@@ -66,8 +81,10 @@ base64 -i file | pbcopy
 
 ## Web setup
 
-In **Settings → Pages**, set **Source** to **GitHub Actions**. Each push to `main` then deploys the web app to
-<https://powerly-ev.github.io/open-ev-charge-android-app/>. Until then the job is skipped.
+1. The first push to `test` or `main` creates the `gh-pages` branch.
+2. In **Settings → Pages**, set **Source** to **Deploy from a branch**, then choose `gh-pages` and `/ (root)`.
+
+The branch holds both websites, and each deploy replaces only its own. The website is public, and so are the keys in it.
 
 ## iOS setup
 

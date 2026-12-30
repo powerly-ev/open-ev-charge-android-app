@@ -25,6 +25,8 @@ kotlin {
             // common
             api(projects.common.navigation)
             api(projects.common.platform)
+            // PowerlyApp gives its nav controller to the apps
+            api(libs.navigation.compose)
 
             // features
             implementation(projects.feature.main)

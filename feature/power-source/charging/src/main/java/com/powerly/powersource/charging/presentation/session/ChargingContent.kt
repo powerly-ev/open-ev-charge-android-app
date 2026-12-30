@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,6 +66,7 @@ import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.extensions.thenIf
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.screen.ScreenHeader
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.delay
@@ -75,6 +77,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun ChargingScreenPreview() {
     val session = Session(
@@ -246,6 +249,7 @@ private fun SectionProgress(
     Box(modifier = Modifier.wrapContentSize()) {
         CircularProgressIndicator(
             modifier = Modifier
+                .widthIn(max = 400.dp)
                 .fillMaxWidth(0.8f)
                 .aspectRatio(1f)
                 .shadow(

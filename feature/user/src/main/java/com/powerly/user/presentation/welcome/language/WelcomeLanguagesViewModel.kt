@@ -9,7 +9,7 @@ import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
-class LanguagesViewModel(
+class WelcomeLanguagesViewModel(
     private val appRepository: AppRepository
 ) : ViewModel() {
 

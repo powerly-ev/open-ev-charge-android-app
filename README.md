@@ -221,6 +221,8 @@ We welcome contributions!
 4. Commit and push: `git commit -m "Add feature"`
 5. Open a pull request into `test`. It runs the tests and builds the three apps
 
+Don't push directly to `test` or `main`: every push builds and deploys all the apps, which is expensive. See [CI Workflows](docs/ci.md#deploys).
+
 ---
 
 ## License

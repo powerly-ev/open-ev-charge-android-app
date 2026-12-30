@@ -39,6 +39,7 @@ import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.containers.MyRow
 import com.powerly.ui.extensions.isArabic
 import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import org.jetbrains.compose.resources.DrawableResource
@@ -49,6 +50,7 @@ import org.jetbrains.compose.resources.stringResource
 
 
 @Preview(locale = "en")
+@WideScreenPreviews
 @Composable
 private fun AccountScreenPreview() {
     val uiState = HomeUiState().apply {

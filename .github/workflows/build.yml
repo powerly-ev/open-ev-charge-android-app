@@ -16,6 +16,10 @@ on:
         description: Saves the builds as artifacts of the run
         type: boolean
         default: false
+      slack:
+        description: Sends the APK and the IPA to Slack
+        type: boolean
+        default: false
 
 defaults:
   run:
@@ -43,6 +47,16 @@ jobs:
           ./gradlew ":app:android:assembleDefault$TASK"
           mkdir -p dist
           cp app/android/build/outputs/apk/default/$TYPE/*.apk dist/Powerly.apk
+
+      - name: Send the APK to Slack
+        if: inputs.slack
+        env:
+          SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: |
+          FILE="$RUNNER_TEMP/Powerly-$GITHUB_REF_NAME.apk"
+          cp dist/Powerly.apk "$FILE"
+          bash .github/scripts/slack.sh "✅ Android ($GITHUB_REF_NAME)" "$FILE"
 
       - uses: actions/upload-artifact@v7
         if: inputs.upload
@@ -118,6 +132,16 @@ jobs:
           codesign --force --deep --sign - "$RUNNER_TEMP"/ipa/Payload/*.app
           cd "$RUNNER_TEMP/ipa"
           zip -qry "$GITHUB_WORKSPACE/dist/Powerly.ipa" Payload
+
+      - name: Send the IPA to Slack
+        if: inputs.slack
+        env:
+          SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: |
+          FILE="$RUNNER_TEMP/Powerly-$GITHUB_REF_NAME.ipa"
+          cp dist/Powerly.ipa "$FILE"
+          bash .github/scripts/slack.sh "✅ iOS ($GITHUB_REF_NAME)" "$FILE"
 
       - uses: actions/upload-artifact@v7
         if: inputs.upload

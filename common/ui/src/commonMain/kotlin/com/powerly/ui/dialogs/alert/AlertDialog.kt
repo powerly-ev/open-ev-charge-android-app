@@ -3,6 +3,7 @@ package com.powerly.ui.dialogs.alert
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,6 +26,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.powerly.resources.Res
 import com.powerly.resources.ic_alert
 import com.powerly.resources.outline_info_24
+import com.powerly.ui.screen.DialogMaxWidth
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -167,6 +169,7 @@ fun MyAlertDialog(
                 },
                 modifier = Modifier
                     .padding(16.dp)
+                    .widthIn(max = DialogMaxWidth)
                     .fillMaxWidth(),
                 properties = dialogProperties
             ) {
