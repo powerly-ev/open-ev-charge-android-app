@@ -128,6 +128,9 @@ A station link, ex: `https://www.powerly.app/charging-point/?cp_id=ABC`, opens t
 `MainActivity`, iOS in `ContentView.swift`, and both pass it to `AppLinks.onOpened` in `app:shared`, as they do for a
 tapped notification. The website files that connect it to the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
 
+On web, the address bar shows the current screen, ex: `#powersource/details`, and the browser's Back and Forward
+buttons work. Opening such an address starts the app normally. The code is in `main.kt` of `app:web`.
+
 ## Push messages
 
 Tapping a message opens the station in its `cp_id`, or the app on its current screen when it has none.
