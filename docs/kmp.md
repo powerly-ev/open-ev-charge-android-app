@@ -102,8 +102,8 @@ Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
 
 ## App start
 
-`shared` holds the root of the app: `App()`, `RootGraph` and `MainViewModel`. Each platform calls `AppSetup.start` before
-it shows `App()`:
+`app:shared` holds the root of the app: `PowerlyApp()`, `RootGraph` and `MainViewModel`. Each platform calls
+`AppSetup.start` before it shows `PowerlyApp()`:
 
 | Platform | Where |
 |---|---|
@@ -116,8 +116,8 @@ A new Koin module is added in `app/shared/.../di/InitKoin.kt`.
 ## Links
 
 A station link, ex: `https://www.powerly.app/charging-point/?cp_id=ABC`, opens the station. Android reads it in
-`MainActivity`, iOS in `ContentView.swift`, and both pass it to `AppLinks.onOpened` in `app:shared`, as they do for a tapped notification. The website files that connect it to
-the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
+`MainActivity`, iOS in `ContentView.swift`, and both pass it to `AppLinks.onOpened` in `app:shared`, as they do for a
+tapped notification. The website files that connect it to the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
 
 ## Push messages
 

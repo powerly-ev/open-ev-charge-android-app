@@ -1,10 +1,9 @@
-
 <p align="center">
   <img src="screenshots/logo.png" alt="Powerly Logo" width="120" />
 </p>
 
-<h1 align="center">Open EV Charge — Android, iOS & Web App</h1>
-<p align="center">⚡Powerly EV charging app — manage chargers, enable peer-to-peer sharing, integrate payments, and launch your smart energy services, all powered by the Powerly platform.</p>
+<h1 align="center">Open EV Charge: Android, iOS and Web App</h1>
+<p align="center">Powerly EV charging app. Manage chargers, enable peer-to-peer sharing, integrate payments, and launch your smart energy services, all powered by the Powerly platform.</p>
 
 ---
 
@@ -15,59 +14,67 @@
 
 ---
 
-## 🧭 Table of Contents
+## Table of Contents
 
-- [🌐 About Powerly & Vision](#-about-powerly--vision)
-- [✨ Features](#-features)
-- [📷 Screenshots](#-screenshots)
-- [🏗 Architecture & Tech Stack](#-architecture--tech-stack)
-- [🚀 Getting Started](#-getting-started)
-    - [🧰 Prerequisites](#-prerequisites)
-    - [⚙️ Installation](#️-installation)
-- [🙌 Contributing](#-contributing)
-- [📄 License](#-license)
-- [🔗 Acknowledgments & Links](#-acknowledgments--links)
+- [About Powerly & Vision](#about-powerly--vision)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Architecture & Tech Stack](#architecture--tech-stack)
+- [Getting Started](#getting-started)
+    - [Requirements](#requirements)
+    - [Configuration](#configuration)
+    - [Android](#android)
+    - [iOS](#ios)
+    - [Web](#web)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [License](#license)
+- [Links](#links)
 
+---
 
-## 🌐 About Powerly & Vision
+## About Powerly & Vision
 
-**Powerly** is an open-source EV charging platform designed to make electric mobility accessible, scalable, and customizable.  
+**Powerly** is an open-source EV charging platform designed to make electric mobility accessible, scalable, and customizable.
 This app is part of that ecosystem, allowing businesses, fleet operators, municipalities, and individuals to launch **branded EV charging apps** in minutes.
 
-🔌 Supports **open protocols** like **OCPP** and **OCPI**, ensuring seamless charger compatibility, roaming, and backend integrations.  
-🌍 Features include **AI site planning**, **fleet tools**, **real-time analytics**, and **P2P charging** (share your private charger with others).
+The platform supports **open protocols** like **OCPP** and **OCPI**, for charger compatibility, roaming, and backend integrations.
+It includes **AI site planning**, **fleet tools**, **real-time analytics**, and **P2P charging** (share your private charger with others).
 
-📖 Read more: [Powerly Open Source](https://www.powerly.app/open-source/)
-
----
-
-## ✨ Features
-
-- ⚡ White-label EV charging app template
-- 🗺️ Charger discovery with filtering by connector type and availability
-- 📡 Real-time session control & monitoring
-- 📅 Booking and scheduling charging sessions
-- 📊 Usage history, cost breakdown & billing
-- 🤝 Peer-to-peer charging support for private chargers
-- 🌐 Roaming & cross-network integration
-- 🔌 OCPP & OCPI protocol support
-- 🔑 Integration-ready with [Powerly API](https://api.powerly.app/docs/)
+Read more: [Powerly Open Source](https://www.powerly.app/open-source/)
 
 ---
 
-## 📷 Screenshots
+## Features
+
+- White-label EV charging app template for Android, iOS and web
+- Charger discovery with filtering by connector type and availability
+- Real-time session control & monitoring
+- Booking and scheduling charging sessions
+- Usage history, cost breakdown & billing
+- Peer-to-peer charging support for private chargers
+- Roaming & cross-network integration
+- OCPP & OCPI protocol support
+- Integration-ready with [Powerly API](https://api.powerly.app/docs/)
+
+The web app has [some limits](docs/kmp.md#payments): adding cards, place search and push messages aren't available there.
+
+---
+
+## Screenshots
 
 | Map View | Charging Session | Feedback Screen |
-|-------------|----------|----------------------------------------------|
-| ![Home](screenshots/map_view.webp) | ![Map](screenshots/charging_session.webp) | ![Charging](screenshots/session_rating.webp) |
+|---|---|---|
+| ![Map view](screenshots/map_view.webp) | ![Charging session](screenshots/charging_session.webp) | ![Feedback screen](screenshots/session_rating.webp) |
 
 ---
 
-## 🏗 Architecture & Tech Stack
+## Architecture & Tech Stack
 
-**Architecture:** Clean Architecture with MVVM
+**Architecture:** Clean Architecture with MVVM. The three apps share their code and UI.
 
 **Languages & Tools:**
+
 - Kotlin Multiplatform
 - Compose Multiplatform
 - Ktor
@@ -75,150 +82,161 @@ This app is part of that ecosystem, allowing businesses, fleet operators, munici
 - Multiplatform Settings for local persistence
 - Koin for dependency injection
 - Google Maps on Android and iOS, MapLibre on web
-- Fastlane & GitHub Actions (CI/CD)
-
-📚 For a deeper dive into modules, layering, build variants, and testing, see the [Architecture Guide](docs/architecture.md). For the modules and the setup of each platform, see the [Kotlin Multiplatform Guide](docs/kmp.md).
-
----
-
-## 🚀 Getting Started
-
-### 🧰 Prerequisites
-
-Before building the project, make sure the following environment and configuration files are correctly set up:
-
-#### 🔧 Build Flavors
-
-The project includes two build flavors:
-
-- **`default`** – a build **without Firebase**.
-- **`gms`** – includes Google services (Crashlytics, Messaging).
-    - ✅ Requires a Firebase project and a `google-services.json` file placed in the `app/android/src/gms/` directory.
-
-#### 📦 Build Variants
-
-The app supports the following build variants:
-
-- **`debug`** – uses the test API environment.
-- **`release`** – uses the production API environment with optimizations enabled
-- **`preRelease`** – a debuggable production variant
-
-#### 🔐 Required Secrets Files
-
-You must create two property files in the project root:
-
-- `secrets.debug.properties` – used for `debug` builds
-- `secrets.production.properties` – used for `release` and `preRelease` builds
-
-Or use only `secrets.default.properties`
-
-Each file must define the following keys:
-
-```properties
-PLACES_API_KEY=your_google_places_api_key        # required for map functionality
-STRIP_PUBLISHABLE_KEY=your_stripe_publishable_key # required for payments
-API_BASE_URL=https://api.example.com             # base URL for test or production
-API_KEY=your_api_key                             # API key for test or production
-PUSHER_HOST=your_pusher_host                      # required for live charging updates
-PUSHER_APP_KEY=your_pusher_app_key                # required for live charging updates
-PRIVACY_POLICY_URL=https://example.com/privacy   # optional
-TERMS_AND_CONDITIONS_URL=https://example.com/terms # optional
-SUPPORT_NUMBER=" "                       # optional
-```
-
-#### 🧪 local.properties
-
-In addition to the usual `sdk.dir`, `local.properties` may define package name and signing information:
-
-```properties
-PACKAGE_NAME=com.powerly.open
-
-# Optional for debug signing
-DEBUG_STORE_FILE=/path/to/debug.keystore
-DEBUG_STORE_PASSWORD=your_debug_store_password
-DEBUG_KEY_ALIAS=your_debug_alias
-DEBUG_KEY_PASSWORD=your_debug_key_password
-
-# Optional for release signing
-RELEASE_STORE_FILE=/path/to/release.keystore
-RELEASE_STORE_PASSWORD=your_release_store_password
-RELEASE_KEY_ALIAS=your_release_alias
-RELEASE_KEY_PASSWORD=your_release_key_password
-```
+- Stripe on Android and iOS
+- GitHub Actions for CI/CD, with Fastlane for TestFlight
 
 ---
 
-### ⚙️ Installation
+## Getting Started
 
-1. **Clone the repository:**
+### Requirements
+
+- JDK 21
+- The Android SDK, which Android Studio installs
+- For iOS: a Mac with Xcode 26
 
 ```bash
 git clone https://github.com/powerly-ev/open-ev-charge-android-app.git
 cd open-ev-charge-android-app
 ```
 
-2. **Add configuration files:**
+### Configuration
 
-- Place `google-services.json` in the `app/android/src/gms/` directory (for `gms` flavor).
-- Add `secrets.debug.properties` and `secrets.production.properties` to the project root.
-- Fill `local.properties` with package name and signing credentials (if required).
+#### Secrets
 
-3. **Sync Gradle** in Android Studio to ensure dependencies and configurations are loaded.
+Create two files in the project root:
 
-4. **Build the desired flavor and variant:**
+- `secrets.debug.properties`: used for `debug` builds
+- `secrets.production.properties`: used for `release` and `preRelease` builds
 
-You can build any combination using Gradle tasks:
+A key missing from them is read from `secrets.default.properties`, so you can also fill in only that file.
 
-- `assembleDefaultDebug` – default flavor with debug environment
-- `assembleDefaultRelease` – default flavor with production environment
-- `assembleGmsDebug` – GMS flavor (requires Firebase) with test environment
-- `assembleGmsRelease` – GMS flavor with production environment
-- `assembleGmsPreRelease` – GMS flavor with debuggable production build
+```properties
+PLACES_API_KEY=your_google_api_key
+STRIP_PUBLISHABLE_KEY=your_stripe_publishable_key
+API_BASE_URL=https://api.example.com
+API_KEY=your_api_key
+PUSHER_HOST=your_pusher_host
+PUSHER_APP_KEY=your_pusher_app_key
+PRIVACY_POLICY_URL=https://example.com/privacy
+TERMS_AND_CONDITIONS_URL=https://example.com/terms
+SUPPORT_NUMBER=your_support_number
+```
 
-Example:
+| Key | Used for |
+|---|---|
+| `API_BASE_URL`, `API_KEY` | The test or production server |
+| `PLACES_API_KEY` | The map on Android and iOS, and place search |
+| `STRIP_PUBLISHABLE_KEY` | Payments |
+| `PUSHER_HOST`, `PUSHER_APP_KEY` | Live charging updates |
+| `PRIVACY_POLICY_URL`, `TERMS_AND_CONDITIONS_URL`, `SUPPORT_NUMBER` | Optional links and support number |
+
+#### local.properties
+
+In addition to `sdk.dir`, it may define the package name, version, theme colors and Android signing. All are optional:
+
+```properties
+PACKAGE_NAME=com.company.app
+VERSION_NAME=1.0.0
+VERSION_CODE=1
+
+PRIMARY_COLOR=#008CE9
+SECONDARY_COLOR=#222222
+
+DEBUG_STORE_FILE=/path/to/debug.keystore
+DEBUG_STORE_PASSWORD=your_debug_store_password
+DEBUG_KEY_ALIAS=your_debug_alias
+DEBUG_KEY_PASSWORD=your_debug_key_password
+
+RELEASE_STORE_FILE=/path/to/release.keystore
+RELEASE_STORE_PASSWORD=your_release_store_password
+RELEASE_KEY_ALIAS=your_release_alias
+RELEASE_KEY_PASSWORD=your_release_key_password
+```
+
+### Android
+
+Open the project in Android Studio and run the app, or build an APK:
 
 ```bash
 ./gradlew :app:android:assembleDefaultDebug
 ```
 
-5. **Run the app** on an emulator or device from Android Studio, or install the APK from `app/android/build/outputs/apk/`.
+The APKs are in `app/android/build/outputs/apk/`.
 
-6. **iOS:** open `app/ios/iosApp.xcodeproj` in Xcode on a Mac, and set `TEAM_ID` in `app/ios/Configuration/Local.xcconfig`. Push messages need the setup in the [Kotlin Multiplatform Guide](docs/kmp.md).
+| Flavor | Holds |
+|---|---|
+| `default` | The app without Firebase |
+| `gms` | Adds Firebase Messaging and Crashlytics. Needs a `google-services.json` in `app/android/src/gms/` |
 
-7. **Web:** run `./gradlew :app:web:wasmJsBrowserDevelopmentRun`.
+| Build type | Holds |
+|---|---|
+| `debug` | The test server, with logs |
+| `release` | The production server, optimized |
+| `preRelease` | The production server, debuggable. Useful for staging and QA |
+
+Join them for the task name, ex: `assembleGmsRelease`.
+
+### iOS
+
+1. Set your Apple team in `app/ios/Configuration/Local.xcconfig`:
+
+   ```
+   TEAM_ID=your_team_id
+   ```
+
+2. Open `app/ios/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme.
+
+The `Debug` configuration uses the test server, and `Release` the production one. Push messages need
+[more setup](docs/kmp.md#push-messages).
+
+### Web
+
+```bash
+./gradlew :app:web:wasmJsBrowserDevelopmentRun
+```
 
 ---
 
-✅ **Tip:** Use `preRelease` when you need production API behavior with debugging enabled — perfect for staging and QA.
+## Documentation
+
+| Guide | About |
+|---|---|
+| [Architecture](docs/architecture.md) | Layers, modules, build variants and tests |
+| [Kotlin Multiplatform](docs/kmp.md) | How the shared code is organized, and the setup of each platform |
+| [CI Workflows](docs/ci.md) | Builds, deploys, releases and the repository secrets |
+| [Customizing the App](docs/customization.md) | Applying a name, logo, colors, languages and keys with a script |
+| [Pusher Events](docs/powerly_pusher_docs.md) | The live charging events of the server |
+| [Strings Translator](strings-translator/README.md) | Translating the app's texts with Gemini |
 
 ---
 
-## 🙌 Contributing
+## Contributing
 
 We welcome contributions!
 
 1. Fork the repository
-2. Create a new branch: `git checkout -b feature/your-feature`
+2. Create a new branch from `test`: `git checkout -b feature/your-feature`
 3. Add your changes with tests
 4. Commit and push: `git commit -m "Add feature"`
-5. Open a Pull Request
+5. Open a pull request into `test`. It runs the tests and builds the three apps
 
 ---
 
-## 📄 License
+## License
 
-Distributed under the **Apache License 2.0**.  
+Distributed under the **Apache License 2.0**.
 See [LICENSE](LICENSE) for more information.
 
 ---
 
-## 🔗 Acknowledgments & Links
+## Links
 
-- 🌐 Website: [https://www.powerly.app](https://www.powerly.app)
-- 📘 API Docs: [https://api.powerly.app/docs/](https://api.powerly.app/docs/)
-- 📱 Native iOS App: [https://github.com/powerly-ev/open-ev-charge-ios-app](https://github.com/powerly-ev/open-ev-charge-ios-app)
-- 🛠 Powerly Open Source: [https://www.powerly.app/open-source/](https://www.powerly.app/open-source/)
+- Website: [https://www.powerly.app](https://www.powerly.app)
+- API Docs: [https://api.powerly.app/docs/](https://api.powerly.app/docs/)
+- Native iOS App: [https://github.com/powerly-ev/open-ev-charge-ios-app](https://github.com/powerly-ev/open-ev-charge-ios-app)
+- Powerly Open Source: [https://www.powerly.app/open-source/](https://www.powerly.app/open-source/)
 
 ---
 
-<p align="center">🚀 Powering the future of electric mobility — with open source.</p>
+<p align="center">Powering the future of electric mobility with open source.</p>

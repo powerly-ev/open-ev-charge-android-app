@@ -1,54 +1,38 @@
+# Strings Translator
 
-# 🈯 Android Strings Translator using Gemini
+A Python script that translates the app's texts with the Gemini API.
 
-This Python script automates the translation of the app's `strings.xml` files into multiple languages using Gemini API.
+It reads the English texts of `common/resources/src/commonMain/composeResources/values/strings.xml`, and saves each
+translation in `strings-translator/res`, ex: `res/values-tr/strings.xml`.
 
----
+## Requirements
 
-## 📦 Features
-
-- Parses English string resources from `../common/resources/src/commonMain/composeResources/values/strings.xml`.
-- Translates them into any number of locales using gemini.
-- Saves translated files in proper Android folder structure at strings-translator/res (`values-tr/`, `values-zh/`, etc.).
-
----
-
-## 🧰 Requirements
-
-- Python 3.7+
-- OpenAI API key
-
-Install required package:
+- Python 3.9+
+- A Gemini API key
 
 ```bash
 pip install google-genai
 ```
 
-Set API key in Project_Root/local.properties:
+Set the key in `local.properties`, in the project root:
 
-```bash
+```properties
 GEIMIN_API_KEY=your-api-key-here
 ```
 
----
+## Usage
 
-## 🚀 Usage
-
-Run the script:
+Run it from this folder, with one or more languages:
 
 ```bash
-python translate_android_strings.py tr
+cd strings-translator
+python strings_translator.py tr de
 ```
 
-## 📁 Output Folder Structure
+The languages are `de`, `hi`, `in`, `ja`, `ko`, `pt`, `th`, `tr`, `vi` and `zh-rCN`. Others are skipped.
 
-```
-res/values-tr/
- └── strings.xml                 # Trurkish translation
-```
+To add a translation to an app, see [Customizing the App](../docs/customization.md).
 
----
-
-## 📌 License
+## License
 
 This project is free to use and modify under the MIT License.

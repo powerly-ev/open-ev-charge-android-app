@@ -1,7 +1,7 @@
 # Pusher WebSocket Events Documentation
 
 ## Overview
-This document describes how to connect [Pusher](https://pusher.com/docs/beams/reference/all-libraries/?ref=docs-index#client-sdks) WebSocket events to receive real-time updates about charging orders in the Powerly platform.
+This document describes the [Pusher](https://pusher.com/docs/channels/) WebSocket events that carry real-time updates about charging orders in the Powerly platform.
 
 ---
 
@@ -10,7 +10,7 @@ This document describes how to connect [Pusher](https://pusher.com/docs/beams/re
 - [Authentication](#authentication)  
 - [Channel Subscription](#channel-subscription)  
 - [Events](#events)  
-- [Implementation Examples](#implementation-examples)
+- [In the App](#in-the-app)
 
 ---
 
@@ -57,14 +57,12 @@ private-orders.2149
 
 ## Events
 
----
-
 ### 1. ChargePointConsumption
 
 **Event:** `App\Events\ChargePointConsumption`  
 **Trigger:** Fired periodically during an active charging session to report consumption updates.
 
-#### Full Payload
+#### Payload
 
 ```json
 {
@@ -79,7 +77,7 @@ private-orders.2149
 }
 ```
 
-*(Payload truncated for brevity — use your original full object.)*
+*(The payload is shortened.)*
 
 ---
 
@@ -88,7 +86,7 @@ private-orders.2149
 **Event:** `App\Events\ChargePointOrderCompleted`  
 **Trigger:** Fired when a charging session is completed or stopped.
 
-#### Full Payload
+#### Payload
 
 ```json
 {
@@ -105,64 +103,29 @@ private-orders.2149
 
 ---
 
-## Implementation Examples
+## In the App
 
----
+The app connects with its own Pusher client, which works on Android, iOS and web:
 
-# Kotlin (Android)
+| Class | Module | Does |
+|---|---|---|
+| `PusherManager` | `core:domain` | The interface the ViewModels use |
+| `PusherManagerImpl` | `core:managers` | Subscribes to the events above, and turns them into sessions |
+| `PusherClient` | `core:managers` | Connects, signs the private channels, and reconnects when the connection drops |
 
-### Required Library
-
-```gradle
-dependencies {
-    implementation 'com.pusher:pusher-java-client:2.4.4'
-}
-```
-
-### Step 1: Initialize and Connect
+The host and the app key are `PUSHER_HOST` and `PUSHER_APP_KEY` of the secrets files.
 
 ```kotlin
-import com.pusher.client.Pusher
-import com.pusher.client.PusherOptions
-import com.pusher.client.util.HttpChannelAuthorizer
+pusherManager.initPusherManager()
+pusherManager.connect()
 
-val userToken = "your_bearer_token"
-val orderId = .....
-
-val channelAuthorizer = HttpChannelAuthorizer("https://api.powerly.app/broadcasting/auth")
-channelAuthorizer.setHeaders(mapOf("Authorization" to "Bearer $userToken"))
-
-val options = PusherOptions()
-    .setHost("api.powerly.app")
-    .setWssPort(443)
-    .setEncrypted(true)
-    .setChannelAuthorizer(channelAuthorizer)
-
-val pusher = Pusher("8735473", options)
-val channel = pusher.subscribePrivate("private-orders.$orderId")
-
-channel.bind("App\\Events\\ChargePointConsumption") { event ->
-    println("Event: ${event.eventName}")
-    println("Channel: ${event.channelName}")
-    println("Raw Payload: ${event.data}")
+pusherManager.subscribeConsumption(sessionId) { session ->
+    // the session with its latest consumption
 }
-
-channel.bind("App\\Events\\ChargePointOrderCompleted") { event ->
-    println("Event: ${event.eventName}")
-    println("Channel: ${event.channelName}")
-    println("Raw Payload: ${event.data}")
-}
-
-pusher.connect()
-```
-
-### Step 2: Cleanup
-
-```kotlin
-override fun onDestroy() {
-    super.onDestroy()
-    pusher.disconnect()
+pusherManager.subscribeSessionCompletion(sessionId)
+pusherManager.sessionCompletionFlow.collect { session ->
+    // not null once the charging completes
 }
 ```
 
----
+`disconnect()` leaves all channels and closes the connection.
