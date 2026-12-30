@@ -4,6 +4,7 @@ import android.content.Context
 import android.location.Address
 import android.location.Geocoder
 import android.os.Build
+import android.telephony.TelephonyManager
 import com.powerly.logging.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -14,6 +15,14 @@ import kotlin.coroutines.resume
 
 @Single(binds = [PlacesProvider::class])
 internal class AndroidPlacesProvider(private val context: Context) : PlacesProvider {
+
+    override val networkIso: String?
+        get() {
+            val manager = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+            return manager?.networkCountryIso
+        }
+
+    override val regionIso: String? = null
 
     override suspend fun detectAddress(
         latitude: Double,

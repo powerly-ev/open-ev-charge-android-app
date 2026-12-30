@@ -33,9 +33,12 @@ internal class WebUserLocationProvider : UserLocationProvider {
     }
 }
 
-/** Placeholder. */
+/** Addresses are a placeholder. */
 @Single(binds = [PlacesProvider::class])
 internal class WebPlacesProvider : PlacesProvider {
+    override val networkIso: String? = null
+    override val regionIso: String? get() = browserRegion().ifEmpty { null }
+
     override suspend fun detectAddress(
         latitude: Double,
         longitude: Double,
@@ -48,12 +51,6 @@ internal class WebPlacesProvider : PlacesProvider {
 internal class WebPlacesSearch : PlacesSearch {
     override suspend fun autoComplete(query: String): List<PlaceItem> = emptyList()
     override suspend fun fetchLocation(placeId: String): DeviceLocation? = null
-}
-
-@Single(binds = [DeviceCountry::class])
-internal class WebDeviceCountry : DeviceCountry {
-    override val networkIso: String? = null
-    override val regionIso: String? get() = browserRegion().ifEmpty { null }
 }
 
 private fun isGeolocationSupported(): Boolean = js("'geolocation' in navigator")

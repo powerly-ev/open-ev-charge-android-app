@@ -7,10 +7,18 @@ import platform.CoreLocation.CLGeocoder
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLPlacemark
 import platform.Foundation.NSLocale
+import platform.Foundation.NSLocaleCountryCode
+import platform.Foundation.currentLocale
 import kotlin.coroutines.resume
 
 @Single(binds = [PlacesProvider::class])
 internal class IosPlacesProvider : PlacesProvider {
+
+    // iOS no longer tells apps the network's country
+    override val networkIso: String? = null
+
+    override val regionIso: String?
+        get() = NSLocale.currentLocale.objectForKey(NSLocaleCountryCode) as? String
 
     override suspend fun detectAddress(
         latitude: Double,
