@@ -4,7 +4,6 @@ import com.powerly.core.managers.NotificationsManagerImpl
 import com.powerly.core.managers.PushMessage
 import com.powerly.logging.AppLog
 import com.powerly.navigation.CONSTANTS.NOTIFICATION_TYPE
-import com.powerly.navigation.DeepLink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,12 +21,6 @@ object PushNotifications {
     fun onNewToken(token: String) {
         AppLog.i(TAG, "onNewToken - $token")
         scope.launch { manager?.saveToken(token) }
-    }
-
-    /** Opens the station of a notification the user tapped. Null when it has none. */
-    fun onNotificationOpened(powerSourceId: String?) {
-        AppLog.i(TAG, "onNotificationOpened - $powerSourceId")
-        if (!powerSourceId.isNullOrBlank()) DeepLink.openPowerSource(powerSourceId)
     }
 
     /** Shows a message received while the app is open. iOS shows these itself. */

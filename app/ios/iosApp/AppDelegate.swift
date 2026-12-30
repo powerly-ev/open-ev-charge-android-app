@@ -35,7 +35,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
-        PushNotifications.shared.onNotificationOpened(powerSourceId: userInfo["cp_id"] as? String)
+        AppLinks.shared.onOpened(url: nil, identifier: userInfo["cp_id"] as? String)
         completionHandler()
     }
 

@@ -12,7 +12,6 @@ import com.powerly.MainScreen.getMainDestination
 import com.powerly.navigation.CONSTANTS.POWER_SOURCE_ID
 import com.powerly.shared.App
 import com.powerly.shared.AppLinks
-import com.powerly.shared.PushNotifications
 import com.powerly.stripe.initPayment
 
 class MainActivity : ComponentActivity() {
@@ -23,7 +22,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         initPayment(this)
         if (savedInstanceState == null) openPowerSource(intent)
-
         val startDestination = intent.getMainDestination()
         setContent {
             App(startDestination)
@@ -41,8 +39,10 @@ class MainActivity : ComponentActivity() {
     private fun openPowerSource(intent: Intent) {
         // reopened from the recent apps, with the old intent
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        PushNotifications.onNotificationOpened(intent.getStringExtra(POWER_SOURCE_ID))
-        intent.dataString?.let { AppLinks.onLinkOpened(it) }
+        AppLinks.onOpened(
+            url = intent.dataString,
+            identifier = intent.getStringExtra(POWER_SOURCE_ID)
+        )
     }
 
     override fun attachBaseContext(base: Context) {

@@ -15,7 +15,7 @@ struct ContentView: View {
         ComposeView()
             .ignoresSafeArea()
             .onOpenURL { url in
-                AppLinks.shared.onLinkOpened(url: url.absoluteString)
+                AppLinks.shared.onOpened(url: url.absoluteString, identifier: nil)
             }
     }
 }

@@ -114,7 +114,7 @@ A new Koin module is added in `app/shared/.../di/InitKoin.kt`.
 ## Links
 
 A station link, ex: `https://www.powerly.app/charging-point/?cp_id=ABC`, opens the station. Android reads it in
-`MainActivity`, iOS in `ContentView.swift`, and both pass it to `AppLinks` in `shared`. The website files that connect it to
+`MainActivity`, iOS in `ContentView.swift`, and both pass it to `AppLinks.onOpened` in `app:shared`, as they do for a tapped notification. The website files that connect it to
 the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
 
 ## Push messages
