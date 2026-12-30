@@ -126,8 +126,7 @@ fun ComposePinInput(
             modifier = Modifier
                 .alpha(0.01f)
                 .onFocusChanged { focusedState.value = it.isFocused }
-                .focusRequester(focusRequester)
-                .clickable { showKeyboard() },
+                .focusRequester(focusRequester),
             textStyle = TextStyle.Default.copy(color = Color.Transparent)
         )
 
