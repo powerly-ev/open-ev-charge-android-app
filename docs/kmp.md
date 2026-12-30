@@ -131,8 +131,8 @@ Tapping a message opens the station in its `cp_id`, or the app on its current sc
 ## Payments
 
 - **Android:** nothing to set up.
-- **iOS:** in Xcode, add the `stripe-ios-spm` package (`StripePaymentsUI`). `app/ios/iosApp/StripePayments.swift`
-  connects it to the shared code. Without the package the card field shows a message and payments fail.
+- **iOS:** the Xcode project has the `stripe-ios-spm` package. `app/ios/iosApp/StripePayments.swift` connects it to the
+  shared code.
 - **Web:** a placeholder. Cards can't be added, and payments the bank must confirm fail.
 
 `STRIP_PUBLISHABLE_KEY` is the Stripe key of all platforms.

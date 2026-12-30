@@ -183,7 +183,7 @@ Example:
 
 5. **Run the app** on an emulator or device from Android Studio, or install the APK from `app/android/build/outputs/apk/`.
 
-6. **iOS:** open `app/ios/iosApp.xcodeproj` in Xcode on a Mac, and set `TEAM_ID` in `app/ios/Configuration/Local.xcconfig`. The packages to add are in the [Kotlin Multiplatform Guide](docs/kmp.md).
+6. **iOS:** open `app/ios/iosApp.xcodeproj` in Xcode on a Mac, and set `TEAM_ID` in `app/ios/Configuration/Local.xcconfig`. Push messages need the setup in the [Kotlin Multiplatform Guide](docs/kmp.md).
 
 7. **Web:** run `./gradlew :app:web:wasmJsBrowserDevelopmentRun`.
 

@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		7A1E5C0D2F4B4E0A9C3D6B01 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1E5C0D2F4B4E0A9C3D6B02 /* GoogleMaps */; };
+		7A1E5C0D2F4B4E0A9C3D6B04 /* StripePayments in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1E5C0D2F4B4E0A9C3D6B05 /* StripePayments */; };
+		7A1E5C0D2F4B4E0A9C3D6B06 /* StripePaymentsUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1E5C0D2F4B4E0A9C3D6B07 /* StripePaymentsUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +48,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A1E5C0D2F4B4E0A9C3D6B01 /* GoogleMaps in Frameworks */,
+				7A1E5C0D2F4B4E0A9C3D6B04 /* StripePayments in Frameworks */,
+				7A1E5C0D2F4B4E0A9C3D6B06 /* StripePaymentsUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,6 +95,8 @@
 			name = iosApp;
 			packageProductDependencies = (
 				7A1E5C0D2F4B4E0A9C3D6B02 /* GoogleMaps */,
+				7A1E5C0D2F4B4E0A9C3D6B05 /* StripePayments */,
+				7A1E5C0D2F4B4E0A9C3D6B07 /* StripePaymentsUI */,
 			);
 			productName = iosApp;
 			productReference = 36752642B31FF0EA30CFDE70 /* open-ev-charge.app */;
@@ -122,6 +128,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				7A1E5C0D2F4B4E0A9C3D6B03 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */,
+				7A1E5C0D2F4B4E0A9C3D6B08 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 09FD8719C0CBFF09D8FE5CDF /* Products */;
@@ -397,6 +404,14 @@
 				version = 10.15.0;
 			};
 		};
+		7A1E5C0D2F4B4E0A9C3D6B08 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stripe/stripe-ios-spm";
+			requirement = {
+				kind = exactVersion;
+				version = 27.2.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -404,6 +419,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7A1E5C0D2F4B4E0A9C3D6B03 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
 			productName = GoogleMaps;
+		};
+		7A1E5C0D2F4B4E0A9C3D6B05 /* StripePayments */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A1E5C0D2F4B4E0A9C3D6B08 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripePayments;
+		};
+		7A1E5C0D2F4B4E0A9C3D6B07 /* StripePaymentsUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A1E5C0D2F4B4E0A9C3D6B08 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripePaymentsUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
