@@ -9,7 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.powerly.navigation.CONSTANTS.POWER_SOURCE_ID
-import com.powerly.shared.App
+import com.powerly.shared.PowerlyApp
 import com.powerly.shared.AppLinks
 import com.powerly.stripe.initPayment
 
@@ -21,9 +21,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         initPayment(this)
         if (savedInstanceState == null) openPowerSource(intent)
-        val startDestination = (application as com.powerly.App).startDestination
+        val startDestination = (application as App).startDestination
         setContent {
-            App(startDestination)
+            PowerlyApp(startDestination)
         }
         //force portrait orientation
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

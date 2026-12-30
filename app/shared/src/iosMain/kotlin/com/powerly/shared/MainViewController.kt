@@ -8,4 +8,4 @@ fun MainViewController() = ComposeUIViewController(
         // App already makes room for the keyboard
         onFocusBehavior = OnFocusBehavior.DoNothing
     }
-) { App() }
+) { PowerlyApp() }

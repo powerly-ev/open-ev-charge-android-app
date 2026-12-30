@@ -13,7 +13,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The whole app. Needs `AppSetup.start` first. */
 @Composable
-fun App(startDestination: Route = AppRoutes.Splash) {
+fun PowerlyApp(startDestination: Route = AppRoutes.Splash) {
     val viewModel: MainViewModel = koinViewModel()
     val language by remember { viewModel.uiState.languageCode }
     AppTheme(language = language) {
