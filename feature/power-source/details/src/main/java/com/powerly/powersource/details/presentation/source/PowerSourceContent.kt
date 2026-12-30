@@ -632,7 +632,7 @@ private fun ItemAmenity(amenity: Amenity) {
 
 @Composable
 private fun SectionPrice(powerSource: PowerSource) {
-    val price = powerSource.price ?: return
+    val price = powerSource.price
     MyRow(modifier = Modifier.fillMaxWidth(), spacing = 4.dp) {
         StationIcon(icon = Res.drawable.dollar_symbol)
         Spacer(modifier = Modifier.width(4.dp))

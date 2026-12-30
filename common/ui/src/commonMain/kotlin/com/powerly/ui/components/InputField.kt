@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.LocalAutofillHighlightBrush
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -29,8 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -181,16 +181,14 @@ fun MyPasswordTextField(
         }
     }
     CompositionLocalProvider(LocalAutofillHighlightBrush provides SolidColor(highlightColor)) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+        OutlinedSecureTextField(
+            state = rememberTextFieldState(value, onValueChange),
             modifier = modifier.focusRequester(focusRequester),
             shape = RoundedCornerShape(8.dp),
-            singleLine = true,
             isError = isError(),
             keyboardOptions = keyboardOptions,
-            visualTransformation = if (showPassword) VisualTransformation.None
-            else PasswordVisualTransformation(),
+            textObfuscationMode = if (showPassword) TextObfuscationMode.Visible
+            else TextObfuscationMode.Hidden,
             suffix = {
                 MyIcon(
                     icon = if (showPassword.not()) Res.drawable.password_show

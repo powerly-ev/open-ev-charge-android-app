@@ -1,9 +1,11 @@
 package com.powerly.core.network.api
 
 import com.powerly.core.domain.model.Message
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 open class ApiResponse<T>(
     @JsonNames("data", "results") private val data: T? = null,

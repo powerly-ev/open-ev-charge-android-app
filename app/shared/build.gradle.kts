@@ -23,6 +23,7 @@ kotlin {
             implementation(projects.core.managers)
 
             // common
+            api(projects.common.navigation)
             api(projects.common.platform)
 
             // features

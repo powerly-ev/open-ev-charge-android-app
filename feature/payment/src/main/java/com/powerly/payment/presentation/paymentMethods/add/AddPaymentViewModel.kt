@@ -8,6 +8,7 @@ import com.powerly.payment.domain.repository.CardsRepository
 import com.powerly.stripe.CardDetails
 import com.powerly.stripe.PaymentManager
 import com.powerly.ui.dialogs.loading.initScreenState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -25,6 +26,7 @@ class AddPaymentViewModel(
     private val _scannedCard = MutableSharedFlow<String>(replay = 1)
     val scannedCard: Flow<String> = _scannedCard.asSharedFlow()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun clearScannedCard() {
         _scannedCard.resetReplayCache()
     }

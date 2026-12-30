@@ -5,6 +5,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
@@ -66,7 +68,7 @@ private val hourMinuteFormat = LocalTime.Format {
  */
 internal fun String.toLocalTime(
     style: DateStyle,
-    zone: TimeZone = TimeZone.currentSystemDefault()
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone()
 ): String {
     val utc = serverFormat.parseOrNull(take(SERVER_FORMAT_LENGTH)) ?: return this
     val local = utc.toInstant(TimeZone.UTC).toLocalDateTime(zone)
@@ -95,7 +97,7 @@ internal fun String.toSecondsOfDay(): Int? {
  * Converts a UTC `HH:mm:ss` time to [zone], ex: `09:30 AM`.
  * The AM/PM marker is in the current language.
  */
-internal fun String.to12hTime(zone: TimeZone = TimeZone.currentSystemDefault()): String? {
+internal fun String.to12hTime(zone: TimeZone = TimeZoneContext.System.currentTimeZone()): String? {
     val seconds = toSecondsOfDay() ?: return null
     val time = Instant.fromEpochSeconds(seconds.toLong()).toLocalDateTime(zone).time
     return hourMinuteFormat.format(time) + " " + localizedAmPm(isPm = time.hour >= 12)
@@ -109,12 +111,14 @@ internal fun isOpenBetween(
     open: String,
     close: String,
     now: Instant = Clock.System.now(),
-    zone: TimeZone = TimeZone.currentSystemDefault()
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone()
 ): Boolean {
     val openSeconds = open.toSecondsOfDay() ?: return false
     val closeSeconds = close.toSecondsOfDay() ?: return false
     val localTime = now.toLocalDateTime(zone).time
-    val current = LocalDateTime(LocalDate(1970, 1, 1), localTime).toInstant(zone).epochSeconds
+    val current = LocalDateTime(LocalDate(1970, 1, 1), localTime)
+        .toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
+        .epochSeconds
 
     return if (openSeconds < closeSeconds) current in (openSeconds + 1L)..<closeSeconds.toLong()
     else openSeconds > closeSeconds && current < closeSeconds

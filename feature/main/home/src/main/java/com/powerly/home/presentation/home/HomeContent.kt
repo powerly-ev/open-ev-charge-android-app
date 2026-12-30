@@ -269,7 +269,7 @@ private fun ColumnScope.SectionMap(
             onMapLongClick = onMapClick,
             onMapLoaded = { showMap = true }
         ) {
-            powerSources().mapIndexed { index, ps ->
+            powerSources().forEachIndexed { index, ps ->
                 PowerSourceMarker(
                     powerSource = ps,
                     selected = {

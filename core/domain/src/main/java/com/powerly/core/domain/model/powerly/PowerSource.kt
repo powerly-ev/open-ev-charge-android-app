@@ -8,6 +8,7 @@ import com.powerly.core.domain.util.to12hTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -107,7 +108,7 @@ data class PowerSource(
 
     private fun timeTo12h(time: String?): String? {
         if (time.isNullOrEmpty()) return null
-        val timeZone = if (open24h7) TimeZone.UTC else TimeZone.currentSystemDefault()
+        val timeZone = if (open24h7) TimeZone.UTC else TimeZoneContext.System.currentTimeZone()
         return time.to12hTime(timeZone)
     }
 

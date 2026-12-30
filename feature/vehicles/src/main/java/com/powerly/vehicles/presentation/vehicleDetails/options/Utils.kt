@@ -7,7 +7,7 @@ import com.powerly.resources.fuel_hybrid
 import com.powerly.resources.fuel_other
 import com.powerly.resources.fuel_plug_in_hybrid
 import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.StringResource
 
@@ -35,7 +35,7 @@ internal val fuelTypes = listOf(
 )
 
 internal val currentYear: Int =
-    Clock.System.todayIn(TimeZone.currentSystemDefault()).year
+    Clock.System.todayIn(TimeZoneContext.System.currentTimeZone()).year
 
 val years = (2000..currentYear).map { it.toString() }
 

@@ -8,7 +8,8 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -91,8 +92,8 @@ fun MyAlertDialog(
 
     if (state.isVisible) when (properties.type) {
         AlertDialogProperties.MODAL_DIALOG -> {
-            val sheetState = rememberModalBottomSheetState(
-                skipPartiallyExpanded = false
+            val sheetState = rememberBottomSheetState(
+                initialValue = SheetValue.Hidden
             )
             val sheetProperties = ModalBottomSheetProperties(
                 shouldDismissOnBackPress = properties.canDismiss,

@@ -150,7 +150,7 @@ private fun SectionVehicleDetail(
             if (value.isNullOrEmpty().not()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = value!!,
+                    text = value,
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.bodyLarge,
                 )

@@ -5,7 +5,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.powerly.ui.extensions.isArabic
-import com.powerly.ui.extensions.isArabic2
 
 @Composable
 fun LayoutDirectionRtl(content: @Composable () -> Unit) {
@@ -31,6 +30,3 @@ fun LayoutDirectionAny(content: @Composable () -> Unit) {
     }
 }
 
-
-val LayoutDirectionAny: LayoutDirection
-    get() = if (isArabic2()) LayoutDirection.Rtl else LayoutDirection.Ltr

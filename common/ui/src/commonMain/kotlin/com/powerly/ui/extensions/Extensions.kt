@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Dp
 import com.powerly.core.domain.model.Message
 import com.powerly.core.network.asErrorMessage
@@ -17,11 +17,10 @@ import com.powerly.ui.theme.MyColors
 private const val TAG = "Extensions"
 
 @Composable
-fun isArabic(): Boolean = Locale.current.language.contains("ar")
+fun isArabic(): Boolean = LocalLocale.current.language.contains("ar")
 
 @Composable
 fun isPreview(): Boolean = LocalInspectionMode.current
-fun isArabic2(): Boolean = Locale.current.language.contains("ar")
 
 fun Modifier.onClick(onClick: (() -> Unit)?, enabled: Boolean = true): Modifier =
     if (onClick != null && enabled) this.clickable(onClick = onClick) else this
