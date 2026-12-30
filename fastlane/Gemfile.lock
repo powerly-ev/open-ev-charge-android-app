@@ -131,8 +131,6 @@ GEM
       multi_json (~> 1.21, >= 1.21.2)
       representable (~> 3.3, >= 3.3.1)
       retriable (>= 3.1, < 5.0)
-    google-apis-drive_v3 (0.89.0)
-      google-apis-core (>= 0.15.0, < 2.a)
     google-apis-iamcredentials_v1 (0.28.0)
       google-apis-core (>= 0.15.0, < 2.a)
     google-apis-playcustomapp_v1 (0.18.0)
@@ -264,7 +262,6 @@ PLATFORMS
 
 DEPENDENCIES
   fastlane (>= 2.242.0)
-  google-apis-drive_v3
 
 BUNDLED WITH
    2.6.9

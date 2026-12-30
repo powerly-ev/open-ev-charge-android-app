@@ -1,0 +1,42 @@
+name: Set up the build
+description: Installs the JDK and writes the app's config files
+
+inputs:
+  secrets:
+    description: Text of secrets.default.properties. Empty keeps the placeholders of the repo.
+    default: ""
+  local_properties:
+    description: Text of local.properties
+    default: ""
+  keystore:
+    description: The Android release keystore, in base64
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "21"
+        cache: gradle
+
+    - name: Write the config files
+      shell: bash
+      env:
+        SECRETS: ${{ inputs.secrets }}
+        LOCAL_PROPERTIES: ${{ inputs.local_properties }}
+        KEYSTORE: ${{ inputs.keystore }}
+      run: |
+        if [ -n "$SECRETS" ]; then
+          printf '%s\n' "$SECRETS" > secrets.default.properties
+        else
+          echo "::notice::No app secrets, so the build uses placeholder keys"
+        fi
+        # the runner has its own Android SDK path
+        printf '%s\n' "$LOCAL_PROPERTIES" | sed '/^[[:space:]]*sdk\.dir/d' > local.properties
+        if [ -n "$KEYSTORE" ]; then
+          printf '%s' "$KEYSTORE" | base64 --decode > keystore.jks
+          # read from the app folder
+          echo "RELEASE_STORE_FILE=../keystore.jks" >> local.properties
+        fi

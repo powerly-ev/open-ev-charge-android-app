@@ -179,13 +179,9 @@ The included `build-logic` build centralizes Gradle configuration through Kotlin
 
 ---
 
-## 7. CI/CD with Fastlane
+## 7. CI/CD
 
-[Fastlane](https://fastlane.tools/) automates the Android build and release pipelines:
-
-- **Build Automation** — Generates debug and release builds across flavors.
-- **Code Signing** — Manages signing keys and provisioning.
-- **Distribution** — Publishes builds to the configured distribution channels.
+GitHub Actions tests, builds and deploys the three apps. [Fastlane](https://fastlane.tools/) signs the iOS app and uploads it to TestFlight. See [CI Workflows](ci.md).
 
 ---
 

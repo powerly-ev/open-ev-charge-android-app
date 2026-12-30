@@ -1,0 +1,109 @@
+# Pushes to test and main: the APK goes to Slack and the iOS app to TestFlight. main also deploys the web app to GitHub Pages.
+# test deploys debug builds on the test server, main deploys release builds on the production server.
+name: Deploy
+
+on:
+  push:
+    branches: [test, main]
+
+permissions:
+  contents: read
+
+env:
+  SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+  SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          secrets: ${{ secrets[github.ref_name == 'main' && 'SECRETS_PRODUCTION' || 'SECRETS_DEBUG'] }}
+          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
+          keystore: ${{ secrets.ANDROID_KEYSTORE }}
+
+      - name: Build the APK
+        run: ./gradlew :app:android:assembleDefault${{ github.ref_name == 'main' && 'Release' || 'Debug' }}
+
+      - name: Send the APK to Slack
+        run: |
+          APK=$(find app/android/build/outputs/apk/default -name '*.apk' | head -n 1)
+          bash .github/scripts/slack.sh "✅ Android ($GITHUB_REF_NAME)" "$APK"
+
+  # skipped until GitHub Pages is on in the repository settings
+  web:
+    if: github.ref_name == 'main' && github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          secrets: ${{ secrets.SECRETS_PRODUCTION }}
+          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
+
+      - name: Build the web app
+        run: ./gradlew :app:web:wasmJsBrowserDistribution
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/web/build/dist/wasmJs/productionExecutable
+      - uses: actions/deploy-pages@v5
+        id: pages
+
+  # off until the repository variable TESTFLIGHT is true
+  ios:
+    if: vars.TESTFLIGHT == 'true'
+    runs-on: macos-26
+    timeout-minutes: 90
+    # one upload at a time, since each takes the next build number
+    concurrency:
+      group: testflight
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          secrets: ${{ secrets[github.ref_name == 'main' && 'SECRETS_PRODUCTION' || 'SECRETS_DEBUG'] }}
+          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+
+      - name: Upload to TestFlight
+        id: testflight
+        working-directory: fastlane
+        env:
+          CONFIGURATION: ${{ github.ref_name == 'main' && 'Release' || 'Debug' }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+          # downloading the Swift packages takes longer than the default
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "300"
+        run: |
+          bundle install
+          bundle exec fastlane ios deploy
+
+      - name: Notify Slack
+        env:
+          BUILD_NUMBER: ${{ steps.testflight.outputs.build_number }}
+        run: bash .github/scripts/slack.sh "✅ iOS ($GITHUB_REF_NAME) build $BUILD_NUMBER uploaded to TestFlight"
