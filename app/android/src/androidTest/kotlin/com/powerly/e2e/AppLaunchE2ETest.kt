@@ -8,7 +8,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.powerly.MainActivity
-import com.powerly.MainScreen.setMainScreenWelcome
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +31,6 @@ class AppLaunchE2ETest {
     fun app_launches_and_renders() {
         val intent = Intent(context, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            setMainScreenWelcome()
         }
         ActivityScenario.launch<MainActivity>(intent)
 

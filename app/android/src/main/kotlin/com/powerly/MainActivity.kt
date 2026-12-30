@@ -8,7 +8,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.powerly.MainScreen.getMainDestination
 import com.powerly.navigation.CONSTANTS.POWER_SOURCE_ID
 import com.powerly.shared.App
 import com.powerly.shared.AppLinks
@@ -22,7 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         initPayment(this)
         if (savedInstanceState == null) openPowerSource(intent)
-        val startDestination = intent.getMainDestination()
+        val startDestination = (application as com.powerly.App).startDestination
         setContent {
             App(startDestination)
         }

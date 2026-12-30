@@ -12,7 +12,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.powerly.MainActivity
 import com.powerly.e2e.fakes.FakeLoginEmailRepository
-import com.powerly.MainScreen.setMainScreenWelcome
 import com.powerly.resources.Res
 import com.powerly.resources.continue_
 import com.powerly.resources.login_email_enter
@@ -33,7 +32,7 @@ import org.koin.core.context.GlobalContext
  * E2E login journey on a real device, against fake repositories (see [com.powerly.TestApp]):
  * Welcome -> enter email -> Continue -> enter password -> sign in -> leaves the auth flow.
  *
- * The activity is launched straight at the Welcome flow (via the `main_destination` intent extra)
+ * The activity is launched straight at the Welcome flow (the start screen of [com.powerly.TestApp])
  * to bypass the Splash screen, whose continuously-animating GIF logo can't be synchronized by the
  * Compose test clock. Driven by visible text only (no testTags). Home is a map with no text, so
  * success is asserted by the auth screens disappearing.
@@ -53,7 +52,6 @@ class LoginJourneyE2ETest {
     private fun launchAtWelcome() {
         val intent = Intent(context, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            setMainScreenWelcome()
         }
         scenario = ActivityScenario.launch(intent)
     }

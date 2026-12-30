@@ -13,6 +13,8 @@ import com.powerly.e2e.fakes.FakeAppRepository
 import com.powerly.e2e.fakes.FakeLoginEmailRepository
 import com.powerly.e2e.fakes.FakeUserRepository
 import com.powerly.e2e.fakes.TestData
+import com.powerly.navigation.AppRoutes
+import com.powerly.navigation.Route
 import com.powerly.stripe.PaymentManager
 import com.powerly.user.domain.repository.LoginEmailRepository
 import io.mockk.coEvery
@@ -28,6 +30,10 @@ import org.koin.dsl.module
  * before any `createdAtStart` singleton (e.g. PlacesManager) is eagerly created.
  */
 class TestApp : App() {
+
+    /** The Welcome flow: the splash GIF never lets the Compose test clock idle. */
+    override val startDestination: Route
+        get() = AppRoutes.User
 
     override fun testOverrideModules(): List<Module> = listOf(
         module {
