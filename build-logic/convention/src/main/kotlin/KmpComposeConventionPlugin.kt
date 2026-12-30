@@ -14,7 +14,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 /**
  * `powerly.kmp.library` plus Compose Multiplatform.
  *
- * Files in `composeResources` are read through `<module namespace>.resources.Res`.
+ * Files in `composeResources` are read through `<module namespace>.resources.Res`. Modules without that
+ * folder get no `Res`.
  */
 class KmpComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -26,6 +27,8 @@ class KmpComposeConventionPlugin : Plugin<Project> {
             extensions.getByType<ComposeExtension>().extensions.configure<ResourcesExtension> {
                 packageOfResClass = "$moduleNamespace.resources"
                 publicResClass = true
+                generateResClass =
+                    if (file("src/commonMain/composeResources").isDirectory) always else never
             }
 
             extensions.configure<KotlinMultiplatformExtension> {

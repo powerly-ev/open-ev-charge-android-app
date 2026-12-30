@@ -19,7 +19,7 @@ kotlin {
 
     sourceSets {
         // mobileMain: code shared by Android and iOS
-        val mobileMain by creating {
+        val mobileMain = create("mobileMain") {
             dependsOn(commonMain.get())
             dependencies {
                 implementation(libs.kmpMaps.compose)
