@@ -1,5 +1,6 @@
-# Pushes to test and main: the APK goes to Slack and the iOS app to TestFlight. main also deploys the web app to GitHub Pages.
+# Pushes to test and main: the APK and the IPA go to Slack, the iOS app to TestFlight and the web app to GitHub Pages.
 # test deploys debug builds on the test server, main deploys release builds on the production server.
+# Each push runs every build, so change these branches with pull requests only.
 name: Deploy
 
 on:
@@ -9,61 +10,54 @@ on:
 permissions:
   contents: read
 
-env:
-  SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
-  SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-
 jobs:
   android:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-        with:
-          secrets: ${{ secrets[github.ref_name == 'main' && 'SECRETS_PRODUCTION' || 'SECRETS_DEBUG'] }}
-          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
-          keystore: ${{ secrets.ANDROID_KEYSTORE }}
+    uses: ./.github/workflows/build.yml
+    with:
+      target: android
+      environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+      slack: true
+    secrets: inherit
 
-      - name: Build the APK
-        run: ./gradlew :app:android:assembleDefault${{ github.ref_name == 'main' && 'Release' || 'Debug' }}
+  ios:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: ios
+      environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+      slack: true
+    secrets: inherit
 
-      - name: Send the APK to Slack
-        run: |
-          APK=$(find app/android/build/outputs/apk/default -name '*.apk' | head -n 1)
-          bash .github/scripts/slack.sh "✅ Android ($GITHUB_REF_NAME)" "$APK"
-
-  # skipped until GitHub Pages is on in the repository settings
   web:
-    if: github.ref_name == 'main' && github.event.repository.has_pages
+    uses: ./.github/workflows/build.yml
+    with:
+      target: web
+      environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+      upload: true
+    secrets: inherit
+
+  # main is at the root of the website, test is in /test
+  pages:
+    needs: web
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
     permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      contents: write
+    # one at a time, since both websites are in one branch
     concurrency:
       group: pages
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
         with:
-          secrets: ${{ secrets.SECRETS_PRODUCTION }}
-          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
-
-      - name: Build the web app
-        run: ./gradlew :app:web:wasmJsBrowserDistribution
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: app/web/build/dist/wasmJs/productionExecutable
-      - uses: actions/deploy-pages@v5
-        id: pages
+          name: web
+          path: ${{ runner.temp }}/web
+      - name: Publish the website
+        run: |
+          unzip -q "$RUNNER_TEMP/web/Powerly-web.zip" -d "$RUNNER_TEMP/site"
+          bash .github/scripts/pages.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/site"
 
   # off until the repository variable TESTFLIGHT is true
-  ios:
+  testflight:
     if: vars.TESTFLIGHT == 'true'
     runs-on: macos-26
     timeout-minutes: 90
@@ -106,4 +100,6 @@ jobs:
       - name: Notify Slack
         env:
           BUILD_NUMBER: ${{ steps.testflight.outputs.build_number }}
+          SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
         run: bash .github/scripts/slack.sh "✅ iOS ($GITHUB_REF_NAME) build $BUILD_NUMBER uploaded to TestFlight"
