@@ -1,7 +1,5 @@
 package com.powerly.stripe
 
-import org.koin.core.module.Module
-
 /** Payment operations with the Stripe SDK. Every operation fails on web. */
 interface PaymentManager {
 
@@ -31,8 +29,5 @@ sealed class PaymentResult {
 
 /** A complete card from [CardInput]. Holds the card object of the platform's Stripe SDK. */
 class CardDetails internal constructor(internal val params: Any)
-
-/** Provides [PaymentManager]. Needs the `Context` on Android. */
-expect val stripeModule: Module
 
 internal const val NOT_INITIALIZED = "Stripe is not initialized"

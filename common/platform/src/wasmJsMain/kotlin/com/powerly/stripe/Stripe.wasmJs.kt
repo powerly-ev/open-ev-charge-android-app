@@ -3,15 +3,11 @@ package com.powerly.stripe
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.Flow
-import org.koin.core.module.Module
-import org.koin.dsl.module
-
-actual val stripeModule: Module = module {
-    single<PaymentManager> { WebPaymentManager }
-}
+import org.koin.core.annotation.Single
 
 /** Placeholder. */
-private object WebPaymentManager : PaymentManager {
+@Single(binds = [PaymentManager::class])
+internal class WebPaymentManager : PaymentManager {
     override fun createToken(
         card: CardDetails,
         onSuccess: (tokenId: String) -> Unit,

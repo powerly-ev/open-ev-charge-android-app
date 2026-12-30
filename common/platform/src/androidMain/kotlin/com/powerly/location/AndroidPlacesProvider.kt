@@ -8,9 +8,11 @@ import com.powerly.logging.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import org.koin.core.annotation.Single
 import java.util.Locale
 import kotlin.coroutines.resume
 
+@Single(binds = [PlacesProvider::class])
 internal class AndroidPlacesProvider(private val context: Context) : PlacesProvider {
 
     override suspend fun detectAddress(

@@ -8,15 +8,17 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest
 import com.google.android.libraries.places.api.net.PlacesClient
+import com.powerly.core.config.BuildInfo
 import com.powerly.logging.AppLog
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.koin.core.annotation.Single
 import kotlin.coroutines.resume
 
 /** Searches with the Places SDK. */
-internal class AndroidPlacesSearch(
-    private val context: Context,
-    private val apiKey: String
-) : PlacesSearch {
+@Single(binds = [PlacesSearch::class])
+internal class AndroidPlacesSearch(private val context: Context) : PlacesSearch {
+
+    private val apiKey = BuildInfo.PLACES_API_KEY
 
     private val placesClient: PlacesClient? by lazy {
         if (apiKey.isBlank()) return@lazy null

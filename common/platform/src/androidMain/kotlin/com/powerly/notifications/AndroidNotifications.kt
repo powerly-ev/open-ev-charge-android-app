@@ -13,14 +13,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.powerly.logging.AppLog
 import com.powerly.platform.R
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Single
 import java.util.UUID
 import kotlin.time.Duration
-
-actual val notificationsModule: Module = module {
-    single<AppNotifications> { AndroidNotifications(get<Context>()) }
-}
 
 private const val TAG = "AppNotifications"
 private const val EXTRA_TITLE = "title"
@@ -34,7 +29,8 @@ private enum class Channel(val id: String, val title: String) {
     REMINDERS(id = "delivery_channel", title = "Delivery")
 }
 
-private class AndroidNotifications(private val context: Context) : AppNotifications {
+@Single(binds = [AppNotifications::class])
+internal class AndroidNotifications(private val context: Context) : AppNotifications {
 
     private val alarmManager
         get() = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

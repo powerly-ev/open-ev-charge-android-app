@@ -1,6 +1,5 @@
 package com.powerly.notifications
 
-import org.koin.core.module.Module
 import kotlin.time.Duration
 
 /** The notifications the app shows itself. Tapping one opens the app. Does nothing on web. */
@@ -18,6 +17,3 @@ interface AppNotifications {
     /** Dismisses all shown notifications. */
     fun clear()
 }
-
-/** Provides [AppNotifications]. Needs the `Context` on Android. */
-expect val notificationsModule: Module

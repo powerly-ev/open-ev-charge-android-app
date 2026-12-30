@@ -9,7 +9,7 @@ import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
-/** Needs `storageModule` of `common:storage`. */
+/** Needs `PlatformModule` of `common:platform`. */
 @Module
 @ComponentScan("com.powerly.core.database")
 class DatabaseModule {

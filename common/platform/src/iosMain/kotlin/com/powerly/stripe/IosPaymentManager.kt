@@ -1,16 +1,12 @@
 package com.powerly.stripe
 
 import com.powerly.logging.AppLog
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Single
 
 private const val TAG = "PaymentManager"
 
-actual val stripeModule: Module = module {
-    single<PaymentManager> { IosPaymentManager() }
-}
-
-private class IosPaymentManager : PaymentManager {
+@Single(binds = [PaymentManager::class])
+internal class IosPaymentManager : PaymentManager {
 
     override fun createToken(
         card: CardDetails,

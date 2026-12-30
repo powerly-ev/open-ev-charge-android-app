@@ -2,12 +2,14 @@ package com.powerly.location
 
 import com.powerly.logging.AppLog
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.koin.core.annotation.Single
 import platform.CoreLocation.CLGeocoder
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLPlacemark
 import platform.Foundation.NSLocale
 import kotlin.coroutines.resume
 
+@Single(binds = [PlacesProvider::class])
 internal class IosPlacesProvider : PlacesProvider {
 
     override suspend fun detectAddress(

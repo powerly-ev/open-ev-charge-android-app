@@ -1,8 +1,10 @@
 package com.powerly.storage
 
 import com.russhwolf.settings.Settings
+import org.koin.core.annotation.Single
 
 /** Keeps encrypted values in [settings]. */
+@Single(binds = [SecureStorage::class])
 internal class EncryptedStorage(private val settings: Settings) : SecureStorage {
     private val encryption by lazy { TokenEncryption() }
 

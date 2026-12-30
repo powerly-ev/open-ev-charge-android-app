@@ -16,17 +16,10 @@ import com.stripe.android.model.Token
 import com.stripe.android.payments.paymentlauncher.PaymentLauncher
 import com.stripe.android.stripecardscan.cardscan.CardScanSheet
 import com.stripe.android.stripecardscan.cardscan.CardScanSheetResult
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Single
 import com.stripe.android.payments.paymentlauncher.PaymentResult as StripePaymentResult
 
 private const val TAG = "PaymentManager"
-
-actual val stripeModule: Module = module {
-    single<PaymentManager> {
-        AndroidPaymentManager(get<Context>(), BuildInfo.STRIP_PUBLISHABLE_KEY)
-    }
-}
 
 /** The screens Stripe opens. They belong to the activity, so [initPayment] creates them. */
 private object Launchers {
@@ -74,11 +67,13 @@ private fun PaymentMethodCreateParams.Card.toCardParams(): CardParams {
     )
 }
 
-private class AndroidPaymentManager(context: Context, publishableKey: String) : PaymentManager {
+@Single(binds = [PaymentManager::class])
+internal class AndroidPaymentManager(context: Context) : PaymentManager {
 
     private var stripe: Stripe? = null
 
     init {
+        val publishableKey = BuildInfo.STRIP_PUBLISHABLE_KEY
         if (publishableKey.isNotBlank()) {
             PaymentConfiguration.init(context, publishableKey)
             stripe = Stripe(context.applicationContext, publishableKey)

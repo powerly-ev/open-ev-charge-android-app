@@ -7,16 +7,13 @@ import com.powerly.core.data.di.*
 import com.powerly.core.database.di.*
 import com.powerly.core.managers.di.*
 import com.powerly.core.network.di.*
-import com.powerly.location.locationModule
+import com.powerly.di.*
 import com.powerly.logging.AppLog
 import com.powerly.main.di.MainModules
-import com.powerly.notifications.notificationsModule
 import com.powerly.payment.di.*
 import com.powerly.powersource.charging.di.*
 import com.powerly.powersource.details.di.*
 import com.powerly.splash.di.*
-import com.powerly.storage.storageModule
-import com.powerly.stripe.stripeModule
 import com.powerly.user.di.*
 import com.powerly.vehicles.di.*
 import org.koin.core.context.startKoin
@@ -34,18 +31,12 @@ internal fun initKoin(
     startKoin {
         logger(KoinLogger)
         platformSetup()
-        modules(platformModules() + productionModules() + overrides)
+        modules(productionModules() + overrides)
     }
 }
 
-private fun platformModules(): List<Module> = listOf(
-    storageModule,
-    locationModule,
-    notificationsModule,
-    stripeModule,
-)
-
 private fun productionModules(): List<Module> = listOf(
+    PlatformModule().module(),
     ManagersModule().module(),
     DatabaseModule().module(),
     NetworkModule().module(),

@@ -14,8 +14,10 @@ import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.android.gms.tasks.Task
 import com.powerly.logging.AppLog
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.koin.core.annotation.Single
 import kotlin.coroutines.resume
 
+@Single(binds = [UserLocationProvider::class])
 internal class AndroidUserLocationProvider(private val context: Context) : UserLocationProvider {
 
     private val fusedLocationClient by lazy {

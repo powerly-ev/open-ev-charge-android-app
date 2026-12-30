@@ -4,18 +4,11 @@ package com.powerly.location
 
 import com.powerly.logging.AppLog
 import kotlinx.coroutines.suspendCancellableCoroutine
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Single
 import kotlin.coroutines.resume
 
-actual val locationModule: Module = module {
-    single<UserLocationProvider> { WebUserLocationProvider }
-    single<PlacesProvider> { WebPlacesProvider }
-    single<PlacesSearch> { WebPlacesSearch }
-    single<DeviceCountry> { WebDeviceCountry }
-}
-
-private object WebUserLocationProvider : UserLocationProvider {
+@Single(binds = [UserLocationProvider::class])
+internal class WebUserLocationProvider : UserLocationProvider {
     override val permissionGranted = true
     override val serviceEnabled: Boolean get() = isGeolocationSupported()
 
@@ -41,7 +34,8 @@ private object WebUserLocationProvider : UserLocationProvider {
 }
 
 /** Placeholder. */
-private object WebPlacesProvider : PlacesProvider {
+@Single(binds = [PlacesProvider::class])
+internal class WebPlacesProvider : PlacesProvider {
     override suspend fun detectAddress(
         latitude: Double,
         longitude: Double,
@@ -50,12 +44,14 @@ private object WebPlacesProvider : PlacesProvider {
 }
 
 /** Placeholder. */
-private object WebPlacesSearch : PlacesSearch {
+@Single(binds = [PlacesSearch::class])
+internal class WebPlacesSearch : PlacesSearch {
     override suspend fun autoComplete(query: String): List<PlaceItem> = emptyList()
     override suspend fun fetchLocation(placeId: String): DeviceLocation? = null
 }
 
-private object WebDeviceCountry : DeviceCountry {
+@Single(binds = [DeviceCountry::class])
+internal class WebDeviceCountry : DeviceCountry {
     override val networkIso: String? = null
     override val regionIso: String? get() = browserRegion().ifEmpty { null }
 }

@@ -1,5 +1,6 @@
 package com.powerly.location
 
+import com.powerly.core.config.BuildInfo
 import com.powerly.http.createHttpEngine
 import com.powerly.logging.AppLog
 import io.ktor.client.HttpClient
@@ -16,14 +17,17 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.koin.core.annotation.Single
 import platform.Foundation.NSBundle
 import platform.Foundation.NSLocale
 import platform.Foundation.NSLocaleLanguageCode
 import platform.Foundation.currentLocale
 
 /** Searches with the Places web service. The key must allow this app's bundle ID. */
-internal class IosPlacesSearch(private val apiKey: String) : PlacesSearch {
+@Single(binds = [PlacesSearch::class])
+internal class IosPlacesSearch : PlacesSearch {
 
+    private val apiKey = BuildInfo.PLACES_API_KEY
     private val client by lazy { HttpClient(createHttpEngine()) { expectSuccess = true } }
     private val json = Json { ignoreUnknownKeys = true }
 

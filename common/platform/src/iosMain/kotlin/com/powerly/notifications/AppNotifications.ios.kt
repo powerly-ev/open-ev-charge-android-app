@@ -1,8 +1,7 @@
 package com.powerly.notifications
 
 import com.powerly.logging.AppLog
-import org.koin.core.module.Module
-import org.koin.dsl.module
+import org.koin.core.annotation.Single
 import platform.Foundation.NSUUID
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionProvisional
@@ -16,11 +15,8 @@ import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
-actual val notificationsModule: Module = module {
-    single<AppNotifications> { IosNotifications() }
-}
-
-private class IosNotifications : AppNotifications {
+@Single(binds = [AppNotifications::class])
+internal class IosNotifications : AppNotifications {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
 

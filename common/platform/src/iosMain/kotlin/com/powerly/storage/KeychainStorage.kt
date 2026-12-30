@@ -5,11 +5,13 @@ package com.powerly.storage
 import com.russhwolf.settings.ExperimentalSettingsImplementation
 import com.russhwolf.settings.KeychainSettings
 import com.russhwolf.settings.Settings
+import org.koin.core.annotation.Single
 
 /**
- * Keeps values in the Keychain. The Keychain outlives an uninstall, so the first run after an
- * install clears it.
+ * Keeps values in the Keychain. The Keychain outlives an uninstallation, so the first run after an
+ * installation clears it.
  */
+@Single(binds = [SecureStorage::class])
 internal class KeychainStorage(settings: Settings) : SecureStorage {
     private val keychain = KeychainSettings(service = "com.powerly.storage")
 

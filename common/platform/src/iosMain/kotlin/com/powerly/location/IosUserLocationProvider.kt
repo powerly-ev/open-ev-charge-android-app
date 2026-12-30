@@ -8,6 +8,7 @@ import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import org.koin.core.annotation.Single
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -18,6 +19,7 @@ import platform.Foundation.NSError
 import platform.darwin.NSObject
 import kotlin.coroutines.resume
 
+@Single(binds = [UserLocationProvider::class])
 internal class IosUserLocationProvider : UserLocationProvider {
 
     /** Keeps the running requests in memory: iOS holds their delegate weakly. */
