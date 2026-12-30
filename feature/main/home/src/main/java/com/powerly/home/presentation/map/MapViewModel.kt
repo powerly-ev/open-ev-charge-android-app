@@ -56,7 +56,7 @@ class MyMapViewModel(
 
 
     suspend fun loadNearPowerSources() {
-        val target = userLocation.value ?: return
+        val target = userLocation.value ?: DEFAULT_LOCATION
         AppLog.v(TAG, "loadNearPowerSources - ($target)")
         powerSourcesMap.clear()
         nearPowerSources.clear()
@@ -104,6 +104,8 @@ class MyMapViewModel(
         if (location != null) {
             userLocation.value = location
             mapState.initCenterLocation(location)
+        } else if (mapState.hasLocation.not()) {
+            mapState.initCenterLocation(DEFAULT_LOCATION)
         }
     }
 
@@ -116,5 +118,8 @@ class MyMapViewModel(
 
     companion object {
         private const val TAG = "MapViewModel"
+
+        /** Riyadh, where the map opens when the user's location is unknown. */
+        private val DEFAULT_LOCATION = Target(latitude = 24.7136, longitude = 46.6753)
     }
 }

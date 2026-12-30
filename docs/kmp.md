@@ -81,6 +81,13 @@ They are in `common/resources/src/commonMain/composeResources`. Android code cha
 
 `AppTheme(language)` sets the app language.
 
+## Wide screens
+
+- `MyScreen` centers a screen in the window, up to `ScreenMaxWidth` wide. `maxWidth = Dp.Unspecified` fills the window.
+- `isMediumWindow()`, from 600 dp, puts the main tabs at the side.
+- `isWideWindow()`, from 840 dp, puts the slider of the home screen beside the map.
+- `@WideScreenPreviews` shows a preview on a tablet and a desktop.
+
 ## Configuration
 
 The files are in the project root.

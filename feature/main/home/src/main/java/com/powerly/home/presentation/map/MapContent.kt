@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +57,7 @@ import com.powerly.ui.map.MapViewState
 import com.powerly.ui.map.MyMapScreen
 import com.powerly.ui.map.PowerSourceMarker
 import com.powerly.ui.map.rememberMapState
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import org.jetbrains.compose.resources.painterResource
@@ -64,6 +66,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val TAG = "MapScreen"
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun MapScreenPreview() {
     val ps = PowerSource(
@@ -89,7 +92,7 @@ private fun MapScreenPreview() {
             mapState = mapState,
             pagerState = rememberPagerState(
                 initialPage = 0,
-                pageCount = { 0 }
+                pageCount = { nearSources.size }
             ),
             uiState = HomeUiState(),
             selectedPowerSource = { null },
@@ -144,6 +147,7 @@ internal fun MapScreenContent(
                 MyColumn(
                     horizontalAlignment = Alignment.End,
                     modifier = Modifier
+                        .widthIn(max = 420.dp)
                         .fillMaxWidth()
                         .zIndex(2f)
                         .align(Alignment.BottomEnd)

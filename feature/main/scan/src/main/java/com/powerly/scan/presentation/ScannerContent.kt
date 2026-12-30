@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -137,6 +138,7 @@ private fun SectionScanner(
             stroke = 10.dp,
             modifier = Modifier
                 .padding(48.dp)
+                .widthIn(max = 340.dp)
                 .zIndex(2f)
                 .align(Alignment.Center)
         )

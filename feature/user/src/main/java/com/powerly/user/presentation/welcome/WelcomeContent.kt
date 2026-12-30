@@ -42,6 +42,7 @@ import com.powerly.ui.dialogs.signIn.SignInButton
 import com.powerly.ui.dialogs.signIn.SignInOptions
 import com.powerly.ui.extensions.onClick
 import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.myBorder
 import org.jetbrains.compose.resources.painterResource
@@ -50,6 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val TAG = "WelcomeScreen"
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun WelcomeScreenPreview() {
     AppTheme {

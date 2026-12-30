@@ -36,30 +36,33 @@ fun MyScreen(
     header: @Composable () -> Unit = {},
     footer: @Composable BoxScope.() -> Unit = {},
     footerPadding: PaddingValues = PaddingValues(0.dp),
+    maxWidth: Dp = ScreenMaxWidth,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Scaffold(
-        topBar = header,
-        bottomBar = { Box(Modifier.padding(footerPadding), content = footer) }
-    ) { padding ->
-        screenState?.successState?.let { SuccessDialog(state = it) }
-        screenState?.messageState?.let { MessageDialog(state = it) }
-        screenState?.loadingState?.let { LoadingDialog(state = it) }
-        Box(
-            modifier = Modifier
-                .background(background)
-                .padding(padding)
-                .fillMaxSize()
-        ) {
-            MyColumn(
+    CenteredScreen(maxWidth = maxWidth) {
+        Scaffold(
+            topBar = header,
+            bottomBar = { Box(Modifier.padding(footerPadding), content = footer) }
+        ) { padding ->
+            screenState?.successState?.let { SuccessDialog(state = it) }
+            screenState?.messageState?.let { MessageDialog(state = it) }
+            screenState?.loadingState?.let { LoadingDialog(state = it) }
+            Box(
                 modifier = Modifier
+                    .background(background)
+                    .padding(padding)
                     .fillMaxSize()
-                    .thenIf(verticalScroll, Modifier.verticalScroll(rememberScrollState()))
-                    .then(modifier),
-                content = content,
-                spacing = spacing,
-                horizontalAlignment = horizontalAlignment
-            )
+            ) {
+                MyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .thenIf(verticalScroll, Modifier.verticalScroll(rememberScrollState()))
+                        .then(modifier),
+                    content = content,
+                    spacing = spacing,
+                    horizontalAlignment = horizontalAlignment
+                )
+            }
         }
     }
 }

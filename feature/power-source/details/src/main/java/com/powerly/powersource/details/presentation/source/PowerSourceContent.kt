@@ -89,6 +89,7 @@ import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.extensions.asBorder
 import com.powerly.ui.extensions.onClick
 import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import org.jetbrains.compose.resources.painterResource
@@ -125,6 +126,7 @@ private val powerSource = PowerSource(
 }
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun PowerSourceScreenPreview() {
     AppTheme {

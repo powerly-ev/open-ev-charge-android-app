@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,6 +55,7 @@ import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.message.MessageDialog
 import com.powerly.ui.dialogs.success.SuccessDialog
 import com.powerly.ui.extensions.thenIf
+import com.powerly.ui.screen.DialogMaxWidth
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -80,6 +82,7 @@ fun MyDialog(
         },
         modifier = Modifier
             .padding(16.dp)
+            .widthIn(max = DialogMaxWidth)
             .fillMaxWidth(),
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -140,6 +143,7 @@ fun MyDialog(
                 spacing = 16.dp,
                 surfaceModifier = Modifier
                     .padding(16.dp)
+                    .widthIn(max = DialogMaxWidth)
                     .fillMaxWidth()
                     .align(Alignment.Center)
             ) {
@@ -331,6 +335,7 @@ fun MyDropdownMenu(
         ),
         modifier = Modifier
             .background(color = background)
+            .widthIn(max = DialogMaxWidth)
             .fillMaxWidth(widthPercent)
             .thenIf(
                 maxHeight != null,
@@ -371,6 +376,7 @@ fun MyDropdownMenu(
         ),
         modifier = Modifier
             .background(color = background)
+            .widthIn(max = DialogMaxWidth)
             .fillMaxWidth(widthPercent)
             .thenIf(
                 maxHeight != null,

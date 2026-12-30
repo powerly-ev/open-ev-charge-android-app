@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,12 +37,14 @@ import com.powerly.resources.share_code
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.screen.ScreenHeader
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun InviteScreenPreview() {
     AppTheme {
@@ -96,6 +99,7 @@ private fun ColumnScope.SectionQrCode(qrPainter: Painter) {
             painter = qrPainter,
             modifier = Modifier
                 .padding(16.dp)
+                .widthIn(max = 400.dp)
                 .fillMaxWidth(0.8f)
                 .aspectRatio(1f)
                 .align(Alignment.Center),

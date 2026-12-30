@@ -51,6 +51,8 @@ import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.dialogs.message.MessageDialog
 import com.powerly.ui.dialogs.success.SuccessDialog
+import com.powerly.ui.screen.CenteredScreen
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.launch
@@ -60,6 +62,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun OrdersScreenPreview() {
 
@@ -105,34 +108,36 @@ internal fun OrdersScreenContent(
 ) {
     val coroutineScope = rememberCoroutineScope()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-    ) {
-        SecondaryTabRow(
-            selectedTabIndex = pagerState.currentPage,
-            contentColor = MaterialTheme.colorScheme.primary,
-            indicator = {
-                TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(pagerState.currentPage),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+    CenteredScreen {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
         ) {
-            tabs.forEachIndexed { index, tab ->
-                val selected = index == pagerState.currentPage
-                ItemTab(
-                    selected = selected,
-                    tab = tab
-                ) {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(index)
+            SecondaryTabRow(
+                selectedTabIndex = pagerState.currentPage,
+                contentColor = MaterialTheme.colorScheme.primary,
+                indicator = {
+                    TabRowDefaults.SecondaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(pagerState.currentPage),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            ) {
+                tabs.forEachIndexed { index, tab ->
+                    val selected = index == pagerState.currentPage
+                    ItemTab(
+                        selected = selected,
+                        tab = tab
+                    ) {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(index)
+                        }
                     }
                 }
             }
+            HorizontalPager(state = pagerState, pageContent = pageContent)
         }
-        HorizontalPager(state = pagerState, pageContent = pageContent)
     }
 
     screenState.successState?.let { SuccessDialog(state = it) }

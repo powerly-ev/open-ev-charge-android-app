@@ -2,7 +2,10 @@ package com.powerly.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +40,9 @@ import com.powerly.navigation.AppRoutes
 import com.powerly.navigation.Route
 import com.powerly.orders.presentation.SessionsViewModel
 import com.powerly.ui.HomeUiState
+import com.powerly.ui.screen.CenteredScreen
+import com.powerly.ui.screen.WideScreenPreviews
+import com.powerly.ui.screen.isMediumWindow
 import com.powerly.ui.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -42,10 +51,32 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 private fun NavigationScreenPreview() {
     AppTheme {
-        Footer(
+        MainTabs(
+            atSide = false,
             navController = rememberNavController(),
             isLoggedIn = { true }
         )
+    }
+}
+
+@WideScreenPreviews
+@Composable
+private fun NavigationScreenWidePreview() {
+    AppTheme {
+        Row {
+            MainTabs(
+                atSide = true,
+                navController = rememberNavController(),
+                isLoggedIn = { true }
+            )
+            CenteredScreen(Modifier.weight(1f)) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.White)
+                )
+            }
+        }
     }
 }
 
@@ -59,6 +90,7 @@ fun NavigationScreen(
     rootNavController: NavHostController,
 ) {
     val innerNavController = rememberNavController()
+    val tabsAtSide = isMediumWindow()
 
     LaunchedEffect(Unit) {
         snapshotFlow { homeTab.value }.collect { route ->
@@ -76,31 +108,41 @@ fun NavigationScreen(
     Scaffold(
         containerColor = Color.White,
         bottomBar = {
-            Footer(
+            if (tabsAtSide.not()) MainTabs(
+                atSide = false,
                 navController = innerNavController,
                 isLoggedIn = { uiState.isLoggedIn.value }
             )
         }
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(it)
         ) {
-            MainGraph(
-                tab = AppRoutes.Navigation.Home,
-                uiState = uiState,
-                sessionsViewModel = sessionsViewModel,
-                rootNavController = rootNavController,
-                innerNavController = innerNavController,
+            if (tabsAtSide) MainTabs(
+                atSide = true,
+                navController = innerNavController,
+                isLoggedIn = { uiState.isLoggedIn.value }
             )
+            Box(Modifier.weight(1f)) {
+                MainGraph(
+                    tab = AppRoutes.Navigation.Home,
+                    uiState = uiState,
+                    sessionsViewModel = sessionsViewModel,
+                    rootNavController = rootNavController,
+                    innerNavController = innerNavController,
+                )
+            }
         }
     }
 }
 
 
+/** The tabs, in a bar at the bottom or at the side of the screen. */
 @Composable
-private fun Footer(
+private fun MainTabs(
+    atSide: Boolean,
     isLoggedIn: () -> Boolean,
     navController: NavHostController
 ) {
@@ -121,7 +163,31 @@ private fun Footer(
         }
     }
 
-    Box(Modifier.background(color = MaterialTheme.colorScheme.background)) {
+    val onClick: (MainTab) -> Unit = { tab ->
+        navController.navigateToTab(
+            destination = tab.route,
+            current = currentRoute
+        )
+    }
+
+    if (atSide) NavigationRail(containerColor = Color.White) {
+        Spacer(Modifier.height(8.dp))
+        screens.forEach { screen ->
+            NavigationRailItem(
+                selected = currentRoute.isSelected(screen),
+                onClick = { onClick(screen) },
+                label = { TabLabel(screen) },
+                icon = { TabIcon(screen) },
+                colors = NavigationRailItemDefaults.colors(
+                    indicatorColor = Color.White,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.secondary,
+                    unselectedTextColor = MaterialTheme.colorScheme.secondary
+                )
+            )
+        }
+    } else Box(Modifier.background(color = MaterialTheme.colorScheme.background)) {
         NavigationBar(
             containerColor = Color.White,
             tonalElevation = 5.dp,
@@ -135,34 +201,12 @@ private fun Footer(
             )
         ) {
             screens.forEach { screen ->
-                val title = stringResource(screen.title)
-                val image = painterResource(screen.icon)
-                val isSelected = currentRoute.isSelected(screen)
-
                 NavigationBarItem(
-                    selected = isSelected,
-                    onClick = {
-                        navController.navigateToTab(
-                            destination = screen.route,
-                            current = currentRoute
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontSize = 11.sp
-                        )
-                    },
-                    icon = {
-                        Icon(
-                            painter = image,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(top = 4.dp, end = 4.dp)
-                                .size(24.dp)
-                        )
-                    }, colors = NavigationBarItemDefaults.colors(
+                    selected = currentRoute.isSelected(screen),
+                    onClick = { onClick(screen) },
+                    label = { TabLabel(screen) },
+                    icon = { TabIcon(screen) },
+                    colors = NavigationBarItemDefaults.colors(
                         indicatorColor = Color.White,
                         selectedTextColor = MaterialTheme.colorScheme.primary,
                         selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -173,4 +217,24 @@ private fun Footer(
             }
         }
     }
+}
+
+@Composable
+private fun TabLabel(tab: MainTab) {
+    Text(
+        text = stringResource(tab.title),
+        style = MaterialTheme.typography.bodySmall,
+        fontSize = 11.sp
+    )
+}
+
+@Composable
+private fun TabIcon(tab: MainTab) {
+    Icon(
+        painter = painterResource(tab.icon),
+        contentDescription = null,
+        modifier = Modifier
+            .padding(top = 4.dp, end = 4.dp)
+            .size(24.dp)
+    )
 }
