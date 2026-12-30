@@ -24,8 +24,8 @@ private class IosNotifications : AppNotifications {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
 
-    override fun show(title: String, text: String) =
-        add(NSUUID().UUIDString, title, text, trigger = null)
+    override fun show(title: String, text: String, data: Map<String, String>) =
+        add(NSUUID().UUIDString, title, text, trigger = null, data = data)
 
     override fun schedule(id: Int, delay: Duration, title: String, text: String) {
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
@@ -46,10 +46,17 @@ private class IosNotifications : AppNotifications {
 
     override fun clear() = center.removeAllDeliveredNotifications()
 
-    private fun add(id: String, title: String, text: String, trigger: UNNotificationTrigger?) {
+    private fun add(
+        id: String,
+        title: String,
+        text: String,
+        trigger: UNNotificationTrigger?,
+        data: Map<String, String> = emptyMap()
+    ) {
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
+            setUserInfo(data.toMap<Any?, Any?>())
             setSound(UNNotificationSound.defaultSound)
         }
         val request = UNNotificationRequest.requestWithIdentifier(id, content, trigger)

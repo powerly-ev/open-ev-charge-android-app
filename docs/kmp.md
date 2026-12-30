@@ -119,6 +119,8 @@ the apps are `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-ass
 
 ## Push messages
 
+Tapping a message opens the station in its `cp_id`, or the app on its current screen when it has none.
+
 - **Android:** the `gms` flavor, with `app/android/src/gms/google-services.json`.
 - **iOS:** in Xcode, add the `firebase-ios-sdk` package (`FirebaseMessaging`), the Push Notifications capability and
   `app/ios/iosApp/GoogleService-Info.plist`. Without them the app runs without push messages.

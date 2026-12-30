@@ -39,8 +39,8 @@ private class AndroidNotifications(private val context: Context) : AppNotificati
     private val alarmManager
         get() = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    override fun show(title: String, text: String) =
-        context.showNotification(Channel.MESSAGES, title, text)
+    override fun show(title: String, text: String, data: Map<String, String>) =
+        context.showNotification(Channel.MESSAGES, title, text, data)
 
     override fun schedule(id: Int, delay: Duration, title: String, text: String) {
         val intent = reminderIntent()
@@ -74,8 +74,14 @@ class ReminderReceiver : BroadcastReceiver() {
 private val Context.notificationManager: NotificationManager
     get() = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-private fun Context.showNotification(channel: Channel, title: String, text: String) {
+private fun Context.showNotification(
+    channel: Channel,
+    title: String,
+    text: String,
+    data: Map<String, String> = emptyMap()
+) {
     createChannel(channel)
+    val id = UUID.randomUUID().hashCode()
     val bigText = NotificationCompat.BigTextStyle()
         .setBigContentTitle(title)
         .bigText(text)
@@ -87,19 +93,21 @@ private fun Context.showNotification(channel: Channel, title: String, text: Stri
         .setContentText(text)
         .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
         .setAutoCancel(true)
-        .setContentIntent(openAppIntent())
+        .setContentIntent(openAppIntent(id, data))
         .build()
     try {
-        notificationManager.notify(UUID.randomUUID().hashCode(), notification)
+        notificationManager.notify(id, notification)
     } catch (e: SecurityException) {
         AppLog.e(TAG, "can't show the notification", e)
     }
 }
 
-private fun Context.openAppIntent(): PendingIntent? {
+/** Brings the app to the front on its current screen, or starts it. [id] keeps each notification's [data] apart. */
+private fun Context.openAppIntent(id: Int, data: Map<String, String>): PendingIntent? {
     val intent = packageManager.getLaunchIntentForPackage(packageName) ?: return null
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-    return PendingIntent.getActivity(this, 0, intent, PENDING_INTENT_FLAGS)
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    data.forEach { (key, value) -> intent.putExtra(key, value) }
+    return PendingIntent.getActivity(this, id, intent, PENDING_INTENT_FLAGS)
 }
 
 private fun Context.createChannel(channel: Channel) {

@@ -26,6 +26,6 @@ object PushNotifications {
     /** Shows a message received while the app is open. iOS shows these itself. */
     fun onMessageReceived(title: String, body: String, data: Map<String, String>) {
         val type = data[NOTIFICATION_TYPE].orEmpty()
-        manager?.onMessageReceived(PushMessage(title = title, body = body, type = type))
+        manager?.onMessageReceived(PushMessage(title = title, body = body, type = type, data = data))
     }
 }

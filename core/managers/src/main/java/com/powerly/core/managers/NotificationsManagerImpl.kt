@@ -17,7 +17,11 @@ class NotificationsManagerImpl(
     /** Shows a push message received while the app is open. */
     fun onMessageReceived(pushMessage: PushMessage) {
         AppLog.i(TAG, "pushMessage - $pushMessage")
-        notifications.show(title = pushMessage.title, text = pushMessage.body)
+        notifications.show(
+            title = pushMessage.title,
+            text = pushMessage.body,
+            data = pushMessage.data
+        )
     }
 
     /** Stores the push token, and sends it to the server when the user is logged in. */
@@ -41,5 +45,6 @@ class NotificationsManagerImpl(
 data class PushMessage(
     val title: String,
     val body: String,
-    val type: String
+    val type: String,
+    val data: Map<String, String> = emptyMap()
 )
