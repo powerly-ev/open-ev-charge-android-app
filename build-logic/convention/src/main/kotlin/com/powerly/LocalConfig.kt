@@ -39,6 +39,10 @@ val Project.appVersionName: String
 val Project.appVersionCode: Int
     get() = localProperty("VERSION_CODE")?.toIntOrNull() ?: libs.versionInt("project-versionCode")
 
+/** The theme colors of `local.properties`, ex: `#008CE9`. Empty when they aren't set. */
+internal val Project.themeColors: Map<String, String>
+    get() = listOf("PRIMARY_COLOR", "SECONDARY_COLOR").associateWith { localProperty(it).orEmpty() }
+
 /**
  * Reads the secrets of [type]. A key missing from its file is read from
  * `secrets.default.properties`, and is empty when it isn't there either.

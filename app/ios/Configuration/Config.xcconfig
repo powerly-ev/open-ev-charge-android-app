@@ -1,6 +1,8 @@
 TEAM_ID=
 
 PRODUCT_NAME=open-ev-charge
+// the name under the icon
+APP_NAME=Open Powerly
 PRODUCT_BUNDLE_IDENTIFIER=com.esttp.powerly
 
 // keep in step with project-versionCode and project-versionName in gradle/libs.versions.toml

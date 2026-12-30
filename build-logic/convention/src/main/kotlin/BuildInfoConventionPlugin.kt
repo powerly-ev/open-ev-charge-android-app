@@ -7,6 +7,7 @@ import com.powerly.appVersionName
 import com.powerly.libs
 import com.powerly.moduleNamespace
 import com.powerly.secrets
+import com.powerly.themeColors
 import com.powerly.versionInt
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -31,6 +32,7 @@ class BuildInfoConventionPlugin : Plugin<Project> {
                 versionName.set(appVersionName)
                 versionCode.set(appVersionCode)
                 appType.set(libs.versionInt("project-appType"))
+                themeColors.set(target.themeColors)
                 secrets.set(target.secrets(type))
                 outputDir.set(layout.buildDirectory.dir("generated/buildInfo/kotlin"))
             }

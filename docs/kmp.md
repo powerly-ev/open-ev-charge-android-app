@@ -93,6 +93,8 @@ The files are in the project root.
 - **gms flavor:** needs `app/android/src/gms/google-services.json`.
 - **CI:** `.github/workflows` writes these files from the repository secrets, and `fastlane` builds `app:android`.
 - **iOS:** `app/ios/Configuration/Config.xcconfig`, with machine values in `Local.xcconfig`.
+- **Theme colors:** optional `PRIMARY_COLOR` and `SECONDARY_COLOR` in `local.properties`, ex: `#008CE9`.
+- **Customer branding:** `scripts/customize.py`, see [Customizing the App](customization.md).
 
 `BuildInfo` follows the requested task, so build one build type per run. `assemble` counts as debug.
 

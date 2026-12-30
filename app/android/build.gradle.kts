@@ -12,7 +12,7 @@ plugins {
     alias(libs.plugins.powerly.koin)
 }
 
-// the google services plugins need google-services.json, so they only run for the gms flavor
+// the Google services plugins need google-services.json, so they only run for the gms flavor
 if (gradle.startParameter.taskNames.any { it.contains("gms", ignoreCase = true) }) {
     pluginManager.apply(libs.plugins.google.services.get().pluginId)
     pluginManager.apply(libs.plugins.firebase.crashlytics.get().pluginId)

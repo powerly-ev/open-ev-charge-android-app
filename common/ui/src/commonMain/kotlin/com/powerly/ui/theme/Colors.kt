@@ -1,6 +1,7 @@
 package com.powerly.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.powerly.core.config.BuildInfo
 
 object MyColors {
     val blue = Color(0xFF008CE9)
@@ -48,9 +49,9 @@ object MyColors {
 
 // color guide
 object ColorGuide1 {
-    val primary = MyColors.blue
+    val primary = themeColor(BuildInfo.PRIMARY_COLOR, default = MyColors.blue)
     val onPrimary = MyColors.white
-    val secondary = MyColors.grey900
+    val secondary = themeColor(BuildInfo.SECONDARY_COLOR, default = MyColors.grey900)
     val onSecondary = MyColors.white
     val tertiary = MyColors.subColor
     val onTertiary = secondary
@@ -59,4 +60,11 @@ object ColorGuide1 {
     val surface = MyColors.grey50
     val onSurface = MyColors.grey900
     val errorColor = MyColors.errorColor
+}
+
+/** Reads a color written as `#RRGGBB`, or returns [default] when it isn't one. */
+private fun themeColor(hex: String, default: Color): Color {
+    val digits = hex.removePrefix("#")
+    val rgb = digits.toLongOrNull(16)
+    return if (digits.length == 6 && rgb != null) Color(0xFF000000 or rgb) else default
 }

@@ -11,7 +11,7 @@ import org.gradle.work.DisableCachingByDefault
 
 /**
  * Generates `BuildInfo.kt` into a source set every target compiles, holding the build type,
- * the version and the secrets of the current build.
+ * the version, the theme colors and the secrets of the current build.
  *
  * Reruns whenever those values change.
  */
@@ -43,6 +43,9 @@ abstract class GenerateBuildInfo : DefaultTask() {
     abstract val appType: Property<Int>
 
     @get:Input
+    abstract val themeColors: MapProperty<String, String>
+
+    @get:Input
     abstract val secrets: MapProperty<String, String>
 
     @get:OutputDirectory
@@ -68,7 +71,7 @@ abstract class GenerateBuildInfo : DefaultTask() {
             appendLine("    const val VERSION_CODE: Int = ${versionCode.get()}")
             appendLine("    const val APP_TYPE: Int = ${appType.get()}")
             appendLine()
-            secrets.get().toSortedMap().forEach { (key, value) ->
+            (themeColors.get() + secrets.get()).toSortedMap().forEach { (key, value) ->
                 appendLine("    const val $key: String = ${value.literal()}")
             }
             appendLine("}")
