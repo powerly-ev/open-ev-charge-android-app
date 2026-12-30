@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.stripe.android.view.CardInputWidget
-import com.stripe.android.view.CardValidCallback
 import kotlinx.coroutines.flow.Flow
 
 @Composable
@@ -36,15 +35,10 @@ actual fun CardInput(
             CardInputWidget(context).apply {
                 inputWidget = this
                 postalCodeEnabled = false
-                setCardValidCallback(object : CardValidCallback {
-                    override fun onInputChanged(
-                        isValid: Boolean,
-                        invalidFields: Set<CardValidCallback.Fields>
-                    ) {
-                        val card = if (isValid) cardParams else null
-                        currentOnFillCard(card?.let { CardDetails(it) })
-                    }
-                })
+                setCardValidCallback { isValid, _ ->
+                    val card = if (isValid) paymentMethodCard else null
+                    currentOnFillCard(card?.let { CardDetails(it) })
+                }
             }
         }
     )

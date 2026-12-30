@@ -1,3 +1,6 @@
+// Stripe marks CardScanSheet as internal to its own libraries
+@file:Suppress("RestrictedApi")
+
 package com.powerly.stripe
 
 import android.content.Context
@@ -8,6 +11,7 @@ import com.stripe.android.ApiResultCallback
 import com.stripe.android.PaymentConfiguration
 import com.stripe.android.Stripe
 import com.stripe.android.model.CardParams
+import com.stripe.android.model.PaymentMethodCreateParams
 import com.stripe.android.model.Token
 import com.stripe.android.payments.paymentlauncher.PaymentLauncher
 import com.stripe.android.stripecardscan.cardscan.CardScanSheet
@@ -59,6 +63,17 @@ private fun StripePaymentResult.toPaymentResult(): PaymentResult = when (this) {
     is StripePaymentResult.Failed -> PaymentResult.Failed(throwable.message.orEmpty())
 }
 
+/** The same card, in the form Stripe creates a token from. */
+private fun PaymentMethodCreateParams.Card.toCardParams(): CardParams {
+    val card = toParamMap()
+    return CardParams(
+        number = card["number"] as String,
+        expMonth = card["exp_month"] as Int,
+        expYear = card["exp_year"] as Int,
+        cvc = card["cvc"] as? String
+    )
+}
+
 private class AndroidPaymentManager(context: Context, publishableKey: String) : PaymentManager {
 
     private var stripe: Stripe? = null
@@ -78,7 +93,7 @@ private class AndroidPaymentManager(context: Context, publishableKey: String) : 
         val stripe = stripe ?: return onError(NOT_INITIALIZED)
         AppLog.i(TAG, "createToken")
         stripe.createCardToken(
-            cardParams = card.params as CardParams,
+            cardParams = (card.params as PaymentMethodCreateParams.Card).toCardParams(),
             callback = object : ApiResultCallback<Token> {
                 override fun onSuccess(result: Token) {
                     AppLog.v(TAG, "payment-method ${result.id}")
