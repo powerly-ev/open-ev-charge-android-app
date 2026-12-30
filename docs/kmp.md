@@ -159,8 +159,8 @@ On web the camera covers what is drawn over it, so the frame and the flash butto
 
 ## Location and places
 
-`PLACES_API_KEY` needs the Places API (New), and must allow the Android package and the iOS bundle ID. Place search
-and addresses are placeholders on web.
+`PLACES_API_KEY` needs the Places API (New), and must allow the app that calls it. A Google key can be
+restricted to one kind of app: Android, iOS or websites. Addresses are a placeholder on web.
 
 ## Logging
 

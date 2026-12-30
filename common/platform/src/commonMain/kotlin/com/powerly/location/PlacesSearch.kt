@@ -1,6 +1,6 @@
 package com.powerly.location
 
-/** Google Places search. Finds nothing on web, or without a `PLACES_API_KEY`. */
+/** Google Places search. Finds nothing without a `PLACES_API_KEY`. */
 interface PlacesSearch {
 
     /** The places matching [query]. Empty when nothing matches or the search fails. */
