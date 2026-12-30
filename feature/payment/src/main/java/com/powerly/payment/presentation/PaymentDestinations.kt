@@ -13,7 +13,7 @@ import com.powerly.payment.presentation.paymentMethods.add.AddPaymentDialog
 import com.powerly.payment.presentation.paymentMethods.select.PaymentMethodsDialog
 import com.powerly.payment.presentation.wallet.WalletScreen
 import com.powerly.ui.navigation.sharedGraphViewModel
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 fun NavGraphBuilder.paymentDestinations(
     navController: NavHostController

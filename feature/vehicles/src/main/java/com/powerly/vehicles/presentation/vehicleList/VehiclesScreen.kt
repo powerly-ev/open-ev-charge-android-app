@@ -8,17 +8,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.powerly.Vehicle
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.vehicle_delete
+import com.powerly.resources.vehicle_delete_message
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.alert.rememberAlertDialogState
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAG = "VehiclesScreen"
 
@@ -35,7 +36,6 @@ internal fun VehiclesScreen(
     onEditVehicle: (Vehicle) -> Unit,
     onBack: () -> Unit
 ) {
-    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var selectedVehicle by remember { mutableStateOf<Vehicle?>(null) }
     val screenState = rememberScreenState()
@@ -97,8 +97,8 @@ internal fun VehiclesScreen(
 
     MyAlertDialog(
         state = deleteDialog,
-        title = stringResource(R.string.vehicle_delete),
-        message = stringResource(R.string.vehicle_delete_message),
+        title = stringResource(Res.string.vehicle_delete),
+        message = stringResource(Res.string.vehicle_delete_message),
         positiveButtonClick = ::deleteVehicle,
         negativeButtonClick = {},
     )

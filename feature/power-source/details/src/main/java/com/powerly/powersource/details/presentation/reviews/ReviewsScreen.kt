@@ -5,7 +5,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.powerly.ui.dialogs.MyScreenBottomSheet
 import com.powerly.ui.dialogs.loading.rememberBasicScreenState
 import com.powerly.ui.dialogs.success.SuccessState
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ReviewScreen(

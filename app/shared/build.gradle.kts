@@ -1,0 +1,46 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
+plugins {
+    alias(libs.plugins.powerly.kmp.feature)
+}
+
+kotlin {
+    // the framework app/ios links
+    targets.withType<KotlinNativeTarget>().configureEach {
+        binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+            // app/ios implements its StripeBridge
+            export(projects.common.platform)
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            // core
+            implementation(projects.core.data)
+            implementation(projects.core.database)
+            implementation(projects.core.managers)
+
+            // common
+            api(projects.common.navigation)
+            api(projects.common.platform)
+
+            // features
+            implementation(projects.feature.main)
+            implementation(projects.feature.main.account)
+            implementation(projects.feature.main.home)
+            implementation(projects.feature.main.orders)
+            implementation(projects.feature.main.scan)
+            implementation(projects.feature.payment)
+            implementation(projects.feature.powerSource.charging)
+            implementation(projects.feature.powerSource.details)
+            implementation(projects.feature.splash)
+            implementation(projects.feature.user)
+            implementation(projects.feature.vehicles)
+        }
+        androidMain.dependencies {
+            implementation(libs.koin.android)
+        }
+    }
+}

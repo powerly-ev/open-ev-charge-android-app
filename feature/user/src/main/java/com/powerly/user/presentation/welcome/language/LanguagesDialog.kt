@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.powerly.ui.dialogs.languages.LanguagesDialogContent
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
@@ -22,4 +22,3 @@ internal fun LanguagesDialog(
         onDismiss = onDismiss
     )
 }
-

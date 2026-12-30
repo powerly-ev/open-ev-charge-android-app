@@ -1,8 +1,8 @@
 package com.powerly.user.domain.use_case
 
-import com.powerly.core.domain.repository.AppRepository
-import com.powerly.core.domain.model.location.Country
 import com.powerly.core.domain.manager.CountryManager
+import com.powerly.core.domain.model.location.Country
+import com.powerly.core.domain.repository.AppRepository
 import org.koin.core.annotation.Single
 
 /** Loads the available country list and detects the user's current country. */

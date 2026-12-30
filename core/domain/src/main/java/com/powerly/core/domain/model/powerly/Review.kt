@@ -1,7 +1,6 @@
 package com.powerly.core.domain.model.powerly
 
-import java.text.SimpleDateFormat
-import java.util.Locale
+import com.powerly.core.domain.util.toIsoDate
 
 
 data class Review(
@@ -13,15 +12,7 @@ data class Review(
     val createdAt: String,
     val updatedAt: String = ""
 ) {
-    fun createdAt(): String = try {
-        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'", Locale.US)
-        val outputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val date = inputFormat.parse(createdAt) ?: createdAt
-        outputFormat.format(date)
-    } catch (e: Exception) {
-        e.printStackTrace()
-        createdAt
-    }
+    fun createdAt(): String = createdAt.toIsoDate()
 }
 
 data class Reviewer(

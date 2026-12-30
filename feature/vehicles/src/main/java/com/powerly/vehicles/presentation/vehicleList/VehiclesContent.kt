@@ -1,7 +1,5 @@
 package com.powerly.vehicles.presentation.vehicleList
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -35,22 +31,40 @@ import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.core.domain.model.powerly.Vehicle
 import com.powerly.core.domain.model.powerly.VehicleMaker
 import com.powerly.core.domain.model.powerly.VehicleModel
-import com.powerly.vehicles.presentation.vehicleDetails.options.asVehicleColor
-import com.powerly.resources.R
-import com.powerly.ui.containers.MyColumn
-import com.powerly.ui.containers.MyRow
-import com.powerly.ui.screen.MyScreen
-import com.powerly.ui.screen.ScreenHeader
+import com.powerly.resources.Res
+import com.powerly.resources.add
+import com.powerly.resources.car
+import com.powerly.resources.car2
+import com.powerly.resources.edit
+import com.powerly.resources.evconnector
+import com.powerly.resources.ic_add
+import com.powerly.resources.menu_settings
+import com.powerly.resources.station_details_title
+import com.powerly.resources.station_plug_type
+import com.powerly.resources.update
+import com.powerly.resources.vehicle_make
+import com.powerly.resources.vehicle_model
+import com.powerly.resources.vehicle_title
+import com.powerly.resources.vehicle_version
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.FourCellsContainer
 import com.powerly.ui.components.MyTextDynamic
+import com.powerly.ui.containers.MyColumn
+import com.powerly.ui.containers.MyRow
 import com.powerly.ui.dialogs.MyProgressView
 import com.powerly.ui.dialogs.inputDialog.MyInputDialog
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.dialogs.rememberMyDialogState
+import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import com.powerly.vehicles.presentation.vehicleDetails.options.asVehicleColor
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -94,7 +108,7 @@ internal fun VehiclesScreenContent(
     MyScreen(
         header = {
             ScreenHeader(
-                title = stringResource(id = R.string.vehicle_title),
+                title = stringResource(Res.string.vehicle_title),
                 onClose = { uiEvents(VehicleEvents.Close) }
             )
         },
@@ -125,8 +139,8 @@ internal fun VehiclesScreenContent(
             modifier = Modifier.fillMaxWidth(),
             onClick = { uiEvents(VehicleEvents.Add) },
             layoutDirection = LayoutDirection.Rtl,
-            text = stringResource(id = R.string.add),
-            icon = R.drawable.ic_add,
+            text = stringResource(Res.string.add),
+            icon = Res.drawable.ic_add,
             background = MaterialTheme.colorScheme.secondary,
             color = MyColors.white
         )
@@ -150,32 +164,32 @@ private fun ItemVehicle(
             containerHeight = 200.dp,
             cell1 = {
                 Cell(
-                    title = R.string.vehicle_make,
+                    title = Res.string.vehicle_make,
                     value = vehicle.maker?.name.orEmpty(),
-                    icon = R.drawable.car
+                    icon = Res.drawable.car
                 )
             },
             cell2 = {
                 Cell(
-                    title = R.string.vehicle_model,
+                    title = Res.string.vehicle_model,
                     value = vehicle.model?.name.orEmpty(),
-                    icon = R.drawable.car2,
+                    icon = Res.drawable.car2,
                     tint = vehicle.color?.asVehicleColor?.color
                         ?: MaterialTheme.colorScheme.secondary
                 )
             },
             cell3 = {
                 Cell(
-                    title = R.string.station_plug_type,
+                    title = Res.string.station_plug_type,
                     value = vehicle.connector?.name.orEmpty(),
-                    icon = R.drawable.evconnector
+                    icon = Res.drawable.evconnector
                 )
             },
             cell4 = {
                 Cell(
-                    title = R.string.vehicle_version,
+                    title = Res.string.vehicle_version,
                     value = vehicle.fuelType.orEmpty(),
-                    icon = R.drawable.update
+                    icon = Res.drawable.update
                 )
             }
         )
@@ -184,9 +198,9 @@ private fun ItemVehicle(
 
 @Composable
 private fun Cell(
-    @StringRes title: Int,
+    title: StringResource,
     value: String,
-    @DrawableRes icon: Int,
+    icon: DrawableResource,
     tint: Color = MaterialTheme.colorScheme.secondary,
 ) {
     val iconSize = 32.dp
@@ -197,14 +211,14 @@ private fun Cell(
     ) {
         Spacer(modifier = Modifier.weight(0.05f))
         Icon(
-            painter = painterResource(id = icon),
+            painter = painterResource(icon),
             contentDescription = "",
             modifier = Modifier.size(iconSize),
             tint = tint
         )
         Column(Modifier.weight(0.4f)) {
             Text(
-                text = stringResource(id = title),
+                text = stringResource(title),
                 color = MyColors.subColor,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -228,9 +242,9 @@ private fun SectionTitle(
     MyInputDialog(
         state = titleDialog,
         default = vehicle.title.orEmpty(),
-        title = R.string.station_details_title,
-        hint = R.string.station_details_title,
-        buttonTitle = R.string.update,
+        title = Res.string.station_details_title,
+        hint = Res.string.station_details_title,
+        buttonTitle = Res.string.update,
         headerAlign = TextAlign.Start,
         onUpdate = { newTitle ->
             val newVehicle = vehicle.apply {
@@ -266,14 +280,14 @@ private fun SectionTitle(
                     style = MaterialTheme.typography.titleMedium
                 )
                 Icon(
-                    painter = painterResource(id = R.drawable.edit),
+                    painter = painterResource(Res.drawable.edit),
                     contentDescription = "",
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(24.dp)
                 )
             }
             Icon(
-                painter = painterResource(id = R.drawable.menu_settings),
+                painter = painterResource(Res.drawable.menu_settings),
                 contentDescription = "",
                 tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.clickable { showMenu = true }
@@ -281,4 +295,3 @@ private fun SectionTitle(
         }
     }
 }
-

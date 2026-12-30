@@ -1,6 +1,5 @@
 package com.powerly.payment.presentation.balance.show
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.payment.domain.model.BalanceItem
 import com.powerly.payment.presentation.PaymentViewModel
+import com.powerly.ui.util.BackHandler
 import kotlinx.coroutines.launch
 
 @Composable

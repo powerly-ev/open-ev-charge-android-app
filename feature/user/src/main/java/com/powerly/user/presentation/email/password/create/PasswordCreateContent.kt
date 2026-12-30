@@ -18,27 +18,39 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.powerly.user.presentation.email.PASSWORD_MIN_LENGTH
-import com.powerly.user.presentation.email.PasswordStrength
-import com.powerly.user.presentation.email.checkPasswordStrength
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.arrow_back
+import com.powerly.resources.continue_
+import com.powerly.resources.ic_arrow_down
+import com.powerly.resources.login_email_password_create
+import com.powerly.resources.login_email_password_create_msg
+import com.powerly.resources.login_email_password_create_title
+import com.powerly.resources.login_email_password_enter
+import com.powerly.resources.login_email_password_length_msg
+import com.powerly.resources.login_email_password_medium
+import com.powerly.resources.login_email_password_strong
+import com.powerly.resources.login_email_password_weak
+import com.powerly.resources.profile_select_country_please
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.MyIcon
 import com.powerly.ui.components.MyPasswordTextField
 import com.powerly.ui.containers.MyRow
-import com.powerly.ui.screen.MyScreen
-import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.extensions.onClick
+import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import com.powerly.user.presentation.email.PASSWORD_MIN_LENGTH
+import com.powerly.user.presentation.email.PasswordStrength
+import com.powerly.user.presentation.email.checkPasswordStrength
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -86,8 +98,8 @@ internal fun PasswordCreateScreenContent(
         screenState = screenState,
         header = {
             ScreenHeader(
-                title = stringResource(R.string.login_email_password_create_title),
-                closeIcon = R.drawable.arrow_back,
+                title = stringResource(Res.string.login_email_password_create_title),
+                closeIcon = Res.drawable.arrow_back,
                 onClose = onBack,
                 singleLine = true
             )
@@ -98,14 +110,14 @@ internal fun PasswordCreateScreenContent(
     ) {
 
         Text(
-            text = stringResource(id = R.string.login_email_password_create),
+            text = stringResource(Res.string.login_email_password_create),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = stringResource(id = R.string.login_email_password_create_msg),
+            text = stringResource(Res.string.login_email_password_create_msg),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.fillMaxWidth()
@@ -114,7 +126,7 @@ internal fun PasswordCreateScreenContent(
         Column {
             MyPasswordTextField(
                 value = password,
-                label = stringResource(R.string.login_email_password_enter),
+                label = stringResource(Res.string.login_email_password_enter),
                 onValueChange = {
                     password = it
                     strength = if (it.isBlank()) null
@@ -124,7 +136,7 @@ internal fun PasswordCreateScreenContent(
                 isError = { invalidPassword },
                 error = {
                     if (password.length < PASSWORD_MIN_LENGTH) stringResource(
-                        R.string.login_email_password_length_msg,
+                        Res.string.login_email_password_length_msg,
                         PASSWORD_MIN_LENGTH
                     ) else ""
                 },
@@ -140,7 +152,7 @@ internal fun PasswordCreateScreenContent(
 
         ButtonLarge(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(id = R.string.continue_),
+            text = stringResource(Res.string.continue_),
             background = MaterialTheme.colorScheme.secondary,
             color = Color.White,
             onClick = {
@@ -162,13 +174,13 @@ private fun PasswordStrengthIndicator(
     val strength = passwordStrength()
     val hint = when (strength) {
         PasswordStrength.WEAK ->
-            R.string.login_email_password_weak
+            Res.string.login_email_password_weak
 
         PasswordStrength.MEDIUM ->
-            R.string.login_email_password_medium
+            Res.string.login_email_password_medium
 
         PasswordStrength.STRONG ->
-            R.string.login_email_password_strong
+            Res.string.login_email_password_strong
 
         else -> null
     }
@@ -203,7 +215,7 @@ private fun PasswordStrengthIndicator(
         }
         hint?.let {
             Text(
-                text = stringResource(id = it),
+                text = stringResource(it),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 6.dp)
@@ -241,10 +253,10 @@ private fun SectionCountry(
         spacing = 16.dp
     ) {
         Text(
-            text = country() ?: stringResource(id = R.string.profile_select_country_please),
+            text = country() ?: stringResource(Res.string.profile_select_country_please),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary
         )
-        MyIcon(R.drawable.ic_arrow_down)
+        MyIcon(Res.drawable.ic_arrow_down)
     }
 }

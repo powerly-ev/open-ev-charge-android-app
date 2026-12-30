@@ -21,18 +21,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.powerly.core.config.BuildInfo
+import com.powerly.core.domain.model.asErrorMessage
 import com.powerly.core.domain.model.powerly.ChargingQuantity
 import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.core.domain.model.powerly.PowerSource
-import com.powerly.core.domain.model.asErrorMessage
-import com.powerly.core.network.BuildConfig
-import com.powerly.resources.R
+import com.powerly.core.domain.util.toFixed
+import com.powerly.resources.Res
+import com.powerly.resources.charge
+import com.powerly.resources.dollar_symbol
+import com.powerly.resources.ic_baseline_access_time_24
+import com.powerly.resources.rocket
+import com.powerly.resources.station_charging_activate
+import com.powerly.resources.station_charging_full
+import com.powerly.resources.station_charging_hour
+import com.powerly.resources.station_charging_minute
+import com.powerly.resources.station_charging_msg_1
+import com.powerly.resources.station_charging_msg_2
+import com.powerly.resources.station_charging_msg_3
+import com.powerly.resources.station_charging_msg_4
+import com.powerly.resources.station_charging_start
+import com.powerly.resources.station_charging_start_error
+import com.powerly.resources.station_per
+import com.powerly.resources.station_per_kwh
+import com.powerly.resources.station_per_minute
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.ItemConnector
 import com.powerly.ui.components.StationIcon
@@ -45,7 +60,8 @@ import com.powerly.ui.screen.DialogHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import com.powerly.ui.theme.myBorder
-import java.util.Locale
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val connectors = listOf(
     Connector(1, "GB/ T", number = 1),
@@ -112,7 +128,7 @@ internal fun ActivateChargerDialogContent(
     onDismiss: () -> Unit = {}
 ) {
     val ps = powerSource() ?: return
-    val context = LocalContext.current
+    val connectorMessage = stringResource(Res.string.station_charging_start_error)
     var selectedTime by remember { mutableStateOf(ChargingQuantity()) }
     var selectedConnector by remember { mutableStateOf<Connector?>(null) }
 
@@ -120,7 +136,7 @@ internal fun ActivateChargerDialogContent(
         screenState = screenState,
         header = {
             DialogHeader(
-                title = stringResource(id = R.string.station_charging_activate),
+                title = stringResource(Res.string.station_charging_activate),
                 layoutDirection = LayoutDirection.Ltr,
                 onClose = onDismiss
             )
@@ -141,22 +157,21 @@ internal fun ActivateChargerDialogContent(
         )
 
         ListTimes(
-            times = ps.chargingTimes(includeTest = BuildConfig.DEBUG),
+            times = ps.chargingTimes(includeTest = BuildInfo.DEBUG),
             selectedTime = { selectedTime },
             onSelectTime = { selectedTime = it }
         )
 
         ButtonLarge(
-            text = stringResource(id = R.string.station_charging_start),
+            text = stringResource(Res.string.station_charging_start),
             color = MyColors.white,
             background = MaterialTheme.colorScheme.secondary,
-            icon = R.drawable.charge,
+            icon = Res.drawable.charge,
             layoutDirection = LayoutDirection.Rtl,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
                 if (ps.hasConnectors && selectedConnector == null) {
-                    val message = context.getString(R.string.station_charging_start_error)
-                    screenState.showMessage(message.asErrorMessage)
+                    screenState.showMessage(connectorMessage.asErrorMessage)
                 } else {
                     onStartCharging(
                         ps.id,
@@ -172,22 +187,22 @@ internal fun ActivateChargerDialogContent(
 @Composable
 private fun SectionDescription(powerSource: PowerSource) {
     if (powerSource.isNear) Text(
-        text = stringResource(id = R.string.station_charging_msg_1),
+        text = stringResource(Res.string.station_charging_msg_1),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.secondary
     ) else {
         Text(
-            text = stringResource(id = R.string.station_charging_msg_2),
+            text = stringResource(Res.string.station_charging_msg_2),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary
         )
         Text(
-            text = stringResource(id = R.string.station_charging_msg_3),
+            text = stringResource(Res.string.station_charging_msg_3),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary
         )
         Text(
-            text = stringResource(id = R.string.station_charging_msg_4),
+            text = stringResource(Res.string.station_charging_msg_4),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary
         )
@@ -269,17 +284,17 @@ private fun ItemTime(
         ) {
             Icon(
                 painter = painterResource(
-                    id = if (time.isFull) R.drawable.rocket
-                    else R.drawable.ic_baseline_access_time_24,
+                    if (time.isFull) Res.drawable.rocket
+                    else Res.drawable.ic_baseline_access_time_24,
                 ),
                 tint = MaterialTheme.colorScheme.secondary,
                 contentDescription = null
             )
 
-            val minute = stringResource(id = R.string.station_charging_minute)
-            val hour = stringResource(id = R.string.station_charging_hour)
+            val minute = stringResource(Res.string.station_charging_minute)
+            val hour = stringResource(Res.string.station_charging_hour)
             Text(
-                text = if (time.isFull) stringResource(id = R.string.station_charging_full)
+                text = if (time.isFull) stringResource(Res.string.station_charging_full)
                 else time.toTime(minute = minute, hour = hour),
                 modifier = Modifier.width(IntrinsicSize.Max),
                 style = MaterialTheme.typography.labelLarge,
@@ -299,7 +314,7 @@ private fun SectionPrice(
     val minutes = if (q.isFull || powerSource.isTimedPrice.not()) 1 else q.minutes
 
     MyRow(modifier = Modifier.fillMaxWidth(), spacing = 4.dp) {
-        StationIcon(icon = R.drawable.dollar_symbol)
+        StationIcon(icon = Res.drawable.dollar_symbol)
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             powerSource.currency,
@@ -307,18 +322,18 @@ private fun SectionPrice(
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            "%.2f".format(Locale.US, price * minutes),
+            (price * minutes).toFixed(2),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.primary
         )
         val chargingUnit = if (powerSource.isTimedPrice) {
-            if (minutes == 1) stringResource(R.string.station_per_minute)
+            if (minutes == 1) stringResource(Res.string.station_per_minute)
             else q.toTime(
-                per = stringResource(R.string.station_per),
-                hour = stringResource(R.string.station_charging_hour),
-                minute = stringResource(R.string.station_charging_minute)
+                per = stringResource(Res.string.station_per),
+                hour = stringResource(Res.string.station_charging_hour),
+                minute = stringResource(Res.string.station_charging_minute)
             )
-        } else stringResource(R.string.station_per_kwh)
+        } else stringResource(Res.string.station_per_kwh)
 
         Text(
             chargingUnit.replaceFirstChar(Char::lowercase),

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.powerly.core.domain.repository.AppRepository
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
@@ -15,9 +16,11 @@ class LanguagesViewModel(
     val language = appRepository.languageFlow
 
     fun changeAppLanguage(lang: String) {
-        viewModelScope.launch(NonCancellable) {
-            if (lang != appRepository.getLanguage()) {
-                appRepository.setLanguage(lang)
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                if (lang != appRepository.getLanguage()) {
+                    appRepository.setLanguage(lang)
+                }
             }
         }
     }

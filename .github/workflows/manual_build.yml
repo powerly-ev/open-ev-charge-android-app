@@ -1,0 +1,30 @@
+# Actions > Manual build > Run workflow. The builds are in the artifacts of the run.
+name: Manual build
+
+run-name: Build ${{ inputs.target }} (${{ inputs.environment }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: App to build
+        type: choice
+        options: [android, ios, web, all]
+        default: android
+      environment:
+        description: Server and build type
+        type: choice
+        options: [test, production]
+        default: test
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: ${{ inputs.target }}
+      environment: ${{ inputs.environment }}
+      upload: true
+    secrets: inherit

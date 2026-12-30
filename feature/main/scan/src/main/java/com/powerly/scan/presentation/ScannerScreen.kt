@@ -1,27 +1,29 @@
 package com.powerly.scan.presentation
 
-import android.Manifest
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.core.net.toUri
-import com.powerly.core.domain.model.SourceStatus
 import com.powerly.core.domain.model.ApiStatus
+import com.powerly.core.domain.model.SourceStatus
 import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.core.domain.model.powerly.SourceCategory
+import com.powerly.logging.AppLog
 import com.powerly.navigation.CONSTANTS
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.scan_qr_code
 import com.powerly.ui.dialogs.loading.LoadingState
 import com.powerly.ui.dialogs.loading.rememberBasicScreenState
 import com.powerly.ui.dialogs.message.MessageState
+import com.powerly.ui.util.AppPermission
 import com.powerly.ui.util.rememberPermissionsState
+import io.ktor.http.parseQueryString
 import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAG = "ScannerScreen"
 
@@ -33,8 +35,9 @@ fun ScannerScreen(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val screenState = rememberBasicScreenState(LoadingState(), MessageState())
+    var scanned by remember { mutableStateOf(false) }
     var showScanner by rememberSaveable { mutableStateOf(false) }
-    val permissions = rememberPermissionsState(Manifest.permission.CAMERA)
+    val permissions = rememberPermissionsState(AppPermission.CAMERA)
 
     LaunchedEffect(Unit) {
         if (permissions.isGranted()) {
@@ -67,9 +70,10 @@ fun ScannerScreen(
     }
 
     ScannerScreenContent(
-        title = R.string.scan_qr_code,
+        title = Res.string.scan_qr_code,
         screenState = screenState,
         showScanner = { showScanner },
+        scanned = { scanned },
         onRequestCamera = {
             permissions.request { granted ->
                 if (granted) {
@@ -79,25 +83,24 @@ fun ScannerScreen(
                 }
             }
         },
-        onScan = { scanner, code ->
-            Log.v(TAG, "code = $code")
+        onScannerError = { showScanner = false },
+        onScan = { code ->
+            AppLog.v(TAG, "code = $code")
+            scanned = true
             if (code.contains(CONSTANTS.POWER_SOURCE_ID)) {
-                scanner.release()
-                val uri = code.toUri()
-                uri.getQueryParameter(CONSTANTS.POWER_SOURCE_ID)?.let { identifier ->
-                    Log.i(TAG, "identifier = $identifier")
-                    onScanPowerSourceToken(identifier)
-                }
+                val query = code.substringAfter('?', "").substringBefore('#')
+                val identifier = parseQueryString(query)[CONSTANTS.POWER_SOURCE_ID]
+                AppLog.i(TAG, "identifier = $identifier")
+                if (identifier != null) onScanPowerSourceToken(identifier)
+                else onBack()
             } else if (listOf(
                     SourceCategory.EV_CHARGER.name,
                     SourceCategory.SMART_METER.name,
                     SourceCategory.SMART_PLUG.name
                 ).any { code.startsWith(it) }
             ) {
-                scanner.release()
                 onScanPowerSourceToken(code)
             } else {
-                scanner.release()
                 onBack()
             }
         }

@@ -1,9 +1,5 @@
 package com.powerly.orders.presentation
 
-import com.powerly.navigation.OrderTabs
-
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -25,24 +21,27 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.powerly.resources.R
+import com.powerly.navigation.OrderTabs
+import com.powerly.resources.Res
+import com.powerly.resources.ic_true
+import com.powerly.resources.order_Id
+import com.powerly.resources.order_total
+import com.powerly.resources.sessions_active
+import com.powerly.resources.sessions_history
 import com.powerly.ui.components.ButtonSmall
 import com.powerly.ui.components.MyTextDynamic
 import com.powerly.ui.containers.LayoutDirectionLtr
@@ -55,6 +54,10 @@ import com.powerly.ui.dialogs.success.SuccessDialog
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -71,8 +74,8 @@ private fun OrdersScreenPreview() {
     }
 
     val tabs = listOf(
-        OrderTab(title = R.string.sessions_active),
-        OrderTab(title = R.string.sessions_history)
+        OrderTab(title = Res.string.sessions_active),
+        OrderTab(title = Res.string.sessions_history)
     )
 
     AppTheme {
@@ -107,13 +110,13 @@ internal fun OrdersScreenContent(
             .fillMaxSize()
             .background(Color.White)
     ) {
-        TabRow(
+        SecondaryTabRow(
             selectedTabIndex = pagerState.currentPage,
-            indicator = { tabPositions ->
+            contentColor = MaterialTheme.colorScheme.primary,
+            indicator = {
                 TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(
-                        tabPositions[pagerState.currentPage]
-                    ), color = MaterialTheme.colorScheme.primary
+                    modifier = Modifier.tabIndicatorOffset(pagerState.currentPage),
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         ) {
@@ -151,7 +154,7 @@ private fun ItemTab(
             .background(Color.White),
         text = {
             MyTextDynamic(
-                text = stringResource(id = tab.title),
+                text = stringResource(tab.title),
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (selected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.secondary,
@@ -164,8 +167,8 @@ private fun ItemTab(
 
 @Composable
 internal fun SessionItemTitle(
-    @StringRes title: Int = R.string.order_Id,
-    @StringRes total: Int = R.string.order_total,
+    title: StringResource = Res.string.order_Id,
+    total: StringResource = Res.string.order_total,
     id: String,
     price: Any,
     currency: String,
@@ -173,7 +176,7 @@ internal fun SessionItemTitle(
 ) {
     MyRow(spacing = 4.dp) {
         Text(
-            text = stringResource(id = title),
+            text = stringResource(title),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary
         )
@@ -183,14 +186,14 @@ internal fun SessionItemTitle(
             color = MaterialTheme.colorScheme.secondary
         )
         if (checked) Icon(
-            painter = painterResource(id = R.drawable.ic_true),
+            painter = painterResource(Res.drawable.ic_true),
             tint = MaterialTheme.colorScheme.primary,
             contentDescription = ""
         )
         Spacer(modifier = Modifier.weight(1f))
 
         Text(
-            text = stringResource(id = total),
+            text = stringResource(total),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.secondary
@@ -215,13 +218,13 @@ internal fun SessionItemTitle(
 
 @Composable
 fun SessionButton(
-    @StringRes title: Int,
+    title: StringResource,
     background: Color = MyColors.OrderStatus.Cancelled,
     color: Color = MyColors.white,
     onClick: () -> Unit
 ) {
     ButtonSmall(
-        text = stringResource(id = title),
+        text = stringResource(title),
         height = 40.dp,
         padding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         fontSize = 14.sp,
@@ -233,8 +236,8 @@ fun SessionButton(
 
 @Composable
 fun SessionOutlinedButton(
-    @StringRes title: Int,
-    @DrawableRes icon: Int,
+    title: StringResource,
+    icon: DrawableResource,
     iconSpace: Dp = 8.dp,
     color: Color = MaterialTheme.colorScheme.primary,
     iconColor: Color = MaterialTheme.colorScheme.primary,
@@ -262,13 +265,13 @@ fun SessionOutlinedButton(
                 .padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Icon(
-                painter = painterResource(id = icon),
+                painter = painterResource(icon),
                 contentDescription = "",
                 modifier = Modifier.size(30.dp),
                 tint = iconColor
             )
             Text(
-                text = stringResource(id = title),
+                text = stringResource(title),
                 style = MaterialTheme.typography.bodyMedium,
                 color = color,
             )

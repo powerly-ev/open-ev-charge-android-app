@@ -1,7 +1,5 @@
 package com.powerly.payment.presentation.balance.add
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,22 +21,37 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.powerly.payment.domain.model.BalanceItem
 import com.powerly.payment.domain.model.StripCard
-import com.powerly.resources.R
-import com.powerly.ui.containers.MyColumn
-import com.powerly.ui.containers.MyRow
-import com.powerly.ui.screen.MyScreen
-import com.powerly.ui.containers.MySurface
-import com.powerly.ui.containers.MySurfaceColumn
-import com.powerly.ui.containers.MySurfaceRow
-import com.powerly.ui.screen.ScreenHeader
-import com.powerly.ui.extensions.asPadding
+import com.powerly.resources.Res
+import com.powerly.resources.agree_and_continue
+import com.powerly.resources.arrow_right
+import com.powerly.resources.balance_add
+import com.powerly.resources.balance_add_message
+import com.powerly.resources.balance_non_refundable
+import com.powerly.resources.change
+import com.powerly.resources.ic_discount
+import com.powerly.resources.order_discount
+import com.powerly.resources.order_subtotal
+import com.powerly.resources.order_total_price
+import com.powerly.resources.order_vat
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.ButtonSmall
 import com.powerly.ui.components.MyIcon
+import com.powerly.ui.containers.MyColumn
+import com.powerly.ui.containers.MyRow
+import com.powerly.ui.containers.MySurface
+import com.powerly.ui.containers.MySurfaceColumn
+import com.powerly.ui.containers.MySurfaceRow
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
+import com.powerly.ui.extensions.asPadding
+import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -88,18 +99,18 @@ internal fun AddBalanceScreenContent(
         spacing = 0.dp,
         header = {
             ScreenHeader(
-                title = stringResource(R.string.balance_add),
+                title = stringResource(Res.string.balance_add),
                 onClose = onClose
             )
         },
         footerPadding = 16.dp.asPadding,
         footer = {
             ButtonLarge(
-                text = stringResource(R.string.agree_and_continue),
+                text = stringResource(Res.string.agree_and_continue),
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
                 background = MaterialTheme.colorScheme.secondary,
-                icon = R.drawable.arrow_right,
+                icon = Res.drawable.arrow_right,
                 onClick = onAddBalance
             )
         }
@@ -113,7 +124,7 @@ internal fun AddBalanceScreenContent(
             changeMethod = onSelectMethod
         )
         Text(
-            text = stringResource(R.string.balance_non_refundable),
+            text = stringResource(Res.string.balance_non_refundable),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -154,13 +165,13 @@ private fun SectionBalance(balanceItem: BalanceItem) {
         }
         HorizontalDivider(color = MyColors.dividerColor)
         ItemBalance(
-            title = R.string.balance_add,
+            title = Res.string.balance_add,
             value = balanceItem.price,
             currency = balanceItem.currency,
             valueFontWeight = FontWeight.Medium
         )
         ItemBalance(
-            title = R.string.balance_add_message,
+            title = Res.string.balance_add_message,
             value = balanceItem.totalBalance,
             currency = balanceItem.currency,
             color = MaterialTheme.colorScheme.primary,
@@ -176,26 +187,26 @@ private fun SectionDetail(balanceItem: BalanceItem) {
         modifier = Modifier.padding(16.dp)
     ) {
         ItemBalance(
-            title = R.string.order_subtotal,
+            title = Res.string.order_subtotal,
             value = balanceItem.price,
             currency = balanceItem.currency,
             color = MaterialTheme.colorScheme.secondary,
         )
         ItemBalance(
-            title = R.string.order_discount,
+            title = Res.string.order_discount,
             value = balanceItem.bonus,
-            icon = R.drawable.ic_discount,
+            icon = Res.drawable.ic_discount,
             currency = balanceItem.currency,
             color = MaterialTheme.colorScheme.primary,
         )
         ItemBalance(
-            title = R.string.order_vat,
+            title = Res.string.order_vat,
             value = balanceItem.vat,
             currency = balanceItem.currency,
             color = MaterialTheme.colorScheme.secondary,
         )
         ItemBalance(
-            title = R.string.order_total_price,
+            title = Res.string.order_total_price,
             value = balanceItem.totalBalance,
             currency = balanceItem.currency,
             color = MaterialTheme.colorScheme.primary,
@@ -234,7 +245,7 @@ private fun SectionPaymentMethod(
             modifier = Modifier.weight(1f)
         )
         ButtonSmall(
-            text = stringResource(R.string.change),
+            text = stringResource(Res.string.change),
             color = MaterialTheme.colorScheme.secondary,
             background = MaterialTheme.colorScheme.surface,
             onClick = changeMethod
@@ -244,10 +255,10 @@ private fun SectionPaymentMethod(
 
 @Composable
 private fun ItemBalance(
-    @StringRes title: Int,
+    title: StringResource,
     value: Any,
     currency: String,
-    @DrawableRes icon: Int? = null,
+    icon: DrawableResource? = null,
     color: Color = MaterialTheme.colorScheme.secondary,
     titleFontWeight: FontWeight = FontWeight.Normal,
     valueFontWeight: FontWeight = FontWeight.Normal

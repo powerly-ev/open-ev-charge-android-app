@@ -15,23 +15,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.powerly.user.presentation.email.PASSWORD_MIN_LENGTH
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.arrow_back
+import com.powerly.resources.login_email_password
+import com.powerly.resources.login_email_password_enter
+import com.powerly.resources.login_email_password_forget
+import com.powerly.resources.login_email_password_length_msg
+import com.powerly.resources.login_option_title
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.MyPasswordTextField
-import com.powerly.ui.screen.MyScreen
-import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.extensions.onClick
+import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
+import com.powerly.user.presentation.email.PASSWORD_MIN_LENGTH
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -74,7 +80,7 @@ internal fun PasswordEnterScreenContent(
         header = {
             ScreenHeader(
                 title = userEmail,
-                closeIcon = R.drawable.arrow_back,
+                closeIcon = Res.drawable.arrow_back,
                 onClose = onBack
             )
         },
@@ -83,7 +89,7 @@ internal fun PasswordEnterScreenContent(
     ) {
         Spacer(Modifier.height(16.dp))
         Text(
-            text = stringResource(id = R.string.login_email_password),
+            text = stringResource(Res.string.login_email_password),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -91,14 +97,14 @@ internal fun PasswordEnterScreenContent(
 
         MyPasswordTextField(
             value = password,
-            label = stringResource(R.string.login_email_password_enter),
+            label = stringResource(Res.string.login_email_password_enter),
             onValueChange = {
                 password = it
                 if (it.isNotBlank()) invalidPassword = false
             },
             error = {
                 if (password.length < PASSWORD_MIN_LENGTH) stringResource(
-                    R.string.login_email_password_length_msg,
+                    Res.string.login_email_password_length_msg,
                     PASSWORD_MIN_LENGTH
                 ) else ""
             },
@@ -113,7 +119,7 @@ internal fun PasswordEnterScreenContent(
 
         ButtonLarge(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(id = R.string.login_option_title),
+            text = stringResource(Res.string.login_option_title),
             background = MaterialTheme.colorScheme.secondary,
             color = Color.White,
             onClick = {
@@ -122,7 +128,7 @@ internal fun PasswordEnterScreenContent(
         )
 
         Text(
-            text = stringResource(id = R.string.login_email_password_forget),
+            text = stringResource(Res.string.login_email_password_forget),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.primary,

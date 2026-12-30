@@ -30,7 +30,7 @@ def translate_text(text, target_lang):
         str: The translated text as a string with key-value format.
     """
     # Construct the prompt or input format expected by geimin
-    prompt = f"Translate the following English Android app strings to {target_lang}.\n\n{text}\n\nReturn full translated xml content and make sure to escape all sigle qoutes '."
+    prompt = f"Translate the following English Android app strings to {target_lang}.\n\n{text}\n\nReturn full translated xml content and keep the placeholders such as %1$s. Don't escape quotes or apostrophes."
 
     try:
         response = client.models.generate_content(
@@ -78,7 +78,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # Define the path to the English strings.xml
-    en_file = "../common/resources/src/main/res/values/strings.xml"
+    en_file = "../common/resources/src/commonMain/composeResources/values/strings.xml"
 
     # Call the main function with the provided locales
     main(en_file, args.locales)

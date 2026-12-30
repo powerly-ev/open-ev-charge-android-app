@@ -1,130 +1,114 @@
-# Application Architecture — Open Powerly Android
+# Application Architecture
 
-This document describes the architecture of **`open-powerly-android`**, the Android client of the **Powerly** open-source EV charging ecosystem. The architecture is designed to keep the application **scalable**, **modular**, **testable**, and **maintainable** as it grows.
+This document describes the architecture of **`open-ev-charge`**, the Android, iOS and Web client of the **Powerly** open-source EV charging ecosystem. The three apps share their code and UI with **Kotlin Multiplatform** and **Compose Multiplatform**. See the [Kotlin Multiplatform Guide](kmp.md) for the setup of each platform.
 
 ---
 
-## 1. Architectural Overview
+## 1. Overview
 
-The project follows the **MVVM (Model–View–ViewModel)** pattern, guided by **Clean Architecture** principles and a clear separation of concerns. It uses a **single-activity architecture**: one host `Activity` owns navigation and lifecycle, while every screen is a **Jetpack Compose** destination.
-
-### Layered Architecture
+The project follows the **MVVM (Model-View-ViewModel)** pattern and **Clean Architecture**. Each app has one host (an `Activity`, a view controller or a web page) that shows the shared `PowerlyApp()`, and every screen is a **Compose** destination.
 
 | Layer | Responsibility |
 | --- | --- |
-| **UI (View)** | Composable screens that render state and forward user interactions. They contain no business logic and delegate to ViewModels. |
-| **ViewModel** | Holds and exposes UI state via `StateFlow`, handles UI events, and coordinates use cases and repositories. |
-| **Domain** | Pure business logic expressed as use cases and domain entities. Independent of any framework or data source. |
-| **Data** | Repository implementations backed by data sources (network, database, preferences). Exposes a clean API to the layers above and hides implementation details. |
+| **UI (View)** | Composable screens that render state and forward user interactions to ViewModels. |
+| **ViewModel** | Holds and exposes UI state, handles UI events, and calls the repositories and managers. |
+| **Domain** | The app's models, and the interfaces of the repositories and managers. |
+| **Data** | The repository implementations, backed by the network and the local storage. |
 
-Each layer has a single responsibility, depends only on the layer beneath it, and can be tested in isolation.
+ViewModels depend on the interfaces of the domain layer, and Koin provides their implementations.
 
 ---
 
 ## 2. Module Structure
 
-The application is split into Gradle modules, each owning a well-defined part of the system. Feature modules depend only on `core` and `common` — never on one another — and the `app` module wires everything together.
+Feature modules depend only on `core` and `common`, never on one another. The `app:shared` module wires everything together for the three apps.
 
 ```
-open-powerly-android
-├── app                     # Single Activity host, navigation graph, DI bootstrap
+open-ev-charge
+├── app
+│   ├── shared             # Root UI, navigation graph, DI bootstrap
+│   ├── android            # Android app: Activity, flavors, signing
+│   ├── ios                # iOS app: Xcode project
+│   ├── web                # Web app (Wasm)
+│   └── benchmark          # Startup benchmark of the Android app
 │
 ├── feature
-│   ├── splash              # Launch & initial routing
-│   ├── user               # Authentication and onboarding
-│   ├── payment            # Payments and Stripe integration
+│   ├── splash             # Splash and the update screen
+│   ├── user               # Welcome, login and registration
+│   ├── payment            # Wallet, cards and balance
 │   ├── vehicles           # Vehicle management
 │   ├── main               # Bottom-navigation shell
 │   │   ├── home           # Map-based charger discovery
 │   │   ├── scan           # QR scanning for chargers
-│   │   ├── orders         # Charging history & billing
-│   │   └── account        # Account and profile management
+│   │   ├── orders         # Active and past charging sessions
+│   │   └── account        # Account, profile and language
 │   └── power-source
-│       ├── details        # Power-source / charger details
+│       ├── details        # Charger details, photos and reviews
 │       └── charging       # Charging session control
 │
 ├── core
-│   ├── domain             # Use cases and domain entities (business rules)
-│   ├── data               # Repository implementations & data-source contracts
-│   ├── network            # Ktor setup, DTOs, API services
-│   ├── database           # Room database, entities, and DAOs
-│   ├── managers           # Cross-cutting managers (storage, device, app state)
-│   └── analytics          # Analytics abstraction
-│       └── impl           # Concrete analytics implementation (Firebase)
+│   ├── domain             # Models, repository and manager interfaces
+│   ├── data               # Repository implementations and API endpoints
+│   ├── network            # Ktor client and error handling
+│   ├── database           # App settings, login and the cached countries
+│   ├── config             # BuildInfo: build type, version, colors and secrets
+│   └── managers           # Location, places, live updates, notifications, reminders
 │
 ├── common
-│   ├── navigation         # Shared navigation routes & contracts
-│   ├── ui                 # Reusable Jetpack Compose components
-│   ├── resources          # Themes, strings, drawables, dimensions
-│   └── testing            # Test utilities, fixtures, and base classes
+│   ├── navigation         # The routes of the app
+│   ├── platform           # Platform code: logging, storage, HTTP, location, notifications, Stripe
+│   ├── ui                 # Theme and reusable Compose components
+│   ├── resources          # Strings, images, fonts and raw files
+│   └── testing            # Rules for the feature tests
 │
-├── build-logic            # Gradle convention plugins (see §6)
-└── benchmark              # Macrobenchmark & profiling for critical flows
+└── build-logic            # Gradle convention plugins (see section 6)
 ```
-
-### App Module
-
-- **`app`** — the entry point. Hosts the main `Activity`, owns the top-level navigation graph, initializes the dependency graph, and holds global configuration.
-
-### Feature Modules
-
-Feature modules encapsulate user-facing functionality and apply MVVM internally. Because they are isolated from each other, features can evolve independently and be developed in parallel.
-
-### Core Modules
-
-Core modules provide the business and infrastructure foundation shared across features — the domain layer (`core:domain`), data layer (`core:data`), and the platform integrations they rely on (`network`, `database`, `managers`, `analytics`).
-
-### Common Modules
-
-Common modules host the shared presentation and tooling layer: navigation contracts, reusable UI components, design resources, and testing infrastructure.
-
-### Benchmark Module
-
-- **`benchmark`** — Macrobenchmarks and profiling for performance-critical app flows (e.g. startup and navigation).
 
 ---
 
 ## 3. Dependency Management
 
-- **Dependency Injection** — [Koin](https://insert-koin.io/) provides the DI graph. Modules declare their own definitions, which are injected into ViewModels, repositories, and use cases.
-- **Module Dependencies** — Feature modules depend only on `core` and `common` modules, never on each other, preserving loose coupling. The `app` module composes the full graph.
-- **Version Catalog** — Dependencies and versions are centralized in a Gradle [version catalog](https://docs.gradle.org/current/userguide/version_catalogs.html) (`gradle/libs.versions.toml`).
+- **Dependency injection:** [Koin](https://insert-koin.io/) with annotations. Each module declares its own definitions, and `app:shared` loads them all.
+- **Libraries:** dependencies and versions are in the Gradle [version catalog](https://docs.gradle.org/current/userguide/version_catalogs.html) (`gradle/libs.versions.toml`).
+- **iOS packages:** Google Maps and Stripe are Swift packages of the Xcode project.
 
 ---
 
 ## 4. Tech Stack
 
 - **Language:** [Kotlin](https://kotlinlang.org/)
-- **UI:** [Jetpack Compose](https://developer.android.com/jetpack/compose)
-- **Architecture Components:** ViewModel, StateFlow, Room, Navigation
-- **Networking:** Ktor
+- **UI:** [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/)
+- **Architecture components:** ViewModel, StateFlow, Navigation
+- **Storage:** [Multiplatform Settings](https://github.com/russhwolf/multiplatform-settings)
+- **Networking:** [Ktor](https://ktor.io/)
 - **Asynchrony:** Kotlin Coroutines & Flow
-- **Dependency Injection:** [Koin](https://insert-koin.io/)
-- **Image Loading:** [Coil](https://coil-kt.github.io/coil/)
+- **Dependency injection:** [Koin](https://insert-koin.io/)
+- **Image loading:** [Coil](https://coil-kt.github.io/coil/)
+- **Maps:** Google Maps on Android and iOS, [MapLibre](https://maplibre.org/) on web
+- **Payments:** [Stripe](https://stripe.com/) on Android and iOS
 
-**Testing:**
+### Tests
 
-- Unit — [JUnit 5](https://junit.org/junit5/), [MockK](https://mockk.io/), [Turbine](https://github.com/cashapp/turbine)
-- UI — [Espresso](https://developer.android.com/training/testing/espresso), Compose Test APIs
-- E2E — on-device journeys with fake repositories, installed via a custom instrumentation runner
-- QA — [Maestro](https://maestro.mobile.dev/) black-box flows
-
-### Running the Test Suites
-
-Tasks are flavor-qualified (`default` / `gms` — see §5). Replace `Default` with `Gms` to target the GMS flavor.
+- **Unit:** `kotlin.test` for `core`, on every target. [JUnit 4](https://junit.org/junit4/) and [MockK](https://mockk.io/) for `feature`, on the JVM. [Turbine](https://github.com/cashapp/turbine) for flows.
+- **UI:** Compose Test APIs, in `src/androidTest/java` of a feature.
+- **E2E:** on-device journeys with fake repositories, in `app/android/src/androidTest`.
+- **QA:** [Maestro](https://maestro.mobile.dev/) black-box flows.
 
 ```bash
-# Unit tests (JVM, no device) — all modules
-./gradlew testDefaultDebugUnitTest
+# Unit tests of all modules (JVM, no device)
+./gradlew testAndroidHostTest
 
-# Instrumented + Compose UI + on-device E2E (needs a device/emulator)
-./gradlew connectedDefaultDebugAndroidTest
+# Compose UI tests of the features (needs a device/emulator)
+./gradlew connectedAndroidDeviceTest
+
+# On-device E2E journeys (needs a device/emulator)
+./gradlew :app:android:connectedDefaultDebugAndroidTest
 ```
 
 **Maestro QA flows** live in `.maestro/` and run against the installed app (`appId: com.powerly.open.test`), independent of Gradle. Install the [Maestro CLI](https://maestro.mobile.dev/getting-started/installing-maestro), then with a device/emulator connected and the app installed:
 
 ```bash
-# Run the whole suite in the configured order (smoke → login → balance → vehicles → profile)
+# Run the whole suite in the configured order: smoke, login, balance, vehicles, profile
 maestro test .maestro/
 
 # Run a single flow
@@ -133,66 +117,51 @@ maestro test .maestro/login.yaml
 
 ---
 
-## 5. Build Variants & Product Flavors
+## 5. Build Variants
 
-The app uses Gradle's variant system to support multiple build configurations.
+### Android
 
-### Build Types
+| Build type | Holds |
+|---|---|
+| `debug` | The test server, with logs. The package name ends with `.test` |
+| `release` | The production server, with code shrinking (R8) |
+| `preRelease` | The production server, debuggable and not shrunk |
+| `benchmark` | The release build that `app:benchmark` measures |
 
-- **`debug`** — Development builds with debug symbols and verbose logging.
-- **`release`** — Production builds with code shrinking (R8/ProGuard), signing, and optimizations.
+| Flavor | Holds |
+|---|---|
+| `default` | The app without Firebase and Google services plugins |
+| `gms` | Adds Firebase Cloud Messaging and Crashlytics. Needs `google-services.json` in `app/android/src/gms/` |
 
-### Product Flavors
+Every flavor has every build type, ex: `defaultDebug` and `gmsPreRelease`.
 
-Flavors are defined on the `contentType` dimension:
+### iOS and web
 
-- **`default`** — Base build without Firebase / Google services.
-- **`gms`** — Google Mobile Services build, adding Firebase Analytics, Cloud Messaging, and Crashlytics.
-
-> `gms` builds require a `google-services.json` under `app/src/gms/`.
-
-**Resulting variants:**
-
-- `defaultDebug`
-- `gmsDebug`
-- `defaultRelease`
-- `gmsRelease`
-- `gmsPreRelease` — production API, debuggable
+They have two builds: debug on the test server, and release on the production server.
 
 ---
 
 ## 6. Build Logic (`build-logic`)
 
-The included `build-logic` build centralizes Gradle configuration through Kotlin DSL **convention plugins**, keeping module build scripts DRY and type-safe. It provides shared conventions for:
+The included `build-logic` build holds the Gradle **convention plugins**, which set up:
 
-- Android application & library modules
-- Kotlin JVM modules
-- Jetpack Compose setup
-- Product flavors (see §5)
-- Feature and core module conventions
-
----
-
-## 7. CI/CD with Fastlane
-
-[Fastlane](https://fastlane.tools/) automates the build, test, and release pipelines:
-
-- **Build Automation** — Generates debug and release builds across flavors.
-- **Testing** — Runs unit, instrumentation, and UI tests.
-- **Code Signing** — Manages signing keys and provisioning.
-- **Distribution** — Publishes builds to the configured distribution channels.
+- Multiplatform library, Compose and feature modules
+- Koin and serialization
+- `BuildInfo`, the build type and the secrets
+- The benchmark module
 
 ---
 
-## 8. Future-Proofing & Best Practices
+## 7. CI/CD
 
-- Keep features **modularized** to enable parallel development and on-demand delivery.
-- Keep business logic in **`core:domain`**, isolated from frameworks and data sources.
-- Centralize dependencies through the **Gradle version catalog**.
-- Treat module boundaries as contracts — depend on abstractions, not implementations.
+GitHub Actions tests, builds and deploys the three apps. [Fastlane](https://fastlane.tools/) signs the iOS app and uploads it to TestFlight. See [CI Workflows](ci.md).
 
 ---
 
-## Final Note
+## 8. Best Practices
 
-This document is a **living resource** — keep it in sync as the project evolves. Its purpose is to guide contributors and keep the codebase clean, scalable, and ready to power the future of electric mobility.
+- Keep features **modularized** and independent of each other.
+- Keep models and interfaces in **`core:domain`**, free of frameworks and data sources.
+- Keep platform code in **`common`**, so `core` and `feature` hold common code only.
+- Add dependencies through the **Gradle version catalog**.
+- Keep this document in sync as the project evolves.

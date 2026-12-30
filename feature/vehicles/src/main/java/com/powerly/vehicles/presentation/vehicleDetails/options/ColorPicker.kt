@@ -24,17 +24,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.powerly.resources.R
-import com.powerly.ui.screen.ScreenHeader
+import com.powerly.resources.Res
+import com.powerly.resources.vehicle_details_color_custom
 import com.powerly.ui.dialogs.MyBasicBottomSheet
 import com.powerly.ui.dialogs.MyDialogState
 import com.powerly.ui.extensions.thenIf
 import com.powerly.ui.screen.DialogHeader
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -79,7 +79,7 @@ private fun ColorPicker(
 
         DialogHeader(
             title = stringResource(
-                id = R.string.vehicle_details_color_custom
+                Res.string.vehicle_details_color_custom
             ),
             textAlign = TextAlign.Start,
             onClose = onClose,

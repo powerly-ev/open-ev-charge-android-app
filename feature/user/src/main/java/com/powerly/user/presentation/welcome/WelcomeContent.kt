@@ -18,14 +18,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.app_name
+import com.powerly.resources.ic_arrow_down
+import com.powerly.resources.login_option_email
+import com.powerly.resources.login_option_other
+import com.powerly.resources.logo
+import com.powerly.resources.select_app_language
+import com.powerly.resources.sign_in_email
+import com.powerly.resources.welcome
+import com.powerly.resources.welcome_and
+import com.powerly.resources.welcome_description
+import com.powerly.resources.welcome_privacy_policy
+import com.powerly.resources.welcome_terms_of_service
+import com.powerly.resources.welcome_user_agreement
 import com.powerly.ui.containers.MySurfaceColumn
 import com.powerly.ui.dialogs.signIn.SignInButton
 import com.powerly.ui.dialogs.signIn.SignInOptions
@@ -33,6 +44,8 @@ import com.powerly.ui.extensions.onClick
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.myBorder
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "WelcomeScreen"
 
@@ -72,7 +85,7 @@ internal fun WelcomeScreenContent(
         verticalScroll = true
     ) {
         Image(
-            painter = painterResource(id = R.drawable.logo),
+            painter = painterResource(Res.drawable.logo),
             contentDescription = "",
             modifier = Modifier
                 .fillMaxWidth()
@@ -80,14 +93,14 @@ internal fun WelcomeScreenContent(
                 .size(120.dp)
         )
         Text(
-            text = stringResource(id = R.string.welcome),
+            text = stringResource(Res.string.welcome),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             fontSize = 32.sp,
             color = MaterialTheme.colorScheme.secondary
         )
         Text(
-            text = stringResource(id = R.string.welcome_description),
+            text = stringResource(Res.string.welcome_description),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.fillMaxWidth()
@@ -107,8 +120,8 @@ internal fun WelcomeScreenContent(
             color = MaterialTheme.colorScheme.surface
         ) {
             SignInButton(
-                title = R.string.login_option_email,
-                icon = R.drawable.sign_in_email,
+                title = Res.string.login_option_email,
+                icon = Res.drawable.sign_in_email,
                 color = MaterialTheme.colorScheme.secondary,
                 iconTint = MaterialTheme.colorScheme.secondary,
                 background = Color.White,
@@ -116,7 +129,7 @@ internal fun WelcomeScreenContent(
                 onClick = { signInEvents(SignInOptions.Email) }
             )
             SignInButton(
-                title = R.string.login_option_other,
+                title = Res.string.login_option_other,
                 background = Color.Transparent,
                 color = MaterialTheme.colorScheme.primary,
                 onClick = onShowOptionsDialog
@@ -146,7 +159,7 @@ private fun SectionLanguage(
     onSelectLanguage: () -> Unit
 ) {
     Text(
-        text = stringResource(id = R.string.select_app_language),
+        text = stringResource(Res.string.select_app_language),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.tertiary
     )
@@ -169,7 +182,7 @@ private fun SectionLanguage(
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_down),
+                painter = painterResource(Res.drawable.ic_arrow_down),
                 contentDescription = "",
                 tint = MaterialTheme.colorScheme.secondary
             )
@@ -193,25 +206,25 @@ private fun SectionTermsAndConditions(
     ) {
         Text(
             text = stringResource(
-                R.string.welcome_user_agreement,
-                stringResource(id = R.string.app_name)
+                Res.string.welcome_user_agreement,
+                stringResource(Res.string.app_name)
             ),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.secondary
         )
         Text(
-            text = stringResource(R.string.welcome_privacy_policy),
+            text = stringResource(Res.string.welcome_privacy_policy),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.onClick(openPrivacyPolicy)
         )
         Text(
-            text = stringResource(R.string.welcome_and),
+            text = stringResource(Res.string.welcome_and),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.secondary
         )
         Text(
-            text = stringResource(R.string.welcome_terms_of_service),
+            text = stringResource(Res.string.welcome_terms_of_service),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.onClick(openTermsOfService)

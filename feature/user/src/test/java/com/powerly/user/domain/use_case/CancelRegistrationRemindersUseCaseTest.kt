@@ -1,7 +1,7 @@
 package com.powerly.user.domain.use_case
 
 import com.powerly.core.domain.repository.UserRepository
-import com.powerly.user.reminder.ReminderManager
+import com.powerly.core.domain.manager.ReminderManager
 import io.mockk.coEvery
 import io.mockk.mockk
 import io.mockk.verify

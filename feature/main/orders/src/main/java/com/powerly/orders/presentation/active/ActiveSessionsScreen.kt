@@ -1,6 +1,5 @@
 package com.powerly.orders.presentation.active
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -8,16 +7,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.powerly.Session
+import com.powerly.logging.AppLog
 import com.powerly.orders.presentation.SessionsViewModel
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.sessions_charging_stop_msg
+import com.powerly.resources.station_charging_stop
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.alert.rememberAlertDialogState
 import com.powerly.ui.dialogs.loading.ScreenState
 import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 
 private const val TAG = "ActiveSessionsScreen"
@@ -42,7 +44,7 @@ fun ActiveSessionsScreen(
             screenState.loading = false
             when (result) {
                 is ApiStatus.Success -> {
-                    Log.i(TAG, "stopCharging success")
+                    AppLog.i(TAG, "stopCharging success")
                     screenState.showSuccess {
                         openHistoryScreen(result.data)
                     }
@@ -60,8 +62,8 @@ fun ActiveSessionsScreen(
 
     MyAlertDialog(
         state = dialogState,
-        title = stringResource(R.string.station_charging_stop),
-        message = stringResource(R.string.sessions_charging_stop_msg),
+        title = stringResource(Res.string.station_charging_stop),
+        message = stringResource(Res.string.sessions_charging_stop_msg),
         positiveButtonClick = ::stopCharging,
         negativeButtonClick = {}
     )

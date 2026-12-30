@@ -1,6 +1,5 @@
 package com.powerly.home.presentation.map
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -29,8 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,14 +36,31 @@ import com.powerly.core.domain.model.powerly.Amenity
 import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.core.domain.model.powerly.SourceType
-import com.powerly.resources.R
+import com.powerly.core.domain.util.toFixed
+import com.powerly.resources.Res
+import com.powerly.resources.checked_sign
+import com.powerly.resources.ic_baseline_star_24
+import com.powerly.resources.logo
+import com.powerly.resources.station_busy
+import com.powerly.resources.station_km_value
+import com.powerly.resources.station_kwh_value
+import com.powerly.resources.station_new
+import com.powerly.resources.station_offline
+import com.powerly.resources.station_status_booked
+import com.powerly.resources.station_status_busy
+import com.powerly.resources.station_status_self_booked
+import com.powerly.resources.station_status_self_charging
+import com.powerly.resources.station_unavailable
+import com.powerly.resources.unavailable
 import com.powerly.ui.components.MyTextDynamic
 import com.powerly.ui.containers.MyCardColum
 import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.containers.MyRow
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
-import java.util.Locale
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "MapSlider"
 
@@ -148,9 +162,9 @@ private fun ItemMapPowerSource(
         ) {
             Icon(
                 painterResource(
-                    id = if (powerSource.isAvailable) R.drawable.checked_sign
-                    else if (powerSource.isOffline) R.drawable.station_offline
-                    else R.drawable.station_busy
+                    if (powerSource.isAvailable) Res.drawable.checked_sign
+                    else if (powerSource.isOffline) Res.drawable.station_offline
+                    else Res.drawable.station_busy
                 ),
                 contentDescription = "",
                 tint = if (powerSource.isAvailable) MaterialTheme.colorScheme.primary
@@ -174,44 +188,44 @@ private fun ItemMapPowerSource(
             ) {
                 if (powerSource.isAvailable.not()) {
                     if (powerSource.isOffline) MapChip(
-                        text = stringResource(R.string.station_unavailable),
-                        image = R.drawable.unavailable
+                        text = stringResource(Res.string.station_unavailable),
+                        image = Res.drawable.unavailable
                     ) else if (powerSource.reserved) MapChip(
                         text = stringResource(
                             if (powerSource.isReservedByYou)
-                                R.string.station_status_self_booked
+                                Res.string.station_status_self_booked
                             else
-                                R.string.station_status_booked
+                                Res.string.station_status_booked
                         ),
-                        icon = R.drawable.station_busy,
+                        icon = Res.drawable.station_busy,
                         iconTint = MyColors.red500
                     ) else if (powerSource.inUse) MapChip(
                         text = stringResource(
                             if (powerSource.isInUseByYou)
-                                R.string.station_status_self_charging
+                                Res.string.station_status_self_charging
                             else
-                                R.string.station_status_busy
+                                Res.string.station_status_busy
                         ),
-                        icon = R.drawable.station_busy,
+                        icon = Res.drawable.station_busy,
                         iconTint = MyColors.red500
                     )
                 }
 
                 MapChip(
                     text = stringResource(
-                        id = R.string.station_km_value,
-                        powerSource.distance()
+                        Res.string.station_km_value,
+                        powerSource.distance().toString()
                     )
                 )
                 MapChip(
                     text = if (powerSource.rating == 0.0)
-                        stringResource(R.string.station_new)
-                    else "%.1f".format(powerSource.rating, Locale.US),
-                    icon = R.drawable.ic_baseline_star_24
+                        stringResource(Res.string.station_new)
+                    else powerSource.rating.toFixed(1),
+                    icon = Res.drawable.ic_baseline_star_24
                 )
 
                 powerSource.maxConnector?.let {
-                    MapChip(stringResource(R.string.station_kwh_value, it.maxPower))
+                    MapChip(stringResource(Res.string.station_kwh_value, it.maxPower.toString()))
                     MapChip(it.name)
                     powerSource.amenities?.forEach { amenity ->
                         MapChip(amenity.name)
@@ -220,7 +234,7 @@ private fun ItemMapPowerSource(
             }
 
             Image(
-                painter = painterResource(id = R.drawable.logo),
+                painter = painterResource(Res.drawable.logo),
                 contentDescription = "",
                 modifier = Modifier.size(60.dp),
                 contentScale = ContentScale.Crop
@@ -232,9 +246,9 @@ private fun ItemMapPowerSource(
 @Composable
 private fun MapChip(
     text: String,
-    @DrawableRes icon: Int? = null,
+    icon: DrawableResource? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
-    @DrawableRes image: Int? = null
+    image: DrawableResource? = null
 ) {
     if (text.isEmpty()) return
 

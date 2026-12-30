@@ -5,6 +5,8 @@ import com.powerly.core.domain.model.ApiStatus
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.statement.HttpResponse
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** Wraps a Ktor call and maps its payload + HTTP errors into [ApiStatus]. */
 suspend inline fun <T> safeApiCall(
@@ -13,13 +15,14 @@ suspend inline fun <T> safeApiCall(
     val response = block()
     if (response.hasData) ApiStatus.Success(response.getData(), response.getMessage())
     else ApiStatus.Error(response.getMessage())
-} /*catch (e: CancellationException) {
-    throw e
-}*/ catch (e: ResponseException) {
-    e.printStackTrace()
+} catch (e: ResponseException) {
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 } catch (e: Exception) {
-    e.printStackTrace()
+    if (e is CancellationException) {
+        currentCoroutineContext().ensureActive()
+    }
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 }
 
@@ -30,13 +33,14 @@ suspend inline fun safeApiAction(
     val response = block()
     if (response.isSuccess) ApiStatus.Success(true)
     else ApiStatus.Error(response.getMessage())
-} /*catch (e: CancellationException) {
-    throw e
-}*/ catch (e: ResponseException) {
-    e.printStackTrace()
+} catch (e: ResponseException) {
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 } catch (e: Exception) {
-    e.printStackTrace()
+    if (e is CancellationException) {
+        currentCoroutineContext().ensureActive()
+    }
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 }
 
@@ -51,9 +55,12 @@ suspend inline fun safeApiActionRaw(
     if (response.isSuccessful) ApiStatus.Success(true)
     else ApiStatus.Error(response.asErrorMessage())
 } catch (e: ResponseException) {
-    e.printStackTrace()
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 } catch (e: Exception) {
-    e.printStackTrace()
+    if (e is CancellationException) {
+        currentCoroutineContext().ensureActive()
+    }
+    logApiError(e)
     ApiStatus.Error(e.asErrorMessage())
 }

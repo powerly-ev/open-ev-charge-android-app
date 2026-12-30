@@ -1,12 +1,12 @@
 package com.powerly.user.presentation
 
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
-import androidx.compose.ui.platform.LocalUriHandler
 import com.powerly.navigation.AppRoutes
 import com.powerly.ui.dialogs.countries.CountriesDialog
 import com.powerly.ui.dialogs.signIn.SignInOptions
@@ -201,4 +201,3 @@ fun NavGraphBuilder.userDestinations(
         }
     }
 }
-

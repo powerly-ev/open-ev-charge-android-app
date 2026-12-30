@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
 
 
@@ -42,8 +43,10 @@ class FeedbackViewModel(
     }
 
     fun skipReview() {
-        viewModelScope.launch(NonCancellable) {
-            feedbackRepository.reviewSkip(feedback.sessionId)
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                feedbackRepository.reviewSkip(feedback.sessionId)
+            }
         }
     }
 }

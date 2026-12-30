@@ -1,15 +1,19 @@
 package com.powerly.powersource.charging.timer
 
-import android.util.Log
+import com.powerly.logging.AppLog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.Single
-import java.util.Timer
-import java.util.TimerTask
 
 
 @Single
 class ChargingTimerManager() {
 
-    private var timer: Timer? = null
+    private val scope = CoroutineScope(Dispatchers.Default)
+    private var timer: Job? = null
 
     fun release() {
         timer?.cancel()
@@ -24,52 +28,35 @@ class ChargingTimerManager() {
         onUpdate: (Int, Int) -> Unit,
         onDone: () -> Unit
     ) {
-        Log.i(TAG, "time = $chargingTime s , elapsed = $timeShift s")
+        AppLog.i(TAG, "time = $chargingTime s , elapsed = $timeShift s")
 
-        if (timer != null) timer?.cancel()
-        timer = Timer()
-
-        fun onFinish() {
-            onDone()
-            timer?.cancel()
-            timer = null
-        }
+        timer?.cancel()
 
         // For full charging, count up from elapsed; for timed charging, count down from remaining.
         var time = if (isFull) timeShift else chargingTime - timeShift
         // Snap to the nearest 5-second tick so ticks line up with server-side intervals.
         time = (time + 2) / 5 * 5
-
         val period = interval * 1000L
 
         if (time < 0 || time > chargingTime) {
-            onFinish()
+            timer = null
+            onDone()
             return
         }
 
-        val countDownTimerTask = object : TimerTask() {
-            override fun run() {
-                if (time >= 0) {
-                    val elapsedTime = chargingTime - time
-                    val remainingTime = time
-                    onUpdate(elapsedTime, remainingTime)
-                    time -= interval
-                } else onFinish()
-            }
-        }
-
-        val countUpTimerTask = object : TimerTask() {
-            override fun run() {
-                if (time <= chargingTime) {
-                    val elapsedTime = time
-                    onUpdate(elapsedTime, elapsedTime)
+        timer = scope.launch {
+            while (time in 0..chargingTime) {
+                if (isFull) {
+                    onUpdate(time, time)
                     time += interval
-                } else onFinish()
+                } else {
+                    onUpdate(chargingTime - time, time)
+                    time -= interval
+                }
+                delay(period)
             }
+            onDone()
         }
-
-        val task = if (isFull) countUpTimerTask else countDownTimerTask
-        timer?.schedule(task, 0, period)
     }
 
     companion object {

@@ -1,0 +1,127 @@
+# Builds the apps for the other workflows.
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: android, ios, web or all
+        type: string
+        required: true
+      environment:
+        description: test (debug build) or production (release build)
+        type: string
+        required: true
+      upload:
+        description: Saves the builds as artifacts of the run
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PRODUCTION: ${{ inputs.environment == 'production' }}
+
+jobs:
+  android:
+    if: contains(fromJSON('["android", "all"]'), inputs.target)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          secrets: ${{ secrets[inputs.environment == 'production' && 'SECRETS_PRODUCTION' || 'SECRETS_DEBUG'] }}
+          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
+          keystore: ${{ secrets.ANDROID_KEYSTORE }}
+
+      - name: Build the APK
+        run: |
+          if [ "$PRODUCTION" = true ]; then TYPE=release; TASK=Release; else TYPE=debug; TASK=Debug; fi
+          ./gradlew ":app:android:assembleDefault$TASK"
+          mkdir -p dist
+          cp app/android/build/outputs/apk/default/$TYPE/*.apk dist/Powerly.apk
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.upload
+        with:
+          name: android
+          path: dist/Powerly.apk
+          if-no-files-found: error
+
+  web:
+    if: contains(fromJSON('["web", "all"]'), inputs.target)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          secrets: ${{ secrets[inputs.environment == 'production' && 'SECRETS_PRODUCTION' || 'SECRETS_DEBUG'] }}
+          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
+
+      - name: Build the web app
+        run: |
+          if [ "$PRODUCTION" = true ]; then
+            ./gradlew :app:web:wasmJsBrowserDistribution
+            OUT=productionExecutable
+          else
+            ./gradlew :app:web:wasmJsBrowserDevelopmentExecutableDistribution
+            OUT=developmentExecutable
+          fi
+          mkdir -p dist
+          cd "app/web/build/dist/wasmJs/$OUT"
+          zip -qr "$GITHUB_WORKSPACE/dist/Powerly-web.zip" .
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.upload
+        with:
+          name: web
+          path: dist/Powerly-web.zip
+          if-no-files-found: error
+
+  ios:
+    if: contains(fromJSON('["ios", "all"]'), inputs.target)
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          secrets: ${{ secrets[inputs.environment == 'production' && 'SECRETS_PRODUCTION' || 'SECRETS_DEBUG'] }}
+          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-
+
+      # the Xcode project runs Gradle to build the shared framework
+      - name: Build the app
+        run: |
+          if [ "$PRODUCTION" = true ]; then CONFIGURATION=Release; else CONFIGURATION=Debug; fi
+          xcodebuild archive \
+            -project app/ios/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration "$CONFIGURATION" \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Powerly.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO
+
+      - name: Pack the unsigned IPA
+        run: |
+          mkdir -p dist "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP"/Powerly.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/ipa/Payload/"
+          # no certificate: the tool that installs the app signs it again
+          codesign --force --deep --sign - "$RUNNER_TEMP"/ipa/Payload/*.app
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$GITHUB_WORKSPACE/dist/Powerly.ipa" Payload
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.upload
+        with:
+          name: ios
+          path: dist/Powerly.ipa
+          if-no-files-found: error

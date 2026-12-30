@@ -5,8 +5,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * On-disk representation of [User] for DataStore persistence. Kept separate from the
- * domain entity so storage's serialization concerns don't bleed into the model.
+ * On-disk representation of [User]. It leaves out the access token, which is only kept in the
+ * secure storage.
  */
 @Serializable
 internal data class UserStorageDto(
@@ -18,8 +18,7 @@ internal data class UserStorageDto(
     @SerialName("country_id") val countryId: Int? = null,
     @SerialName("email") val email: String = "",
     @SerialName("email_verified") val emailVerified: Int = 0,
-    @SerialName("vat_id") val vatId: String? = null,
-    @SerialName("access_token") val accessToken: String? = null
+    @SerialName("vat_id") val vatId: String? = null
 )
 
 internal fun UserStorageDto.asUser(): User = User(
@@ -31,8 +30,7 @@ internal fun UserStorageDto.asUser(): User = User(
     countryId = countryId,
     email = email,
     emailVerified = emailVerified,
-    vatId = vatId,
-    accessToken = accessToken
+    vatId = vatId
 )
 
 internal fun User.asStorageDto(): UserStorageDto = UserStorageDto(
@@ -44,6 +42,5 @@ internal fun User.asStorageDto(): UserStorageDto = UserStorageDto(
     countryId = countryId,
     email = email,
     emailVerified = emailVerified,
-    vatId = vatId,
-    accessToken = accessToken
+    vatId = vatId
 )

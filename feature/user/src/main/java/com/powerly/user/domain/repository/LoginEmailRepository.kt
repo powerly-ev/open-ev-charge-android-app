@@ -1,8 +1,8 @@
 package com.powerly.user.domain.repository
 
 import com.powerly.core.domain.model.ApiStatus
-import com.powerly.user.domain.model.EmailCheck
 import com.powerly.core.domain.model.user.User
+import com.powerly.user.domain.model.EmailCheck
 import com.powerly.user.domain.model.UserVerification
 import kotlinx.coroutines.flow.Flow
 

@@ -1,22 +1,26 @@
 package com.powerly.powersource.charging.presentation.session
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.powerly.core.domain.model.ChargingStatus
 import com.powerly.core.domain.model.powerly.Session
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.no
+import com.powerly.resources.station_charging_stop
+import com.powerly.resources.station_charging_stop_msg
+import com.powerly.resources.yes
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.alert.rememberAlertDialogState
 import com.powerly.ui.dialogs.loading.rememberScreenState
+import com.powerly.ui.util.BackHandler
 import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ChargingScreen(
@@ -68,10 +72,10 @@ fun ChargingScreen(
 
     MyAlertDialog(
         state = stopChargingDialog,
-        title = stringResource(R.string.station_charging_stop),
-        message = stringResource(R.string.station_charging_stop_msg),
-        positiveButton = stringResource(R.string.yes),
-        negativeButton = stringResource(R.string.no),
+        title = stringResource(Res.string.station_charging_stop),
+        message = stringResource(Res.string.station_charging_stop_msg),
+        positiveButton = stringResource(Res.string.yes),
+        negativeButton = stringResource(Res.string.no),
         positiveButtonClick = viewModel::stopCharging
     )
 

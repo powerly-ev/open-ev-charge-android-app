@@ -1,0 +1,72 @@
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
+package com.powerly.location
+
+import com.powerly.logging.AppLog
+import kotlinx.coroutines.suspendCancellableCoroutine
+import org.koin.core.annotation.Single
+import kotlin.coroutines.resume
+
+@Single(binds = [UserLocationProvider::class])
+internal class WebUserLocationProvider : UserLocationProvider {
+    override val permissionGranted = true
+    override val serviceEnabled: Boolean get() = isGeolocationSupported()
+
+    override suspend fun requestPhysicalLocation() = getLocation(maxAgeMs = 60_000)
+
+    override suspend fun requestUpdatedPhysicalLocation() = getLocation(maxAgeMs = 0)
+
+    private suspend fun getLocation(maxAgeMs: Int): DeviceLocation? {
+        if (!serviceEnabled) return null
+        return suspendCancellableCoroutine { continuation ->
+            getCurrentPosition(
+                maxAgeMs = maxAgeMs,
+                onSuccess = { latitude, longitude ->
+                    if (continuation.isActive) continuation.resume(DeviceLocation(latitude, longitude))
+                },
+                onError = { message ->
+                    AppLog.e("LOCATION_MANAGER", "can't get the location - $message")
+                    if (continuation.isActive) continuation.resume(null)
+                }
+            )
+        }
+    }
+}
+
+/** Addresses are a placeholder. */
+@Single(binds = [PlacesProvider::class])
+internal class WebPlacesProvider : PlacesProvider {
+    override val networkIso: String? = null
+    override val regionIso: String? get() = browserRegion().ifEmpty { null }
+
+    override suspend fun detectAddress(
+        latitude: Double,
+        longitude: Double,
+        lang: String?
+    ): DeviceAddress? = null
+}
+
+/** Placeholder. */
+@Single(binds = [PlacesSearch::class])
+internal class WebPlacesSearch : PlacesSearch {
+    override suspend fun autoComplete(query: String): List<PlaceItem> = emptyList()
+    override suspend fun fetchLocation(placeId: String): DeviceLocation? = null
+}
+
+private fun isGeolocationSupported(): Boolean = js("'geolocation' in navigator")
+
+private fun browserRegion(): String = js("(new Intl.Locale(navigator.language).region || '')")
+
+private fun getCurrentPosition(
+    maxAgeMs: Int,
+    onSuccess: (Double, Double) -> Unit,
+    onError: (String) -> Unit
+): Unit = js(
+    """{
+        navigator.geolocation.getCurrentPosition(
+            function (position) { onSuccess(position.coords.latitude, position.coords.longitude); },
+            function (error) { onError(error.message); },
+            { enableHighAccuracy: true, timeout: 30000, maximumAge: maxAgeMs }
+        );
+    }"""
+)

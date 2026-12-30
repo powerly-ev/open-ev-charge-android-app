@@ -2,10 +2,10 @@ package com.powerly.payment.presentation.balance.add
 
 import com.powerly.core.domain.model.Message
 import com.powerly.core.domain.repository.UserRepository
-import com.powerly.payment.PaymentManager
 import com.powerly.payment.domain.model.BalanceRefillStatus
 import com.powerly.payment.domain.model.StripCard
 import com.powerly.payment.domain.repository.BalanceRepository
+import com.powerly.stripe.PaymentManager
 import com.powerly.testing.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify

@@ -1,24 +1,23 @@
 package com.powerly.core.database.model
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 import com.powerly.core.domain.model.location.Country
+import kotlinx.serialization.Serializable
 
-@Entity(tableName = "countries")
-data class CountryEntity(
-    @PrimaryKey val id: Int,
+/** On-disk representation of [Country]. */
+@Serializable
+internal data class CountryEntity(
+    val id: Int,
     val name: String,
     val iso: String
 )
 
-fun CountryEntity.asCountry() = Country(
+internal fun CountryEntity.asCountry() = Country(
     id = id,
     name = name,
     iso = iso
 )
 
-
-fun Country.asEntity() = CountryEntity(
+internal fun Country.asEntity() = CountryEntity(
     id = id,
     name = name,
     iso = iso

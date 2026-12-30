@@ -1,7 +1,5 @@
 package com.powerly.powersource.charging.presentation.feedback
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,13 +32,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.powersource.charging.domain.model.ReviewOptionsStatus
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.add_a_note
+import com.powerly.resources.close
+import com.powerly.resources.done
+import com.powerly.resources.feedback_bad
+import com.powerly.resources.feedback_excellent
+import com.powerly.resources.feedback_fine
+import com.powerly.resources.feedback_good
+import com.powerly.resources.feedback_msg
+import com.powerly.resources.feedback_terrible
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.MyTextField
 import com.powerly.ui.containers.LayoutDirectionLtr
@@ -49,6 +54,10 @@ import com.powerly.ui.dialogs.ProgressView
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -113,7 +122,7 @@ internal fun FeedbackScreenContent(
                     horizontalArrangement = Arrangement.Start,
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.close),
+                        painter = painterResource(Res.drawable.close),
                         contentDescription = "",
                         modifier = Modifier
                             .size(24.dp)
@@ -128,7 +137,7 @@ internal fun FeedbackScreenContent(
                 color = MaterialTheme.colorScheme.secondary
             )
             Text(
-                text = stringResource(id = R.string.feedback_msg),
+                text = stringResource(Res.string.feedback_msg),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MyColors.subColor
             )
@@ -169,7 +178,7 @@ internal fun FeedbackScreenContent(
 
             if (showNote) MyTextField(
                 value = reason,
-                placeholder = stringResource(R.string.add_a_note),
+                placeholder = stringResource(Res.string.add_a_note),
                 onValueChange = { reason = it },
                 modifier = Modifier.fillMaxWidth(),
                 lines = 3
@@ -180,7 +189,7 @@ internal fun FeedbackScreenContent(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = { feedback != null && reason.isNotEmpty() },
                 onClick = { onDone(feedback!!.id, reason) },
-                text = stringResource(id = R.string.done),
+                text = stringResource(Res.string.done),
                 background = MaterialTheme.colorScheme.secondary,
                 color = MyColors.white
             )
@@ -203,7 +212,7 @@ private fun SectionEmojis(
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             emojis.forEach {
-                val label = stringResource(id = it.label)
+                val label = stringResource(it.label)
                 Box(modifier = Modifier
                     .size(50.dp)
                     .background(
@@ -213,7 +222,7 @@ private fun SectionEmojis(
                     )
                     .clickable { onSelect(it) }) {
                     Icon(
-                        painter = painterResource(id = it.icon),
+                        painter = painterResource(it.icon),
                         contentDescription = label,
                         modifier = Modifier.align(Alignment.Center)
                     )
@@ -222,7 +231,7 @@ private fun SectionEmojis(
         }
         emoji?.label?.let {
             Text(
-                text = stringResource(id = it),
+                text = stringResource(it),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -294,14 +303,14 @@ private fun ChipItem(
 
 internal data class Emoji(
     val id: Int,
-    @StringRes val label: Int,
-    @DrawableRes val icon: Int
+    val label: StringResource,
+    val icon: DrawableResource
 )
 
 internal val emojis = listOf(
-    Emoji(1, R.string.feedback_terrible, R.drawable.feedback_terrible),
-    Emoji(2, R.string.feedback_bad, R.drawable.feedback_bad),
-    Emoji(3, R.string.feedback_fine, R.drawable.feedback_fine),
-    Emoji(4, R.string.feedback_good, R.drawable.feedback_good),
-    Emoji(5, R.string.feedback_excellent, R.drawable.feedback_excellent),
+    Emoji(1, Res.string.feedback_terrible, Res.drawable.feedback_terrible),
+    Emoji(2, Res.string.feedback_bad, Res.drawable.feedback_bad),
+    Emoji(3, Res.string.feedback_fine, Res.drawable.feedback_fine),
+    Emoji(4, Res.string.feedback_good, Res.drawable.feedback_good),
+    Emoji(5, Res.string.feedback_excellent, Res.drawable.feedback_excellent),
 )

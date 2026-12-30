@@ -11,20 +11,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.powerly.VehicleModel
-import com.powerly.vehicles.presentation.vehicleDetails.make.ItemName
-import com.powerly.vehicles.presentation.vehicleDetails.make.SectionSearch
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.vehicle_model
+import com.powerly.resources.vehicle_model_search
+import com.powerly.ui.dialogs.MyProgressView
+import com.powerly.ui.screen.IndexedScreenHeader
+import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import com.powerly.ui.theme.MyColors.dividerColor
-import com.powerly.ui.dialogs.MyProgressView
-import com.powerly.ui.screen.MyScreen
-import com.powerly.ui.screen.IndexedScreenHeader
+import com.powerly.vehicles.presentation.vehicleDetails.make.ItemName
+import com.powerly.vehicles.presentation.vehicleDetails.make.SectionSearch
+import org.jetbrains.compose.resources.stringResource
 
 
 @Preview
@@ -76,7 +78,7 @@ internal fun ModelScreenContent(
             IndexedScreenHeader(
                 index = index,
                 pages = 3,
-                title = stringResource(id = R.string.vehicle_model),
+                title = stringResource(Res.string.vehicle_model),
                 onClose = onClose,
             )
         },
@@ -86,7 +88,7 @@ internal fun ModelScreenContent(
         var query by remember { mutableStateOf("") }
 
         SectionSearch(
-            hint = R.string.vehicle_model_search,
+            hint = Res.string.vehicle_model_search,
             onQueryChanges = { query = it }
         )
 

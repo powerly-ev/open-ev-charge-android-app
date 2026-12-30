@@ -1,6 +1,5 @@
 package com.powerly.account.presentation.invite
 
-import android.graphics.drawable.Drawable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -20,34 +19,34 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import coil.compose.rememberAsyncImagePainter
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.copy_code
+import com.powerly.resources.ic_copy
+import com.powerly.resources.ic_share
+import com.powerly.resources.invite
+import com.powerly.resources.invite_QR_description
+import com.powerly.resources.invite_link_copied
+import com.powerly.resources.scan
+import com.powerly.resources.share_code
 import com.powerly.ui.components.ButtonLarge
-import com.powerly.ui.extensions.isPreview
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
 private fun InviteScreenPreview() {
-    val context = LocalContext.current
-    val drawable: Drawable? = ContextCompat.getDrawable(
-        context,
-        R.drawable.scan
-    )
     AppTheme {
         InviteScreenContent(
-            qrDrawable = { drawable },
+            qrPainter = painterResource(Res.drawable.scan),
             onClose = {},
             onShare = {},
             onCopyLink = {}
@@ -57,7 +56,7 @@ private fun InviteScreenPreview() {
 
 @Composable
 fun InviteScreenContent(
-    qrDrawable: () -> Drawable?,
+    qrPainter: Painter,
     onCopyLink: () -> Unit,
     onShare: () -> Unit,
     onClose: () -> Unit
@@ -67,15 +66,15 @@ fun InviteScreenContent(
         verticalScroll = true,
         header = {
             ScreenHeader(
-                title = stringResource(R.string.invite),
+                title = stringResource(Res.string.invite),
                 onClose = onClose,
                 showDivider = true
             )
         }
     ) {
-        SectionQrCode(qrDrawable)
+        SectionQrCode(qrPainter)
         Text(
-            text = stringResource(R.string.invite_QR_description),
+            text = stringResource(Res.string.invite_QR_description),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.fillMaxWidth(),
@@ -87,16 +86,14 @@ fun InviteScreenContent(
 }
 
 @Composable
-private fun ColumnScope.SectionQrCode(qrDrawable: () -> Drawable?) {
-    val drawable = qrDrawable() ?: return
+private fun ColumnScope.SectionQrCode(qrPainter: Painter) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .weight(1f)
     ) {
         Image(
-            painter = if (isPreview()) painterResource(R.drawable.scan)
-            else rememberAsyncImagePainter(model = drawable),
+            painter = qrPainter,
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth(0.8f)
@@ -113,18 +110,18 @@ private fun SectionButtons(
     onCopyLink: () -> Unit
 ) {
     ButtonLarge(
-        text = stringResource(R.string.share_code),
+        text = stringResource(Res.string.share_code),
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 16.dp,
-        icon = R.drawable.ic_share,
+        icon = Res.drawable.ic_share,
         layoutDirection = LayoutDirection.Rtl,
         onClick = onShare
     )
     var linkCopied by remember { mutableStateOf(false) }
     ButtonLarge(
         text = stringResource(
-            if (linkCopied) R.string.invite_link_copied
-            else R.string.copy_code
+            if (linkCopied) Res.string.invite_link_copied
+            else Res.string.copy_code
         ),
         color = if (linkCopied) MaterialTheme.colorScheme.tertiary
         else MaterialTheme.colorScheme.secondary,
@@ -132,7 +129,7 @@ private fun SectionButtons(
         layoutDirection = LayoutDirection.Rtl,
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 16.dp,
-        icon = R.drawable.ic_copy,
+        icon = Res.drawable.ic_copy,
         border = BorderStroke(2.dp, color = MyColors.borderColor),
         background = Color.White,
         onClick = {

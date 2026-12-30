@@ -1,57 +1,42 @@
 package com.powerly.core.data.repository
 
+import com.powerly.core.data.TestBackend
 import com.powerly.core.data.datasource.remote.PowerSourceRemoteDataSource
 import com.powerly.core.domain.model.SourceStatus
 import com.powerly.core.domain.model.SourcesStatus
-import com.powerly.core.domain.model.powerly.PowerSource
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
-/**
- * [PowerSourceRepositoryImpl] is a thin delegate to the remote data source; these tests pin
- * the contract that calls are forwarded with their arguments and results are returned as-is.
- */
 class PowerSourceRepositoryImplTest {
+    private val backend = TestBackend()
+    private val repository = PowerSourceRepositoryImpl(
+        remoteDataSource = PowerSourceRemoteDataSource(backend.ktorClient),
+        ioDispatcher = Dispatchers.Unconfined,
+    )
 
-    private val remoteDataSource = mockk<PowerSourceRemoteDataSource>()
-    private val dispatcher = UnconfinedTestDispatcher()
+    private val source =
+        """{"id":"p1","title":"Mall","is_in_use":"1","connectors":[{"id":4,"status":"busy","max_power":22}]}"""
 
-    private lateinit var repository: PowerSourceRepositoryImpl
+    @Test
+    fun getNearPowerSourcesReturnsTheStations() = runTest {
+        assertIs<SourcesStatus.Error>(repository.getNearPowerSources(10.0, 20.0))
+        backend.replies["GET stations"] = """{"success":1,"data":[$source]}"""
 
-    @Before
-    fun setUp() {
-        repository = PowerSourceRepositoryImpl(
-            remoteDataSource = remoteDataSource,
-            ioDispatcher = dispatcher,
-        )
+        val result = assertIs<SourcesStatus.Success>(repository.getNearPowerSources(10.0, 20.0))
+        assertEquals(listOf("p1"), result.sources.map { it.id })
     }
 
     @Test
-    fun `getNearPowerSources forwards coordinates and returns the remote result`() = runTest {
-        val expected = SourcesStatus.Success(listOf(PowerSource(id = "p1")))
-        coEvery { remoteDataSource.getNearPowerSources(10.0, 20.0) } returns expected
+    fun getPowerSourceReadsTheStation() = runTest {
+        backend.replies["GET stations/p1"] = """{"success":1,"data":$source}"""
 
-        val result = repository.getNearPowerSources(latitude = 10.0, longitude = 20.0)
-
-        assertSame(expected, result)
-        coVerify(exactly = 1) { remoteDataSource.getNearPowerSources(10.0, 20.0) }
-    }
-
-    @Test
-    fun `getPowerSource forwards the id and returns the remote result`() = runTest {
-        val expected = SourceStatus.Success(PowerSource(id = "p1"))
-        coEvery { remoteDataSource.getPowerSource("p1") } returns expected
-
-        val result = repository.getPowerSource("p1")
-
-        assertEquals(expected, result)
-        coVerify(exactly = 1) { remoteDataSource.getPowerSource("p1") }
+        val station = assertIs<SourceStatus.Success>(repository.getPowerSource("p1")).powerSource
+        assertEquals("Mall", station.title)
+        assertTrue(station.inUse)
+        assertTrue(station.connectors.orEmpty().single().busy)
     }
 }

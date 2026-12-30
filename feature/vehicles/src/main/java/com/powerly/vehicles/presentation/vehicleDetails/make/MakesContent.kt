@@ -1,6 +1,5 @@
 package com.powerly.vehicles.presentation.vehicleDetails.make
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,24 +29,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.powerly.VehicleMaker
-import com.powerly.vehicles.domain.model.GroupedMakers
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.arrow_right
+import com.powerly.resources.ic_search
+import com.powerly.resources.vehicle_manufacturer
+import com.powerly.resources.vehicle_manufacturer_search
 import com.powerly.ui.containers.MyCardRow
 import com.powerly.ui.containers.MyColumn
-import com.powerly.ui.dialogs.MyProgressView
 import com.powerly.ui.containers.MyRow
-import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.dialogs.MyProgressView
 import com.powerly.ui.screen.IndexedScreenHeader
+import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import com.powerly.ui.theme.MyColors.dividerColor
+import com.powerly.vehicles.domain.model.GroupedMakers
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -105,7 +109,7 @@ internal fun MakesScreenContent(
                 index = index,
                 pages = 3,
                 title = stringResource(
-                    id = R.string.vehicle_manufacturer
+                    Res.string.vehicle_manufacturer
                 ),
                 onClose = onClose,
             )
@@ -116,7 +120,7 @@ internal fun MakesScreenContent(
         var alphabets by remember { mutableStateOf("") }
 
         SectionSearch(
-            hint = R.string.vehicle_manufacturer_search,
+            hint = Res.string.vehicle_manufacturer_search,
             onQueryChanges = { query = it }
         )
 
@@ -149,7 +153,7 @@ internal fun MakesScreenContent(
                             makersList.isNotEmpty()
                         }.also {
                             alphabets = it.keys.sorted().joinToString(separator = "")
-                        }.toSortedMap().forEach { (alpha, makers) ->
+                        }.toList().sortedBy { it.first }.forEach { (alpha, makers) ->
                             SectionMakers(alpha, makers, onClick = onNext)
                             Spacer(modifier = Modifier.height(16.dp))
                         }
@@ -234,7 +238,7 @@ fun ItemName(
                 .padding(vertical = 8.dp)
         )
         Icon(
-            painter = painterResource(id = R.drawable.arrow_right),
+            painter = painterResource(Res.drawable.arrow_right),
             contentDescription = "",
             tint = MaterialTheme.colorScheme.secondary
         )
@@ -243,7 +247,7 @@ fun ItemName(
 
 @Composable
 internal fun SectionSearch(
-    @StringRes hint: Int,
+    hint: StringResource,
     margin: PaddingValues = PaddingValues(16.dp),
     onQueryChanges: (String) -> Unit
 ) {
@@ -258,8 +262,8 @@ internal fun SectionSearch(
         background = MaterialTheme.colorScheme.surface
     ) {
         Icon(
-            painter = painterResource(id = R.drawable.ic_search),
-            contentDescription = stringResource(id = hint),
+            painter = painterResource(Res.drawable.ic_search),
+            contentDescription = stringResource(hint),
             tint = MaterialTheme.colorScheme.secondary
         )
 
@@ -272,7 +276,7 @@ internal fun SectionSearch(
             },
             placeholder = {
                 Text(
-                    text = stringResource(id = hint),
+                    text = stringResource(hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MyColors.subColor
                 )
