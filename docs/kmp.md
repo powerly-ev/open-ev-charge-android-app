@@ -120,6 +120,8 @@ Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
 
 A new Koin module is added in `app/shared/.../di/InitKoin.kt`.
 
+Classes created by Koin need a unique name in the whole app: on web, Koin finds them by class name, without the package.
+
 ## Links
 
 A station link, ex: `https://www.powerly.app/charging-point/?cp_id=ABC`, opens the station. Android reads it in

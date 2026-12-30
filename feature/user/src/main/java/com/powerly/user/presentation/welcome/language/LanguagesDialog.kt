@@ -9,7 +9,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun LanguagesDialog(
-    viewModel: LanguagesViewModel = koinViewModel(),
+    viewModel: WelcomeLanguagesViewModel = koinViewModel(),
     onDismiss: () -> Unit
 ) {
     val language by viewModel.language.collectAsState(initial = "en")

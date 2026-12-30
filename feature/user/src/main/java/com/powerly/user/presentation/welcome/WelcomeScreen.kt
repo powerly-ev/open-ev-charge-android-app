@@ -13,7 +13,7 @@ import com.powerly.ui.dialogs.rememberMyDialogState
 import com.powerly.ui.dialogs.signIn.SignInOptions
 import com.powerly.ui.dialogs.signIn.SignInOptionsDialog
 import com.powerly.user.presentation.UserViewModel
-import com.powerly.user.presentation.welcome.language.LanguagesViewModel
+import com.powerly.user.presentation.welcome.language.WelcomeLanguagesViewModel
 import org.jetbrains.compose.resources.getStringArray
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -22,7 +22,7 @@ private const val TAG = "WelcomeScreen"
 @Composable
 internal fun WelcomeScreen(
     viewModel: UserViewModel,
-    languagesViewModel: LanguagesViewModel = koinViewModel(),
+    languagesViewModel: WelcomeLanguagesViewModel = koinViewModel(),
     changeAppLanguage: () -> Unit,
     openUserAgreement: (Int) -> Unit,
     navigateToLogin: (SignInOptions) -> Unit,
