@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "MyMapScreen"
 
@@ -201,13 +202,13 @@ fun MyMapView(
         val target = camera.target
         if (mapState.observeLocation) updateAddress(target)
         if (camera.movedByUser) {
-            delay(1000)
+            delay(1000.milliseconds)
             AppLog.i(TAG, "onMapDrag")
             mapState.currentCameraZoom = camera.zoom
             centerLocation = target
             onMapDrag?.invoke()
             // call onCameraLongMove function only when camera move by dragging
-            // and if camera moved to a distance Distance.RANGE > 50 km
+            // and if camera moved to a distance `Distance.RANGE > 50` km
             if (onCameraLongMove != null &&
                 Distance.outsideRange(target.latitude, target.longitude)
             ) {

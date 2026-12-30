@@ -17,6 +17,7 @@ import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Codec
 import org.jetbrains.skia.Data
 import org.jetbrains.skia.Image
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 actual fun rememberGifPainter(bytes: ByteArray?): Painter {
@@ -30,7 +31,7 @@ actual fun rememberGifPainter(bytes: ByteArray?): Painter {
         for (index in 0 until codec.frameCount) {
             codec.readPixels(bitmap, index)
             frame = Image.makeFromBitmap(bitmap).toComposeImageBitmap()
-            delay(durations.getOrElse(index) { 0L })
+            delay(durations.getOrElse(index) { 0L }.milliseconds)
         }
     }
 

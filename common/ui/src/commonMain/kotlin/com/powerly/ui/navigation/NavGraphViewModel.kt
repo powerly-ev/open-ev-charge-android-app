@@ -12,7 +12,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * so the same instance is shared across every destination inside that graph.
  *
  * Use this for "in-progress" / draft state that several sibling screens of a flow
- * must read and mutate (e.g. a multi-step wizard). Calling [koinViewModel] inside a
+ * must read and mutate (e.g. a multistep wizard). Calling [koinViewModel] inside a
  * `composable { }` would otherwise scope the ViewModel to that single destination
  * and clear it as soon as the user navigates away.
  *
