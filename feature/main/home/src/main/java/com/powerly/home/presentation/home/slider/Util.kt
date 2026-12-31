@@ -1,30 +1,25 @@
 package com.powerly.home.presentation.home.slider
 
-import android.content.Context
-import androidx.annotation.DrawableRes
-import com.powerly.resources.R
+import androidx.compose.runtime.Composable
+import com.powerly.resources.Res
+import com.powerly.resources.slide1
+import com.powerly.resources.slider_message
+import com.powerly.resources.slider_title
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.stringArrayResource
 
 internal data class SliderItem(
     val title: String,
     val message: String,
-    @DrawableRes val image: Int
+    val image: DrawableResource
 )
 
-internal fun initSlides(context: Context): List<SliderItem> {
-    val slides = mutableListOf<SliderItem>()
-
-    val titles = context.resources.getStringArray(R.array.slider_title).toMutableList()
-    val messages = context.resources.getStringArray(R.array.slider_message).toMutableList()
-    val images = listOf(R.drawable.slide1)
-
-    for (i in titles.indices) {
-        slides.add(
-            SliderItem(
-                title = titles[i],
-                message = messages[i],
-                image = images[i]
-            )
-        )
+@Composable
+internal fun initSlides(): List<SliderItem> {
+    val titles = stringArrayResource(Res.array.slider_title)
+    val messages = stringArrayResource(Res.array.slider_message)
+    val images = listOf(Res.drawable.slide1)
+    return images.zip(titles.zip(messages)) { image, (title, message) ->
+        SliderItem(title = title, message = message, image = image)
     }
-    return slides
 }

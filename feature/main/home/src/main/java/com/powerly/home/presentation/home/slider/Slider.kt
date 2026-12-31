@@ -15,9 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,13 +26,14 @@ import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.containers.MySurfaceColumn
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.painterResource
 
 
 @Preview(locale = "ar")
 @Composable
 private fun SlidePreview() {
-    val slides = initSlides(LocalContext.current)
-    val slide = slides[0]
+    val slides = initSlides()
+    val slide = slides.firstOrNull() ?: return
     AppTheme {
         Box(
             modifier = Modifier
@@ -58,7 +57,9 @@ internal fun SectionSlider(
     cornerRadius: Dp = 8.dp,
     onClick: () -> Unit
 ) {
-    val slides = initSlides(LocalContext.current)
+    val slides = initSlides()
+    // web loads the texts after the first frame
+    if (slides.isEmpty()) return
     Box(Modifier.fillMaxWidth()) {
         SlidingCarousel(
             indicatorSelectedColor = MaterialTheme.colorScheme.secondary,
@@ -122,7 +123,7 @@ private fun ItemSlider(
                 )
             }
             Image(
-                painterResource(id = slide.image),
+                painterResource(slide.image),
                 contentDescription = "",
                 modifier = Modifier.weight(0.4f)
             )

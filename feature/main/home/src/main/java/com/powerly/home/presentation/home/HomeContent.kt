@@ -24,9 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,7 +34,15 @@ import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.home.presentation.home.slider.SectionSlider
 import com.powerly.powersource.details.presentation.boarding.OnBoardingScreenContent
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.app_name
+import com.powerly.resources.home_help
+import com.powerly.resources.location_disabled
+import com.powerly.resources.location_enable
+import com.powerly.resources.login_option_title
+import com.powerly.resources.logo
+import com.powerly.resources.station_location_allow
+import com.powerly.resources.support
 import com.powerly.ui.HomeUiState
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.ButtonSmall
@@ -43,6 +50,8 @@ import com.powerly.ui.components.MyTextDynamic
 import com.powerly.ui.components.SectionBalance
 import com.powerly.ui.containers.LayoutDirectionLtr
 import com.powerly.ui.containers.MyCardColum
+import com.powerly.ui.containers.MyColumn
+import com.powerly.ui.containers.MyRow
 import com.powerly.ui.containers.MySurface
 import com.powerly.ui.containers.MySurfaceRow
 import com.powerly.ui.dialogs.loading.ScreenState
@@ -50,11 +59,16 @@ import com.powerly.ui.dialogs.loading.rememberBasicScreenState
 import com.powerly.ui.extensions.asPadding
 import com.powerly.ui.map.MapViewState
 import com.powerly.ui.map.MyMapView
-import com.powerly.ui.map.PowerSourceMarker
+import com.powerly.ui.map.PowerSourceMarkers
 import com.powerly.ui.map.rememberMapState
 import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.ScreenMaxWidth
+import com.powerly.ui.screen.WideScreenPreviews
+import com.powerly.ui.screen.isWideWindow
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "HomeScreen"
 
@@ -76,6 +90,7 @@ private val ps1 = PowerSource(
 private val nearPowerSources = listOf(ps1, ps1, ps1)
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun Home_LoggedIn() {
     AppTheme {
@@ -136,6 +151,7 @@ private fun Home_Guest_NoLocation() {
 }
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun Home_LoggedIn_NoMap() {
     AppTheme {
@@ -167,6 +183,7 @@ internal fun HomeScreenContent(
     val isLoggedIn by remember { uiState.isLoggedIn }
     val hasLocation by remember { mapState.locationEnabled }
     val supportMap = remember { uiState.supportMap.value }
+    val isWide = isWideWindow()
 
     MyScreen(
         header = {
@@ -185,32 +202,74 @@ internal fun HomeScreenContent(
             .fillMaxSize()
             .padding(start = 16.dp, end = 16.dp),
         spacing = 8.dp,
+        // without the map, it is a column like the other screens
+        maxWidth = if (supportMap) Dp.Unspecified else ScreenMaxWidth,
         screenState = screenState
     ) {
         Spacer(modifier = Modifier.height(8.dp))
-        if (supportMap) SectionSlider(
-            cornerRadius = 8.dp,
-            onClick = { uiEvents(HomeEvents.SliderClick) }
-        )
-        if (hasLocation && supportMap) {
-            SectionMap(
-                mapState = mapState,
-                selectedPowerSource = selectedPowerSource,
-                powerSources = nearStations,
-                onMapClick = { uiEvents(HomeEvents.OpenMap()) },
-                onPowerSource = { uiEvents(HomeEvents.OpenMap(it)) },
-            )
-        } else if (supportMap.not()) {
+        if (supportMap.not()) {
             OnBoardingScreenContent(
                 modifier = Modifier.padding(vertical = 8.dp),
                 background = MaterialTheme.colorScheme.background,
                 slideCornerRadius = 8.dp
             )
-        } else {
-            SectionEnableLocation {
-                uiEvents(HomeEvents.RequestLocation)
+        } else if (isWide) {
+            MyRow(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottom = 16.dp),
+                spacing = 16.dp,
+                verticalAlignment = Alignment.Top
+            ) {
+                Box(Modifier.width(360.dp)) {
+                    SectionSlider(
+                        cornerRadius = 8.dp,
+                        onClick = { uiEvents(HomeEvents.SliderClick) }
+                    )
+                }
+                MyColumn(Modifier.weight(1f)) {
+                    SectionStations(
+                        hasLocation = hasLocation,
+                        mapState = mapState,
+                        selectedPowerSource = selectedPowerSource,
+                        nearStations = nearStations,
+                        uiEvents = uiEvents
+                    )
+                }
             }
+        } else {
+            SectionSlider(
+                cornerRadius = 8.dp,
+                onClick = { uiEvents(HomeEvents.SliderClick) }
+            )
+            SectionStations(
+                hasLocation = hasLocation,
+                mapState = mapState,
+                selectedPowerSource = selectedPowerSource,
+                nearStations = nearStations,
+                uiEvents = uiEvents
+            )
         }
+    }
+}
+
+/** The map of the near stations, or a button to allow the location. */
+@Composable
+private fun ColumnScope.SectionStations(
+    hasLocation: Boolean,
+    mapState: MapViewState,
+    selectedPowerSource: () -> PowerSource?,
+    nearStations: () -> List<PowerSource>,
+    uiEvents: (HomeEvents) -> Unit
+) {
+    if (hasLocation) SectionMap(
+        mapState = mapState,
+        selectedPowerSource = selectedPowerSource,
+        powerSources = nearStations,
+        onMapClick = { uiEvents(HomeEvents.OpenMap()) },
+        onPowerSource = { uiEvents(HomeEvents.OpenMap(it)) },
+    ) else SectionEnableLocation {
+        uiEvents(HomeEvents.RequestLocation)
     }
 }
 
@@ -224,7 +283,7 @@ private fun SectionEnableLocation(onRequestLocation: () -> Unit) {
     ) {
         Spacer(modifier = Modifier.height(16.dp))
         Icon(
-            painter = painterResource(id = R.drawable.location_disabled),
+            painter = painterResource(Res.drawable.location_disabled),
             contentDescription = "",
             modifier = Modifier.size(40.dp),
             tint = MaterialTheme.colorScheme.secondary
@@ -233,8 +292,8 @@ private fun SectionEnableLocation(onRequestLocation: () -> Unit) {
         ButtonLarge(
             modifier = Modifier.fillMaxWidth(),
             onClick = onRequestLocation,
-            text = stringResource(id = R.string.station_location_allow),
-            icon = R.drawable.location_enable,
+            text = stringResource(Res.string.station_location_allow),
+            icon = Res.drawable.location_enable,
             background = MaterialTheme.colorScheme.secondary,
             layoutDirection = LayoutDirection.Rtl,
             color = MyColors.white
@@ -261,17 +320,12 @@ private fun ColumnScope.SectionMap(
             onMapLongClick = onMapClick,
             onMapLoaded = { showMap = true }
         ) {
-            powerSources().mapIndexed { index, ps ->
-                PowerSourceMarker(
-                    powerSource = ps,
-                    selected = {
-                        (index == 0 && selectedPowerSource() == null)
-                                || selectedPowerSource()?.id == ps.id
-                    },
-                    showRating = mapState.isGoogle,
-                    onClick = { onPowerSource(ps) }
-                )
-            }
+            PowerSourceMarkers(
+                powerSources = powerSources,
+                selected = selectedPowerSource,
+                showRating = mapState.isGoogle,
+                onClick = onPowerSource
+            )
         }
         if (!showMap) MapPlaceHolder()
     }
@@ -308,7 +362,7 @@ private fun Header(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = R.drawable.logo),
+                painter = painterResource(Res.drawable.logo),
                 modifier = Modifier
                     .width(35.dp)
                     .height(35.dp),
@@ -317,13 +371,13 @@ private fun Header(
             )
             Box(Modifier.weight(1f)) {
                 MyTextDynamic(
-                    text = stringResource(id = R.string.app_name),
+                    text = stringResource(Res.string.app_name),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
             if (loggedIn.not()) {
                 ButtonSmall(
-                    text = stringResource(id = R.string.login_option_title),
+                    text = stringResource(Res.string.login_option_title),
                     color = Color.White,
                     cornerRadius = 8.dp,
                     height = 30.dp,
@@ -332,8 +386,8 @@ private fun Header(
                 )
             }
             if (hasSupportNumber) ButtonSmall(
-                text = stringResource(id = R.string.home_help),
-                icon = R.drawable.support,
+                text = stringResource(Res.string.home_help),
+                icon = Res.drawable.support,
                 layoutDirection = LayoutDirection.Rtl,
                 cornerRadius = 8.dp,
                 padding = PaddingValues(horizontal = 8.dp),

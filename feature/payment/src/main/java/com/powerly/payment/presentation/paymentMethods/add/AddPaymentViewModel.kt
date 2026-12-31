@@ -4,10 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.asErrorMessage
-import com.powerly.payment.PaymentManager
 import com.powerly.payment.domain.repository.CardsRepository
+import com.powerly.stripe.CardDetails
+import com.powerly.stripe.PaymentManager
 import com.powerly.ui.dialogs.loading.initScreenState
-import com.stripe.android.model.PaymentMethodCreateParams
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -25,13 +26,13 @@ class AddPaymentViewModel(
     private val _scannedCard = MutableSharedFlow<String>(replay = 1)
     val scannedCard: Flow<String> = _scannedCard.asSharedFlow()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun clearScannedCard() {
         _scannedCard.resetReplayCache()
     }
 
     fun scanCard() {
-        paymentManager.showCardScanner { result ->
-            val pan = result.pan
+        paymentManager.showCardScanner { pan ->
             if (pan.isNotEmpty()) viewModelScope.launch {
                 _scannedCard.emit(pan)
             }
@@ -44,16 +45,16 @@ class AddPaymentViewModel(
      * the shared methods list before dismissing the dialog.
      */
     fun addCard(
-        parms: PaymentMethodCreateParams,
+        parms: CardDetails,
         onAdded: suspend () -> Unit,
         onDismiss: () -> Unit
     ) {
         screenState.loading = true
         paymentManager.createToken(
-            parms = parms,
-            onSuccess = { result ->
+            card = parms,
+            onSuccess = { tokenId ->
                 viewModelScope.launch {
-                    when (val addResult = cardsRepository.addCard(result.id)) {
+                    when (val addResult = cardsRepository.addCard(tokenId)) {
                         is ApiStatus.Error -> {
                             screenState.loading = false
                             screenState.showMessage(addResult.msg, onDismiss)

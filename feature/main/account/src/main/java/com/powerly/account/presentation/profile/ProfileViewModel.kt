@@ -1,17 +1,17 @@
 package com.powerly.account.presentation.profile
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.powerly.core.domain.model.CurrenciesStatus
-import com.powerly.core.domain.repository.AppRepository
-import com.powerly.core.domain.repository.UserRepository
+import com.powerly.core.domain.manager.NotificationsManager
 import com.powerly.core.domain.model.ApiStatus
+import com.powerly.core.domain.model.AppInfo
+import com.powerly.core.domain.model.CurrenciesStatus
 import com.powerly.core.domain.model.location.Country
 import com.powerly.core.domain.model.user.User
-import com.powerly.core.domain.model.AppInfo
-import com.powerly.core.domain.manager.NotificationsManager
+import com.powerly.core.domain.repository.AppRepository
+import com.powerly.core.domain.repository.UserRepository
+import com.powerly.logging.AppLog
 import com.powerly.ui.dialogs.loading.initScreenState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,7 +37,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             countries = appRepository.getCountriesList()
             appRepository.getUserCountry()?.let { userCountry.value = it }
-            Log.v(TAG, "userCountry = ${userCountry.value.name}")
+            AppLog.v(TAG, "userCountry = ${userCountry.value.name}")
         }
     }
 
@@ -53,7 +53,7 @@ class ProfileViewModel(
         currency: String? = null,
         countryId: Int? = null
     ) {
-        Log.i(TAG, "updateProfile - $newUser")
+        AppLog.i(TAG, "updateProfile - $newUser")
         viewModelScope.launch {
             screenState.loading = true
             val result = userRepository.updateUserDetails(
@@ -97,7 +97,7 @@ class ProfileViewModel(
     )
 
     suspend fun logout(): Boolean {
-        Log.i(TAG, "logout")
+        AppLog.i(TAG, "logout")
         if (userRepository.isLoggedIn()) {
             screenState.loading = true
             val it = userRepository.logout()
@@ -116,7 +116,7 @@ class ProfileViewModel(
     }
 
     suspend fun deleteAccount(): Boolean {
-        Log.i(TAG, "deleteAccount")
+        AppLog.i(TAG, "deleteAccount")
         screenState.loading = true
         val it = userRepository.deleteUser()
         screenState.loading = false

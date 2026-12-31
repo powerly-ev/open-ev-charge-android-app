@@ -1,0 +1,26 @@
+package com.powerly.location
+
+/** Place search: Photon, or Google Places from `common:google`. */
+interface PlacesSearch {
+
+    /** The places matching [query]. Empty when nothing matches or the search fails. */
+    suspend fun autoComplete(query: String): List<PlaceItem>
+
+    /** The location of a place, or null when it can't be fetched. */
+    suspend fun fetchLocation(placeId: String): DeviceLocation?
+}
+
+/**
+ * A place found by [PlacesSearch.autoComplete].
+ *
+ * @property placeId The ID of the place.
+ * @property primary The primary text describing the place.
+ * @property secondary The secondary text describing the place.
+ * @property description The full description of the place.
+ */
+data class PlaceItem(
+    val placeId: String = "",
+    val primary: String = "",
+    val secondary: String = "",
+    val description: String = ""
+)

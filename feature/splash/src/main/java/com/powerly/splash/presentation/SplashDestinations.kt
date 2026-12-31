@@ -6,13 +6,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import com.powerly.navigation.AppRoutes
 import com.powerly.splash.presentation.update.UpdateAppDialog
-import com.powerly.ui.theme.LocalMainActivity
+import com.powerly.ui.util.rememberAppActions
 
 fun NavGraphBuilder.splashDestinations(
     navController: NavHostController
 ) {
     composable<AppRoutes.Splash> {
-        val activity = LocalMainActivity.current
+        val appActions = rememberAppActions()
         SplashScreen(
             openWelcomeScreen = {
                 navController.navigate(AppRoutes.User.Welcome) {
@@ -29,7 +29,7 @@ fun NavGraphBuilder.splashDestinations(
                 }
             },
             openAppUpdate = { navController.navigate(AppRoutes.Splash.UpdateApp) },
-            onClose = { activity?.finish() }
+            onClose = appActions.close
         )
     }
 

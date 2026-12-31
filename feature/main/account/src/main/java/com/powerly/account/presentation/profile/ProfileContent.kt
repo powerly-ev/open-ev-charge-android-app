@@ -28,8 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,7 +39,23 @@ import com.powerly.account.presentation.profile.dialogs.ProfileDropMenu
 import com.powerly.core.domain.model.CurrenciesStatus
 import com.powerly.core.domain.model.location.AppCurrency
 import com.powerly.core.domain.model.user.User
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.close
+import com.powerly.resources.ic_arrow_down
+import com.powerly.resources.ic_baseline_more_horiz_24
+import com.powerly.resources.ic_lockicon
+import com.powerly.resources.ic_user_avatar
+import com.powerly.resources.login_enter_first_name
+import com.powerly.resources.login_first_name
+import com.powerly.resources.login_last_name
+import com.powerly.resources.login_password
+import com.powerly.resources.logout_title
+import com.powerly.resources.order_vatId
+import com.powerly.resources.profile
+import com.powerly.resources.profile_email
+import com.powerly.resources.profile_require_email_address
+import com.powerly.resources.profile_select_country
+import com.powerly.resources.save
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.ButtonText
 import com.powerly.ui.components.MyIcon
@@ -59,6 +73,8 @@ import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Preview
 @Composable
@@ -158,9 +174,9 @@ internal fun ProfileScreenContent(
             MyTextField(
                 value = firstName,
                 modifier = Modifier.fillMaxWidth(),
-                error = { stringResource(R.string.login_enter_first_name) },
+                error = { stringResource(Res.string.login_enter_first_name) },
                 isError = { firstNameInvalid },
-                label = stringResource(R.string.login_first_name),
+                label = stringResource(Res.string.login_first_name),
                 onValueChange = {
                     firstNameInvalid = false
                     firstName = it
@@ -170,14 +186,14 @@ internal fun ProfileScreenContent(
                 value = lastName,
                 modifier = Modifier.fillMaxWidth(),
                 onValueChange = { lastName = it },
-                label = stringResource(R.string.login_last_name)
+                label = stringResource(Res.string.login_last_name)
             )
             MyTextField(
                 value = email,
-                error = { stringResource(R.string.profile_require_email_address) },
+                error = { stringResource(Res.string.profile_require_email_address) },
                 isError = { emailInvalid },
                 modifier = Modifier.fillMaxWidth(),
-                label = stringResource(R.string.profile_email),
+                label = stringResource(Res.string.profile_email),
                 enabled = false,
                 onValueChange = {
                     emailInvalid = false
@@ -188,17 +204,17 @@ internal fun ProfileScreenContent(
                 value = vatId,
                 modifier = Modifier.fillMaxWidth(),
                 onValueChange = { vatId = it },
-                label = stringResource(R.string.order_vatId)
+                label = stringResource(Res.string.order_vatId)
             )
             MyPasswordTextField(
                 value = password,
                 modifier = Modifier.fillMaxWidth(),
                 onValueChange = { password = it },
-                label = stringResource(R.string.login_password),
+                label = stringResource(Res.string.login_password),
                 showKeyboard = focusPassword
             )
             ButtonLarge(
-                text = stringResource(R.string.save),
+                text = stringResource(Res.string.save),
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
                 background = MaterialTheme.colorScheme.secondary,
@@ -223,14 +239,14 @@ private fun SectionHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                painter = painterResource(R.drawable.close),
+                painter = painterResource(Res.drawable.close),
                 contentDescription = "",
                 tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.onClick(onClose)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.profile),
+                text = stringResource(Res.string.profile),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
@@ -238,7 +254,7 @@ private fun SectionHeader(
             )
             Box {
                 Icon(
-                    painter = painterResource(R.drawable.ic_baseline_more_horiz_24),
+                    painter = painterResource(Res.drawable.ic_baseline_more_horiz_24),
                     contentDescription = "",
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.clickable {
@@ -285,7 +301,7 @@ private fun SectionTop(
                     )
                     Spacer(Modifier.weight(1f))
                     ButtonText(
-                        text = stringResource(id = R.string.logout_title),
+                        text = stringResource(Res.string.logout_title),
                         background = Color.Transparent,
                         color = MyColors.red500,
                         fontSize = 16.sp,
@@ -294,7 +310,7 @@ private fun SectionTop(
                     )
                 }
                 Image(
-                    painter = painterResource(R.drawable.ic_user_avatar),
+                    painter = painterResource(Res.drawable.ic_user_avatar),
                     contentDescription = null,
                     modifier = Modifier.size(84.dp)
                 )
@@ -337,7 +353,7 @@ private fun SectionCurrency(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.secondary
             )
-            MyIcon(R.drawable.ic_arrow_down)
+            MyIcon(Res.drawable.ic_arrow_down)
         }
     }
 }
@@ -348,7 +364,7 @@ private fun CountryButton(
     onSelectCountry: () -> Unit
 ) {
     if (country.isNullOrEmpty()) ButtonText(
-        text = stringResource(R.string.profile_select_country),
+        text = stringResource(Res.string.profile_select_country),
         background = Color.Transparent,
         color = MaterialTheme.colorScheme.secondary,
         fontSize = 16.sp,
@@ -365,4 +381,4 @@ private fun CountryButton(
 }
 
 @Composable
-private fun LockedIcon() = MyIcon(R.drawable.ic_lockicon)
+private fun LockedIcon() = MyIcon(Res.drawable.ic_lockicon)

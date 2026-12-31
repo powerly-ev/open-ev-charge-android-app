@@ -1,12 +1,12 @@
 package com.powerly.user.presentation.email
 
-import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.location.Country
+import com.powerly.logging.AppLog
 import com.powerly.ui.dialogs.loading.initScreenState
 import com.powerly.user.domain.model.LoginResult
 import com.powerly.user.domain.repository.LoginEmailRepository
@@ -39,7 +39,7 @@ class EmailLoginViewModel(
         screenState.loading = false
         when (result) {
             is ApiStatus.Success -> {
-                Log.i(TAG, "emailCheck - ${result.data}")
+                AppLog.i(TAG, "emailCheck - ${result.data}")
                 return result.data.newUser
             }
 
@@ -57,7 +57,7 @@ class EmailLoginViewModel(
         screenState.loading = true
         val result = emailLoginUseCase(email, password)
         screenState.loading = false
-        Log.i(TAG, "login outcome: ${result.outcome}")
+        AppLog.i(TAG, "login outcome: ${result.outcome}")
         result.error?.let { screenState.showMessage(it) }
         if (result.outcome == LoginResult.VERIFICATION_REQUIRED) {
             this.email.value = email
@@ -101,7 +101,7 @@ class EmailLoginViewModel(
 
     fun resendPinCode() {
         viewModelScope.launch {
-            Log.i(TAG, "resendPinCode")
+            AppLog.i(TAG, "resendPinCode")
             // Toggle the reset pin flag.
             // this clears the existing pin code field
             resetPin.value = resetPin.value.not()

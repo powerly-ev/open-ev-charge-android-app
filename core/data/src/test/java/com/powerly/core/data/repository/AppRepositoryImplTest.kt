@@ -1,169 +1,96 @@
 package com.powerly.core.data.repository
 
+import com.powerly.core.data.TestBackend
 import com.powerly.core.data.datasource.remote.AppRemoteDataSource
 import com.powerly.core.data.datasource.remote.UserRemoteDataSource
-import com.powerly.core.database.LocalDataSource
-import com.powerly.core.database.StorageManager
 import com.powerly.core.domain.model.ApiStatus
-import com.powerly.core.domain.model.asErrorMessage
 import com.powerly.core.domain.model.location.Country
 import com.powerly.core.domain.model.user.User
-import com.powerly.core.network.DeviceHelper
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.coVerifyOrder
-import io.mockk.mockk
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class AppRepositoryImplTest {
-
-    private val appRemoteDataSource = mockk<AppRemoteDataSource>()
-    private val userRemoteDataSource = mockk<UserRemoteDataSource>()
-    private val localDataSource = mockk<LocalDataSource>(relaxed = true)
-    private val storageManager = mockk<StorageManager>(relaxed = true)
-    private val deviceHelper = mockk<DeviceHelper>(relaxed = true)
-    private val dispatcher = UnconfinedTestDispatcher()
-
-    private lateinit var repository: AppRepositoryImpl
+    private val backend = TestBackend()
+    private val repository = AppRepositoryImpl(
+        appRemoteDataSource = AppRemoteDataSource(backend.ktorClient),
+        userRemoteDataSource = UserRemoteDataSource(backend.ktorClient),
+        localDataSource = backend.localDataSource,
+        storageManager = backend.storage,
+        deviceHelper = backend.deviceHelper,
+        ioDispatcher = Dispatchers.Unconfined,
+    )
 
     private val egypt = Country(id = 1, name = "Egypt", iso = "EG")
-
-    @Before
-    fun setUp() {
-        repository = AppRepositoryImpl(
-            appRemoteDataSource = appRemoteDataSource,
-            userRemoteDataSource = userRemoteDataSource,
-            localDataSource = localDataSource,
-            storageManager = storageManager,
-            deviceHelper = deviceHelper,
-            ioDispatcher = dispatcher,
-        )
-    }
-
-    // ---- onboarding / register notification flags --------------------------------------------
+    private val egyptReply = """{"success":1,"data":[{"id":1,"name":"Egypt","iso":"EG"}]}"""
 
     @Test
-    fun `showOnBoardingOnce returns true and disables the flag`() = runTest {
-        coEvery { storageManager.shouldShowOnBoarding() } returns true
-
+    fun showOnBoardingOnceIsTrueOnlyOnce() = runTest {
         assertTrue(repository.showOnBoardingOnce())
-        coVerify(exactly = 1) { storageManager.setShowOnBoarding(false) }
-    }
-
-    @Test
-    fun `showOnBoardingOnce returns false without touching the flag`() = runTest {
-        coEvery { storageManager.shouldShowOnBoarding() } returns false
-
         assertFalse(repository.showOnBoardingOnce())
-        coVerify(exactly = 0) { storageManager.setShowOnBoarding(any()) }
-    }
-
-    // ---- updateCountries: cache-then-network -------------------------------------------------
-
-    @Test
-    fun `updateCountries returns cached data without calling the network`() = runTest {
-        coEvery { localDataSource.getCountries() } returns listOf(egypt)
-
-        val result = repository.updateCountries()
-
-        assertTrue(result is ApiStatus.Success)
-        assertEquals(listOf(egypt), (result as ApiStatus.Success).data)
-        coVerify(exactly = 0) { appRemoteDataSource.getCountries() }
     }
 
     @Test
-    fun `updateCountries fetches and caches when there is no local data`() = runTest {
-        coEvery { localDataSource.getCountries() } returns emptyList()
-        coEvery { appRemoteDataSource.getCountries() } returns ApiStatus.Success(listOf(egypt))
+    fun updateCountriesReturnsCachedDataWithoutCallingTheNetwork() = runTest {
+        backend.localDataSource.insertCountries(listOf(egypt))
 
-        val result = repository.updateCountries()
-
-        assertEquals(listOf(egypt), (result as ApiStatus.Success).data)
-        coVerify(exactly = 1) { localDataSource.insertCountries(listOf(egypt)) }
+        val result = assertIs<ApiStatus.Success<List<Country>>>(repository.updateCountries())
+        assertEquals(listOf(egypt), result.data)
+        assertTrue(backend.requests.isEmpty())
     }
 
     @Test
-    fun `updateCountries does not cache when the network fails`() = runTest {
-        coEvery { localDataSource.getCountries() } returns emptyList()
-        coEvery { appRemoteDataSource.getCountries() } returns ApiStatus.Error("down".asErrorMessage)
+    fun updateCountriesFetchesAndCaches() = runTest {
+        backend.replies["GET countries"] = egyptReply
 
-        val result = repository.updateCountries()
-
-        assertTrue(result is ApiStatus.Error)
-        coVerify(exactly = 0) { localDataSource.insertCountries(any()) }
-    }
-
-    // ---- getCountriesList --------------------------------------------------------------------
-
-    @Test
-    fun `getCountriesList returns local countries when present`() = runTest {
-        coEvery { localDataSource.getCountries() } returns listOf(egypt)
-
-        assertEquals(listOf(egypt), repository.getCountriesList())
-        coVerify(exactly = 0) { appRemoteDataSource.getCountries() }
+        val result = assertIs<ApiStatus.Success<List<Country>>>(repository.updateCountries())
+        assertEquals(listOf(egypt), result.data)
+        assertEquals(listOf(egypt), backend.localDataSource.getCountries())
     }
 
     @Test
-    fun `getCountriesList falls back to the network when local is empty`() = runTest {
-        coEvery { localDataSource.getCountries() } returns emptyList()
-        coEvery { appRemoteDataSource.getCountries() } returns ApiStatus.Success(listOf(egypt))
+    fun updateCountriesDoesNotCacheWhenTheNetworkFails() = runTest {
+        assertIs<ApiStatus.Error>(repository.updateCountries())
+        assertNull(backend.localDataSource.getCountries())
+    }
 
+    @Test
+    fun getCountriesListFallsBackToTheNetwork() = runTest {
+        assertEquals(emptyList(), repository.getCountriesList())
+        backend.replies["GET countries"] = egyptReply
         assertEquals(listOf(egypt), repository.getCountriesList())
     }
 
-    // ---- getUserCountry ----------------------------------------------------------------------
-
     @Test
-    fun `getUserCountry returns null when no country id is stored`() = runTest {
-        coEvery { storageManager.getCountryId() } returns null
-
+    fun getUserCountryResolvesTheStoredCountryId() = runTest {
+        backend.localDataSource.insertCountries(listOf(egypt))
         assertNull(repository.getUserCountry())
-    }
-
-    @Test
-    fun `getUserCountry resolves the stored country id`() = runTest {
-        coEvery { storageManager.getCountryId() } returns 1
-        coEvery { localDataSource.getCountryById(1) } returns egypt
-
+        backend.storage.saveUser(User(id = 1, countryId = 1))
         assertEquals(egypt, repository.getUserCountry())
     }
 
-    // ---- updateAppLanguage -------------------------------------------------------------------
-
     @Test
-    fun `updateAppLanguage saves the user and clears country on success`() = runTest {
-        val user = User(id = 1, firstName = "Jane")
-        coEvery { storageManager.getCurrentLanguage() } returns "en"
-        coEvery { appRemoteDataSource.updateDevice(any()) } returns ApiStatus.Success(true)
-        coEvery { userRemoteDataSource.getUser() } returns ApiStatus.Success(user)
+    fun updateAppLanguageSavesTheUserAndClearsTheCountries() = runTest {
+        backend.localDataSource.insertCountries(listOf(egypt))
+        backend.replies["PUT device"] = """{"success":1}"""
+        backend.replies["GET users/me"] = """{"success":1,"data":{"id":1,"first_name":"Jane"}}"""
 
-        val result = repository.updateAppLanguage("ar")
-
-        assertTrue(result is ApiStatus.Success && result.data)
-        coVerify { storageManager.setCurrentLanguage("ar") }
-        coVerify { storageManager.saveUser(user) }
-        coVerify { storageManager.clearCountry() }
+        assertIs<ApiStatus.Success<Boolean>>(repository.updateAppLanguage("ar"))
+        assertEquals("ar", backend.storage.getCurrentLanguage())
+        assertEquals("Jane", backend.storage.getUser()?.firstName)
+        assertNull(backend.localDataSource.getCountries())
     }
 
     @Test
-    fun `updateAppLanguage rolls back the language when the user refresh fails`() = runTest {
-        coEvery { storageManager.getCurrentLanguage() } returns "en"
-        coEvery { appRemoteDataSource.updateDevice(any()) } returns ApiStatus.Success(true)
-        coEvery { userRemoteDataSource.getUser() } returns ApiStatus.Error("boom".asErrorMessage)
+    fun updateAppLanguageRollsBackWhenTheUserRefreshFails() = runTest {
+        backend.replies["PUT device"] = """{"success":1}"""
 
-        val result = repository.updateAppLanguage("ar")
-
-        assertTrue(result is ApiStatus.Error)
-        coVerifyOrder {
-            storageManager.setCurrentLanguage("ar")
-            storageManager.setCurrentLanguage("en")
-        }
+        assertIs<ApiStatus.Error>(repository.updateAppLanguage("ar"))
+        assertEquals("en", backend.storage.getCurrentLanguage())
     }
 }

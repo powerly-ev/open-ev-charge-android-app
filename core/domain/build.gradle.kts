@@ -1,14 +1,17 @@
-import com.powerly.MyProject
-
 plugins {
-    alias(libs.plugins.powerly.library)
+    alias(libs.plugins.powerly.kmp.library)
     alias(libs.plugins.powerly.serialization)
 }
 
-android {
-    namespace = "${MyProject.NAMESPACE}.core.domain"
-}
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            // exposed by the repository and manager interfaces
+            api(libs.kotlinx.coroutines.core)
+            api(libs.paging.common)
 
-dependencies {
-    implementation(libs.paging.runtime.ktx)
+            implementation(projects.common.platform)
+            implementation(libs.kotlinx.datetime)
+        }
+    }
 }

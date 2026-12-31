@@ -1,40 +1,45 @@
 package com.powerly.vehicles.presentation.vehicleDetails.options
 
-import androidx.annotation.StringRes
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.fuel_electric
+import com.powerly.resources.fuel_fuel
+import com.powerly.resources.fuel_hybrid
+import com.powerly.resources.fuel_other
+import com.powerly.resources.fuel_plug_in_hybrid
 import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
+import org.jetbrains.compose.resources.StringResource
 
 
 internal val fuelTypes = listOf(
     FuelType(
         id = "Gas",
-        title = R.string.fuel_fuel
+        title = Res.string.fuel_fuel
     ), FuelType(
         id = "Electric",
-        title = R.string.fuel_electric
+        title = Res.string.fuel_electric
     ),
     FuelType(
         id = "Hybrid",
-        title = R.string.fuel_hybrid
+        title = Res.string.fuel_hybrid
     ),
     FuelType(
         id = "Hybrid",
-        title = R.string.fuel_plug_in_hybrid
+        title = Res.string.fuel_plug_in_hybrid
     ),
     FuelType(
         id = "Diesel",
-        title = R.string.fuel_other
+        title = Res.string.fuel_other
     )
 )
 
 internal val currentYear: Int =
-    Clock.System.todayIn(TimeZone.currentSystemDefault()).year
+    Clock.System.todayIn(TimeZoneContext.System.currentTimeZone()).year
 
 val years = (2000..currentYear).map { it.toString() }
 
 internal data class FuelType(
     val id: String,
-    @StringRes val title: Int
+    val title: StringResource
 )

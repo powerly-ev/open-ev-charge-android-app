@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.powerly.core.domain.repository.PowerSourceRepository
 import com.powerly.core.domain.model.powerly.Review
+import com.powerly.core.domain.repository.PowerSourceRepository
 import com.powerly.navigation.AppRoutes
 import kotlinx.coroutines.flow.Flow
 import org.koin.core.annotation.KoinViewModel

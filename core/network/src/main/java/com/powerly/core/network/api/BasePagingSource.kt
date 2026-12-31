@@ -2,9 +2,10 @@ package com.powerly.core.network.api
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.powerly.core.network.logApiError
 
 /**
- * Base class for implementing a paging source in Android's Paging 3 library.
+ * Base class for implementing a paging source of the Paging 3 library.
  * This class abstracts the logic for loading pages of data from a remote data source.
  *
  * @param T The type of items being loaded by this paging source.
@@ -45,7 +46,7 @@ class BasePagingSource<T : Any>(
                 else page.plus(1),
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            logApiError(e)
             onPageLoaded?.invoke(-1, 0)
             LoadResult.Error(e)
         }

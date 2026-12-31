@@ -1,6 +1,5 @@
 package com.powerly.home.presentation.map
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,8 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -42,7 +40,13 @@ import com.powerly.core.domain.model.powerly.Amenity
 import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.home.presentation.home.MapPlaceHolder
-import com.powerly.resources.R
+import com.powerly.logging.AppLog
+import com.powerly.resources.Res
+import com.powerly.resources.baseline_near_me_24
+import com.powerly.resources.close
+import com.powerly.resources.home_help
+import com.powerly.resources.ic_search
+import com.powerly.resources.support
 import com.powerly.ui.HomeUiState
 import com.powerly.ui.components.ButtonSmall
 import com.powerly.ui.components.SectionBalance
@@ -51,14 +55,18 @@ import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.map.MapActionButton
 import com.powerly.ui.map.MapViewState
 import com.powerly.ui.map.MyMapScreen
-import com.powerly.ui.map.PowerSourceMarker
+import com.powerly.ui.map.PowerSourceMarkers
 import com.powerly.ui.map.rememberMapState
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "MapScreen"
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun MapScreenPreview() {
     val ps = PowerSource(
@@ -84,7 +92,7 @@ private fun MapScreenPreview() {
             mapState = mapState,
             pagerState = rememberPagerState(
                 initialPage = 0,
-                pageCount = { 0 }
+                pageCount = { nearSources.size }
             ),
             uiState = HomeUiState(),
             selectedPowerSource = { null },
@@ -139,6 +147,7 @@ internal fun MapScreenContent(
                 MyColumn(
                     horizontalAlignment = Alignment.End,
                     modifier = Modifier
+                        .widthIn(max = 420.dp)
                         .fillMaxWidth()
                         .zIndex(2f)
                         .align(Alignment.BottomEnd)
@@ -154,7 +163,7 @@ internal fun MapScreenContent(
                             uiEvents(MapEvents.OpenPowerSource(it))
                         },
                         onSelectPowerSource = {
-                            Log.v(TAG, "onSelectPowerSource")
+                            AppLog.v(TAG, "onSelectPowerSource")
                             uiEvents(MapEvents.SelectPowerSource(it, true))
                         }
                     )
@@ -191,7 +200,7 @@ private fun Header(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.close),
+                    painter = painterResource(Res.drawable.close),
                     modifier = Modifier
                         .width(35.dp)
                         .height(35.dp)
@@ -202,8 +211,8 @@ private fun Header(
 
                 Spacer(modifier = Modifier.weight(1f))
                 if (hasSupport) ButtonSmall(
-                    text = stringResource(id = R.string.home_help),
-                    icon = R.drawable.support,
+                    text = stringResource(Res.string.home_help),
+                    icon = Res.drawable.support,
                     layoutDirection = LayoutDirection.Rtl,
                     cornerRadius = 8.dp,
                     padding = PaddingValues(horizontal = 8.dp),
@@ -228,7 +237,6 @@ private fun SectionMap(
     loadPowerSources: (Double, Double) -> Unit,
     onClickStation: (PowerSource, Boolean) -> Unit
 ) {
-    val powerSources = nearPowerSources()
     var showMap by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -239,21 +247,12 @@ private fun SectionMap(
             onCameraLongMove = loadPowerSources,
             onMapLoaded = { showMap = true }
         ) {
-            powerSources.forEachIndexed { index, ps ->
-                PowerSourceMarker(
-                    animated = true,
-                    zoom = { mapState.currentCameraZoom },
-                    powerSource = ps,
-                    selected = {
-                        (index == 0 && selectedPowerSource() == null)
-                                || selectedPowerSource()?.id == ps.id
-                    },
-                    onClick = {
-                        val selected = selectedPowerSource()?.id == ps.id
-                        onClickStation(ps, selected)
-                    }
-                )
-            }
+            PowerSourceMarkers(
+                powerSources = nearPowerSources,
+                selected = selectedPowerSource,
+                animated = true,
+                onClick = { onClickStation(it, selectedPowerSource()?.id == it.id) }
+            )
         }
         if (!showMap) MapPlaceHolder()
     }
@@ -265,12 +264,12 @@ private fun SectionTools(
     onSearch: () -> Unit,
 ) {
     MapActionButton(
-        icon = R.drawable.ic_search,
+        icon = Res.drawable.ic_search,
         onClick = onSearch
     )
 
     MapActionButton(
-        icon = R.drawable.baseline_near_me_24,
+        icon = Res.drawable.baseline_near_me_24,
         onClick = onLocation
     )
 }

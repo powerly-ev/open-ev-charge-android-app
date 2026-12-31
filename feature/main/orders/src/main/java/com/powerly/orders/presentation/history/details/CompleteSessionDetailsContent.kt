@@ -1,6 +1,5 @@
 package com.powerly.orders.presentation.history.details
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,8 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +34,25 @@ import com.powerly.core.domain.model.location.MyAddress
 import com.powerly.core.domain.model.powerly.PowerSource
 import com.powerly.core.domain.model.powerly.Price
 import com.powerly.core.domain.model.powerly.Session
-import com.powerly.resources.R
+import com.powerly.core.domain.util.DateStyle
+import com.powerly.resources.Res
+import com.powerly.resources.balance
+import com.powerly.resources.close
+import com.powerly.resources.ic_payment_balance
+import com.powerly.resources.location
+import com.powerly.resources.location_delivery_address
+import com.powerly.resources.order_Id
+import com.powerly.resources.order_selected_product
+import com.powerly.resources.order_total
+import com.powerly.resources.sessions_active
+import com.powerly.resources.sessions_booking_id
+import com.powerly.resources.sessions_completed
+import com.powerly.resources.sessions_scheduled
+import com.powerly.resources.station_unit_price_per_kwh_total
+import com.powerly.resources.station_unit_price_per_minute_total
+import com.powerly.resources.time_h
+import com.powerly.resources.time_m
+import com.powerly.resources.time_s
 import com.powerly.ui.components.ButtonSmall
 import com.powerly.ui.containers.LayoutDirectionAny
 import com.powerly.ui.containers.LayoutDirectionLtr
@@ -46,6 +61,9 @@ import com.powerly.ui.extensions.isArabic
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "CompleteSessionDetailsScreen"
 
@@ -105,21 +123,21 @@ private fun SectionHeader(
     onClose: () -> Unit
 ) {
 
-    val title = if (session.isScheduled) R.string.sessions_booking_id else R.string.order_Id
+    val title = if (session.isScheduled) Res.string.sessions_booking_id else Res.string.order_Id
 
     val status = when (session.status) {
-        1 -> R.string.sessions_scheduled
-        2 -> R.string.sessions_completed
-        else -> R.string.sessions_active
+        1 -> Res.string.sessions_scheduled
+        2 -> Res.string.sessions_completed
+        else -> Res.string.sessions_active
     }
 
     val sessionDate = remember {
-        if (session.isScheduled) session.reservedAt("yyyy-MM-dd")
-        else session.deliveredAt("yyyy-MM-dd")
+        if (session.isScheduled) session.reservedAt(DateStyle.DATE)
+        else session.deliveredAt(DateStyle.DATE)
     }
     val sessionTime = remember {
-        if (session.isScheduled) session.reservedAt("h:mm a")
-        else session.deliveredAt("h:mm a")
+        if (session.isScheduled) session.reservedAt(DateStyle.TIME)
+        else session.deliveredAt(DateStyle.TIME)
     }
 
     Row(
@@ -132,7 +150,7 @@ private fun SectionHeader(
     ) {
         Icon(
             modifier = Modifier.clickable { onClose() },
-            painter = painterResource(id = R.drawable.close),
+            painter = painterResource(Res.drawable.close),
             contentDescription = "",
             tint = MaterialTheme.colorScheme.secondary
         )
@@ -143,7 +161,7 @@ private fun SectionHeader(
         ) {
             Row {
                 Text(
-                    text = stringResource(id = title),
+                    text = stringResource(title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary
                 )
@@ -157,7 +175,7 @@ private fun SectionHeader(
 
             MyRow {
                 ButtonSmall(
-                    text = stringResource(id = status),
+                    text = stringResource(status),
                     background = MaterialTheme.colorScheme.tertiary,
                     height = 24.dp,
                     modifier = Modifier.wrapContentWidth()
@@ -193,21 +211,21 @@ private fun SectionSessionDetails(session: Session) {
         modifier = Modifier.padding(horizontal = 8.dp)
     ) {
         ItemSessionDetails(
-            title = R.string.order_selected_product,
+            title = Res.string.order_selected_product,
             value = stringResource(
-                id = if (session.isTimedSession) R.string.station_unit_price_per_minute_total
-                else R.string.station_unit_price_per_kwh_total,
+                if (session.isTimedSession) Res.string.station_unit_price_per_minute_total
+                else Res.string.station_unit_price_per_kwh_total,
                 unitPrice(session),
                 session.currency,
                 session.formatedQuantity(
-                    h = stringResource(R.string.time_h),
-                    m = stringResource(R.string.time_m),
-                    s = stringResource(R.string.time_s),
+                    h = stringResource(Res.string.time_h),
+                    m = stringResource(Res.string.time_m),
+                    s = stringResource(Res.string.time_s),
                 )
             )
         )
         ItemSessionDetails(
-            title = R.string.order_total,
+            title = Res.string.order_total,
             value1 = session.price,
             value2 = session.currency,
             style = MaterialTheme.typography.bodyMedium.copy(
@@ -231,7 +249,7 @@ fun SectionPayment() {
             ), modifier = Modifier.padding(vertical = 4.dp)
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_payment_balance),
+                painter = painterResource(Res.drawable.ic_payment_balance),
                 contentDescription = "",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -241,7 +259,7 @@ fun SectionPayment() {
         }
 
         Text(
-            text = stringResource(id = R.string.balance),
+            text = stringResource(Res.string.balance),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.secondary
         )
@@ -250,7 +268,7 @@ fun SectionPayment() {
 
 @Composable
 private fun ItemSessionDetails(
-    @StringRes title: Int,
+    title: StringResource,
     value: Any
 ) {
     Column(
@@ -262,7 +280,7 @@ private fun ItemSessionDetails(
         )
         Row(Modifier.fillMaxWidth()) {
             Text(
-                text = stringResource(id = title),
+                text = stringResource(title),
                 style = style
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -276,7 +294,7 @@ private fun ItemSessionDetails(
 
 @Composable
 private fun ItemSessionDetails(
-    @StringRes title: Int,
+    title: StringResource,
     value1: Any,
     value2: Any,
     style: TextStyle = MaterialTheme.typography.bodyMedium.copy(
@@ -289,7 +307,7 @@ private fun ItemSessionDetails(
     ) {
         Row(Modifier.fillMaxWidth()) {
             Text(
-                text = stringResource(id = title),
+                text = stringResource(title),
                 style = style
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -309,12 +327,12 @@ fun SectionAddress(address: String) {
     Column(Modifier.fillMaxWidth()) {
         MyRow(spacing = 4.dp) {
             Icon(
-                painter = painterResource(id = R.drawable.location),
+                painter = painterResource(Res.drawable.location),
                 contentDescription = "",
                 tint = MaterialTheme.colorScheme.secondary
             )
             Text(
-                text = stringResource(id = R.string.location_delivery_address),
+                text = stringResource(Res.string.location_delivery_address),
                 style = MaterialTheme.typography.titleSmall
             )
         }

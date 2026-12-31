@@ -17,6 +17,7 @@ import com.powerly.core.network.isSuccessful
 import com.powerly.core.network.needToRefreshToken
 import com.powerly.core.network.safeApiActionRaw
 import com.powerly.core.network.safeApiCall
+import com.powerly.logging.AppLog
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -85,7 +86,7 @@ internal class UserRemoteDataSource(
             }
         } else AuthStatus.Error(response.asErrorMessage())
     } catch (e: Exception) {
-        e.printStackTrace()
+        AppLog.e(TAG, "authentication request failed", e)
         AuthStatus.Error(e.asErrorMessage())
     }
 
@@ -98,5 +99,9 @@ internal class UserRemoteDataSource(
 
     suspend fun deleteUser(): ApiStatus<Boolean> = safeApiActionRaw {
         client.delete(ApiEndpoints.ME)
+    }
+
+    private companion object {
+        const val TAG = "UserRemoteDataSource"
     }
 }

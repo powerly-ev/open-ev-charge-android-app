@@ -1,7 +1,5 @@
 package com.powerly.home.presentation.map
 
-import android.util.Log
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -12,9 +10,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.powerly.core.domain.model.location.Target
 import com.powerly.core.domain.model.powerly.PowerSource
+import com.powerly.logging.AppLog
 import com.powerly.ui.HomeUiState
 import com.powerly.ui.dialogs.locationSearch.LocationSearchDialog
 import com.powerly.ui.dialogs.rememberMyDialogState
+import com.powerly.ui.util.BackHandler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -50,7 +50,7 @@ fun MapScreen(
         if (moveCamera) mapState.moveCameraKeepZoom(powerSource.location)
         if (updateMarkers) mapState.updateMarkers()
         val index = powerSources.indexOfFirst { it.id == powerSource.id }
-        Log.i(TAG, "selectPowerSource - ${powerSource.title} - index:$index")
+        AppLog.i(TAG, "selectPowerSource - ${powerSource.title} - index:$index")
         coroutineScope.launch {
             pageState.safeScrollTo(index)
         }
@@ -65,7 +65,7 @@ fun MapScreen(
 
     LaunchedEffect(Unit) {
         if (selectedPowerSource == null) {
-            selectedPowerSource = powerSources.getOrNull(0)
+            selectedPowerSource = viewModel.nearestStation()
         }
         selectedPowerSource?.let {
             delay(1000)
@@ -77,7 +77,7 @@ fun MapScreen(
     LocationSearchDialog(
         state = locationSearchDialog,
         onSelectPlace = {
-            Log.e(TAG, "loadPowerSources")
+            AppLog.e(TAG, "loadPowerSources")
             loadNearPowerSources(it)
             mapState.moveCamera(it)
         }
@@ -104,7 +104,7 @@ fun MapScreen(
             }
 
             is MapEvents.NearPowerSources -> {
-                Log.e(TAG, "loadPowerSources")
+                AppLog.e(TAG, "loadPowerSources")
                 loadNearPowerSources(it.target)
             }
 

@@ -1,0 +1,34 @@
+# Pull requests into test and main: runs the tests and debug builds, without the repository secrets.
+name: Pull request
+
+on:
+  pull_request:
+    branches: [test, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Run the unit tests
+        run: ./gradlew testAndroidHostTest --continue
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-reports
+          path: "**/build/reports/tests/"
+
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: all
+      environment: test

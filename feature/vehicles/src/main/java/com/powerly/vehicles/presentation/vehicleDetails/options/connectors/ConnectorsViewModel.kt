@@ -3,13 +3,13 @@ package com.powerly.vehicles.presentation.vehicleDetails.options.connectors
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.powerly.core.domain.model.ApiStatus
-import com.powerly.core.domain.repository.PowerSourceRepository
 import com.powerly.core.domain.model.powerly.Connector
-import org.koin.core.annotation.KoinViewModel
+import com.powerly.core.domain.repository.PowerSourceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.koin.core.annotation.KoinViewModel
 
 
 

@@ -1,6 +1,5 @@
 package com.powerly.user.presentation.welcome.agreement
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,13 +7,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import org.koin.androidx.compose.koinViewModel
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.welcome_privacy_policy
+import com.powerly.resources.welcome_terms_condition
 import com.powerly.ui.dialogs.MyProgressView
 import com.powerly.ui.dialogs.webview.WebViewPage
 import com.powerly.ui.dialogs.webview.WebViewScreen
+import com.powerly.ui.util.BackHandler
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAG = "UserAgreementDialog"
 
@@ -24,16 +26,15 @@ internal fun UserAgreementDialog(
     type: Int,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var webViewPage by remember { mutableStateOf<WebViewPage?>(null) }
 
     fun getUserAgreement(type: Int) {
         coroutineScope.launch {
             val title = if (type == 1) {
-                context.getString(R.string.welcome_privacy_policy)
+                getString(Res.string.welcome_privacy_policy)
             } else {
-                context.getString(R.string.welcome_terms_condition)
+                getString(Res.string.welcome_terms_condition)
             }
             val url = viewModel.getUserAgreementLink(type).orEmpty()
             webViewPage = WebViewPage(

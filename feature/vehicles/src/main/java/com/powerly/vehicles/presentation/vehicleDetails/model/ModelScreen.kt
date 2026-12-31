@@ -6,7 +6,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.powerly.core.domain.model.ApiStatus
 import com.powerly.core.domain.model.powerly.VehicleModel
 import com.powerly.navigation.IRoute
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAG = "ModelScreen"
 

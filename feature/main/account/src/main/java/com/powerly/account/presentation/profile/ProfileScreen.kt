@@ -5,16 +5,21 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.logout_confirmation
+import com.powerly.resources.logout_title
+import com.powerly.resources.no
+import com.powerly.resources.profile_confirm_delete_account
+import com.powerly.resources.profile_delete_account_description
+import com.powerly.resources.yes
 import com.powerly.ui.dialogs.alert.AlertDialogProperties
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.alert.rememberAlertDialogState
 import com.powerly.ui.dialogs.countries.CountriesDialog
 import com.powerly.ui.dialogs.rememberMyDialogState
 import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAG = "ProfileScreen"
 
@@ -26,7 +31,6 @@ internal fun ProfileScreen(
     focusPassword: Boolean = false,
     onClose: () -> Unit,
 ) {
-    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
     val screenState = remember { viewModel.screenState }
@@ -47,10 +51,10 @@ internal fun ProfileScreen(
 
     MyAlertDialog(
         state = signOutDialog,
-        title = stringResource(R.string.logout_title),
-        message = stringResource(R.string.logout_confirmation),
-        positiveButton = stringResource(R.string.yes),
-        negativeButton = stringResource(R.string.no),
+        title = stringResource(Res.string.logout_title),
+        message = stringResource(Res.string.logout_confirmation),
+        positiveButton = stringResource(Res.string.yes),
+        negativeButton = stringResource(Res.string.no),
         positiveButtonClick = {
             coroutineScope.launch {
                 val loggedOut = viewModel.logout()
@@ -62,11 +66,11 @@ internal fun ProfileScreen(
     MyAlertDialog(
         state = deleteAccountDialog,
         message = """
-                    ${context.getString(R.string.profile_confirm_delete_account)}
-                    ${context.getString(R.string.profile_delete_account_description)}
+                    ${stringResource(Res.string.profile_confirm_delete_account)}
+                    ${stringResource(Res.string.profile_delete_account_description)}
                     """.trimIndent(),
-        positiveButton = stringResource(R.string.yes),
-        negativeButton = stringResource(R.string.no),
+        positiveButton = stringResource(Res.string.yes),
+        negativeButton = stringResource(Res.string.no),
         positiveButtonClick = {
             coroutineScope.launch {
                 val deleted = viewModel.deleteAccount()

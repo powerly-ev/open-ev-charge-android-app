@@ -1,42 +1,37 @@
-/*
- * Copyright 2022 The Android Open Source Project
- *
- *   Licensed under the Apache License, Version 2.0 (the "License");
- *   you may not use this file except in compliance with the License.
- *   You may obtain a copy of the License at
- *
- *       https://www.apache.org/licenses/LICENSE-2.0
- *
- *   Unless required by applicable law or agreed to in writing, software
- *   distributed under the License is distributed on an "AS IS" BASIS,
- *   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *   See the License for the specific language governing permissions and
- *   limitations under the License.
- */
-
 import com.android.build.api.dsl.TestExtension
-import com.android.build.api.dsl.TestProductFlavor
-import com.powerly.configureFlavors
-import com.powerly.configureKotlinAndroid
 import com.powerly.libs
-import com.powerly.targetSdk
+import com.powerly.version
+import com.powerly.versionInt
+import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.configure
 
+/** A module that tests the installed Android app, with the flavors of `app:android`. */
 class AndroidTestConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            apply(plugin = "com.android.test")
+            pluginManager.apply("com.android.test")
 
             extensions.configure<TestExtension> {
-                configureKotlinAndroid(this)
-                defaultConfig.targetSdk = libs.targetSdk
-                configureFlavors<TestProductFlavor>(this)
-                buildTypes {
-                    register("preRelease") {
+                compileSdk {
+                    version = release(libs.versionInt("android-compileSdk")) {
+                        minorApiLevel = libs.versionInt("android-compileSdkMinor")
                     }
+                }
+                defaultConfig {
+                    minSdk = libs.versionInt("android-minSdk")
+                    targetSdk = libs.versionInt("android-targetSdk")
+                }
+                compileOptions {
+                    val javaVersion = JavaVersion.toVersion(libs.version("java-version"))
+                    sourceCompatibility = javaVersion
+                    targetCompatibility = javaVersion
+                }
+                flavorDimensions += "services"
+                productFlavors {
+                    create("default") { dimension = "services" }
+                    create("gms") { dimension = "services" }
                 }
             }
         }

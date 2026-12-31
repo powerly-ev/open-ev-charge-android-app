@@ -11,11 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.next
+import com.powerly.resources.skip
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.SlidingCarousel
 import com.powerly.ui.containers.MyColumn
@@ -24,6 +25,7 @@ import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Preview(locale = "en", heightDp = 500)
 @Composable
@@ -70,13 +72,13 @@ fun OnBoardingScreenContent(
                                 horizontal = 16.dp
                             )
                             .onClick(onDone),
-                        text = stringResource(id = R.string.skip),
+                        text = stringResource(Res.string.skip),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.tertiary
                     )
                 }
                 if (onDone != null) ButtonLarge(
-                    text = stringResource(id = R.string.next),
+                    text = stringResource(Res.string.next),
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onNext
                 )

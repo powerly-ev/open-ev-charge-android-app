@@ -28,16 +28,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -48,7 +44,34 @@ import com.powerly.core.domain.model.powerly.Connector
 import com.powerly.core.domain.model.powerly.ConnectorStatus
 import com.powerly.core.domain.model.powerly.Media
 import com.powerly.core.domain.model.powerly.PowerSource
-import com.powerly.resources.R
+import com.powerly.core.domain.util.toFixed
+import com.powerly.resources.Res
+import com.powerly.resources.arrow_right
+import com.powerly.resources.arrow_turn_up_right
+import com.powerly.resources.baseline_favorite_border_24
+import com.powerly.resources.baseline_near_me_24
+import com.powerly.resources.call_icon
+import com.powerly.resources.charge
+import com.powerly.resources.checked_sign
+import com.powerly.resources.close
+import com.powerly.resources.dollar_symbol
+import com.powerly.resources.ic_baseline_access_time_24
+import com.powerly.resources.logo
+import com.powerly.resources.outline_info_24
+import com.powerly.resources.station_charging_how_to
+import com.powerly.resources.station_charging_start
+import com.powerly.resources.station_details_amenities
+import com.powerly.resources.station_details_descriptions
+import com.powerly.resources.station_details_parking
+import com.powerly.resources.station_drive
+import com.powerly.resources.station_km_away
+import com.powerly.resources.station_kwh_value
+import com.powerly.resources.station_max
+import com.powerly.resources.station_max_value
+import com.powerly.resources.station_number
+import com.powerly.resources.station_per_kwh
+import com.powerly.resources.station_per_minute
+import com.powerly.resources.wallet
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.components.ButtonSmall
 import com.powerly.ui.components.ItemConnector
@@ -66,9 +89,11 @@ import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.extensions.asBorder
 import com.powerly.ui.extensions.onClick
 import com.powerly.ui.screen.MyScreen
+import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
-import java.util.Locale
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val powerSource = PowerSource(
     id = "1",
@@ -101,6 +126,7 @@ private val powerSource = PowerSource(
 }
 
 @Preview
+@WideScreenPreviews
 @Composable
 private fun PowerSourceScreenPreview() {
     AppTheme {
@@ -191,7 +217,7 @@ internal fun Header(
                     ) {
                         if (isVerified) {
                             Icon(
-                                painter = painterResource(id = R.drawable.checked_sign),
+                                painter = painterResource(Res.drawable.checked_sign),
                                 modifier = Modifier.size(18.dp),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
@@ -209,7 +235,7 @@ internal fun Header(
 
                     if (hasContact) IconButton(onClick = onContact) {
                         Icon(
-                            painter = painterResource(id = R.drawable.call_icon),
+                            painter = painterResource(Res.drawable.call_icon),
                             tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(24.dp),
                             contentDescription = null
@@ -220,7 +246,7 @@ internal fun Header(
             navigationIcon = {
                 IconButton(onClick = onClose) {
                     Icon(
-                        painter = painterResource(id = R.drawable.close),
+                        painter = painterResource(Res.drawable.close),
                         tint = MaterialTheme.colorScheme.secondary,
                         contentDescription = null
                     )
@@ -242,14 +268,13 @@ private fun SectionStation(
         border = 1.dp.asBorder,
         spacing = 8.dp
     ) {
-        val context = LocalContext.current
-        val sourceUptime = remember { PowerSourceUptime(powerSource, context) }
+        val sourceUptime = powerSourceUptime(powerSource)
 
         if (sourceUptime.hasTime) MyRow(
             spacing = 8.dp,
             verticalAlignment = Alignment.Top
         ) {
-            StationIcon(icon = R.drawable.ic_baseline_access_time_24)
+            StationIcon(icon = Res.drawable.ic_baseline_access_time_24)
             MyColumn(
                 modifier = Modifier.weight(1f),
                 spacing = 4.dp
@@ -273,7 +298,7 @@ private fun SectionStation(
                     }
                     sourceUptime.icon?.let { icon ->
                         Icon(
-                            painter = painterResource(id = icon),
+                            painter = painterResource(icon),
                             contentDescription = "",
                             modifier = Modifier.size(18.dp),
                             tint = MyColors.red500
@@ -288,7 +313,7 @@ private fun SectionStation(
             }
             Icon(
                 painter = painterResource(
-                    id = R.drawable.baseline_favorite_border_24
+                    Res.drawable.baseline_favorite_border_24
                 ),
                 contentDescription = "",
                 modifier = Modifier.size(24.dp)
@@ -351,13 +376,13 @@ internal fun SectionRating(
             .onClick(onClick, enabled = onClick != null),
         spacing = 8.dp
     ) {
-        StationIcon(label = "%.1f".format(Locale.US, powerSource.rating))
+        StationIcon(label = powerSource.rating.toFixed(1))
         RatingBar(
             modifier = Modifier.weight(1f),
             rating = powerSource.rating
         )
         if (onClick != null) Icon(
-            painter = painterResource(R.drawable.arrow_right),
+            painter = painterResource(Res.drawable.arrow_right),
             contentDescription = "",
             modifier = Modifier.size(24.dp)
         )
@@ -386,7 +411,7 @@ private fun SectionCharging(
                 .clickable { uiEvents(SourceEvents.Balance) },
             spacing = 0.dp
         ) {
-            StationIcon(icon = R.drawable.wallet)
+            StationIcon(icon = Res.drawable.wallet)
 
             Spacer(modifier = Modifier.weight(1f))
 
@@ -410,7 +435,7 @@ private fun SectionCharging(
             Spacer(modifier = Modifier.weight(1f))
 
             Icon(
-                painter = painterResource(id = R.drawable.arrow_right),
+                painter = painterResource(Res.drawable.arrow_right),
                 contentDescription = "",
                 modifier = Modifier.size(24.dp)
             )
@@ -421,16 +446,16 @@ private fun SectionCharging(
             onClick = onCharge,
             enabled = { powerSource.isOpen && powerSource.isAvailable },
             layoutDirection = LayoutDirection.Rtl,
-            text = stringResource(id = R.string.station_charging_start),
-            icon = R.drawable.charge,
+            text = stringResource(Res.string.station_charging_start),
+            icon = Res.drawable.charge,
             color = if (powerSource.isNear && powerSource.isAvailable) MyColors.white
             else MaterialTheme.colorScheme.secondary,
             background = if (powerSource.isNear && powerSource.isAvailable) MaterialTheme.colorScheme.secondary
             else MyColors.buttonColor
         )
         ButtonSmall(
-            text = stringResource(R.string.station_charging_how_to),
-            icon = R.drawable.outline_info_24,
+            text = stringResource(Res.string.station_charging_how_to),
+            icon = Res.drawable.outline_info_24,
             layoutDirection = LayoutDirection.Rtl,
             padding = PaddingValues(horizontal = 8.dp),
             color = Color.White,
@@ -457,7 +482,7 @@ internal fun SectionLocation(
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             MyRow(spacing = 0.dp) {
                 Icon(
-                    painter = painterResource(id = R.drawable.arrow_turn_up_right),
+                    painter = painterResource(Res.drawable.arrow_turn_up_right),
                     contentDescription = "",
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(14.dp)
@@ -465,8 +490,8 @@ internal fun SectionLocation(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(
-                        R.string.station_km_away,
-                        powerSource.distance()
+                        Res.string.station_km_away,
+                        powerSource.distance().toFixed(1)
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary
@@ -474,7 +499,7 @@ internal fun SectionLocation(
 
                 Spacer(modifier = Modifier.weight(1f))
                 Icon(
-                    painter = painterResource(id = R.drawable.charge),
+                    painter = painterResource(Res.drawable.charge),
                     contentDescription = "",
                     modifier = Modifier.size(24.dp)
                 )
@@ -482,7 +507,7 @@ internal fun SectionLocation(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(
-                            id = R.string.station_kwh_value,
+                            Res.string.station_kwh_value,
                             powerSource.maxConnector?.maxPower ?: 0
                         ),
                         style = MaterialTheme.typography.bodySmall,
@@ -490,7 +515,7 @@ internal fun SectionLocation(
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                     Text(
-                        text = stringResource(id = R.string.station_max),
+                        text = stringResource(Res.string.station_max),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -501,8 +526,8 @@ internal fun SectionLocation(
         ButtonLarge(
             modifier = Modifier.fillMaxWidth(),
             layoutDirection = LayoutDirection.Rtl,
-            text = stringResource(id = R.string.station_drive),
-            icon = R.drawable.baseline_near_me_24,
+            text = stringResource(Res.string.station_drive),
+            icon = Res.drawable.baseline_near_me_24,
             onClick = onDriveToStation,
             color = if (powerSource.isNear.not() && powerSource.isAvailable) Color.White
             else MaterialTheme.colorScheme.secondary,
@@ -547,7 +572,7 @@ private fun SectionDetails(powerSource: PowerSource) {
     ) {
         Text(
             text = stringResource(
-                id = R.string.station_number,
+                Res.string.station_number,
                 powerSource.id
             ),
             modifier = Modifier.fillMaxWidth(),
@@ -556,14 +581,14 @@ private fun SectionDetails(powerSource: PowerSource) {
             color = MaterialTheme.colorScheme.secondary,
         )
         ItemDetails(
-            title = stringResource(id = R.string.station_details_parking),
+            title = stringResource(Res.string.station_details_parking),
             value = "Free"
         )
 
         SectionAmenities(powerSource)
 
         ItemDetails(
-            title = stringResource(id = R.string.station_details_descriptions),
+            title = stringResource(Res.string.station_details_descriptions),
             value = powerSource.description.orEmpty()
         )
     }
@@ -575,7 +600,7 @@ private fun SectionDetails(powerSource: PowerSource) {
 private fun SectionAmenities(powerSource: PowerSource) {
     MyColumn(spacing = 8.dp) {
         Text(
-            text = stringResource(id = R.string.station_details_amenities),
+            text = stringResource(Res.string.station_details_amenities),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary
         )
@@ -595,7 +620,7 @@ private fun ItemAmenity(amenity: Amenity) {
     MyRow(spacing = 4.dp) {
         NetworkImage(
             src = amenity.icon.orEmpty(),
-            placeHolder = R.drawable.logo,
+            placeHolder = Res.drawable.logo,
             modifier = Modifier.size(24.dp)
         )
         Text(
@@ -609,12 +634,12 @@ private fun ItemAmenity(amenity: Amenity) {
 
 @Composable
 private fun SectionPrice(powerSource: PowerSource) {
-    val price = powerSource.price ?: return
+    val price = powerSource.price
     MyRow(modifier = Modifier.fillMaxWidth(), spacing = 4.dp) {
-        StationIcon(icon = R.drawable.dollar_symbol)
+        StationIcon(icon = Res.drawable.dollar_symbol)
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-            "%.2f".format(Locale.US, price),
+            price.toFixed(2),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -624,8 +649,8 @@ private fun SectionPrice(powerSource: PowerSource) {
             color = MaterialTheme.colorScheme.tertiary
         )
         val chargingUnit = stringResource(
-            if (powerSource.isTimedPrice) R.string.station_per_minute
-            else R.string.station_per_kwh
+            if (powerSource.isTimedPrice) Res.string.station_per_minute
+            else Res.string.station_per_kwh
         )
         Text(
             chargingUnit.replaceFirstChar(Char::lowercase),
@@ -634,7 +659,7 @@ private fun SectionPrice(powerSource: PowerSource) {
         )
         powerSource.sessionLimit?.let {
             if (it > 0) Text(
-                text = stringResource(R.string.station_max_value, it),
+                text = stringResource(Res.string.station_max_value, it),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.secondary
             )

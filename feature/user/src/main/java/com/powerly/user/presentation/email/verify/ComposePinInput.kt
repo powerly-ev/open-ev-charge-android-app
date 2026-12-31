@@ -14,8 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.powerly.ui.components.rememberTextFieldState
 import kotlinx.coroutines.delay
 
 
@@ -106,27 +108,25 @@ fun ComposePinInput(
         modifier = Modifier.fillMaxWidth()
     ) {
         BasicTextField(
-            value = value,
-            onValueChange = { text ->
-                if (text.length <= maxSize) {
+            state = rememberTextFieldState(
+                value = value,
+                onValueChange = { text ->
                     onValueChange(text)
                     if (text.length == maxSize) onPinComplete(text)
                 }
-            },
+            ),
+            inputTransformation = InputTransformation.maxLengthReject(maxSize),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
             ),
-            keyboardActions = KeyboardActions(
-                onDone = {
-                    if (value.length == maxSize) onPinComplete(value)
-                }
-            ),
+            onKeyboardAction = {
+                if (value.length == maxSize) onPinComplete(value)
+            },
             modifier = Modifier
                 .alpha(0.01f)
                 .onFocusChanged { focusedState.value = it.isFocused }
-                .focusRequester(focusRequester)
-                .clickable { showKeyboard() },
+                .focusRequester(focusRequester),
             textStyle = TextStyle.Default.copy(color = Color.Transparent)
         )
 

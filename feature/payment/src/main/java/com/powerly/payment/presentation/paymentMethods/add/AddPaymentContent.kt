@@ -1,6 +1,5 @@
 package com.powerly.payment.presentation.paymentMethods.add
 
-import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,13 +17,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.card_scanner
+import com.powerly.resources.payment_card_add
+import com.powerly.resources.payment_card_scan
+import com.powerly.stripe.CardDetails
+import com.powerly.stripe.CardInput
 import com.powerly.ui.components.ButtonLarge
 import com.powerly.ui.dialogs.loading.ScreenState
 import com.powerly.ui.dialogs.loading.rememberScreenState
@@ -35,11 +36,9 @@ import com.powerly.ui.screen.ScreenHeader
 import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import com.powerly.ui.theme.myBorder
-import com.stripe.android.model.PaymentMethodCreateParams
-import com.stripe.android.view.CardInputListener
-import com.stripe.android.view.CardInputWidget
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "AddPaymentScreen"
 
@@ -60,19 +59,19 @@ private fun AddPaymentScreenPreview() {
 internal fun AddPaymentScreenContent(
     screenState: ScreenState = rememberScreenState(),
     cardNumber: Flow<String>,
-    onAddCard: (PaymentMethodCreateParams) -> Unit,
+    onAddCard: (CardDetails) -> Unit,
     onScanCard: () -> Unit,
     onClose: () -> Unit
 ) {
     var cardParms by remember {
-        mutableStateOf<PaymentMethodCreateParams?>(null)
+        mutableStateOf<CardDetails?>(null)
     }
 
     MyScreen(
         screenState = screenState,
         header = {
             ScreenHeader(
-                title = stringResource(R.string.payment_card_add),
+                title = stringResource(Res.string.payment_card_add),
                 onClose = onClose
             )
         },
@@ -106,7 +105,7 @@ internal fun AddPaymentScreenContent(
         }
         Spacer(Modifier.height(8.dp))
         ButtonLarge(
-            text = stringResource(R.string.payment_card_add),
+            text = stringResource(Res.string.payment_card_add),
             color = Color.White,
             modifier = Modifier.fillMaxWidth(),
             background = MaterialTheme.colorScheme.secondary,
@@ -115,10 +114,10 @@ internal fun AddPaymentScreenContent(
             onClick = { cardParms?.let { onAddCard(it) } }
         )
         ButtonLarge(
-            text = stringResource(R.string.payment_card_scan),
+            text = stringResource(Res.string.payment_card_scan),
             color = MaterialTheme.colorScheme.secondary,
             layoutDirection = LayoutDirection.Rtl,
-            icon = R.drawable.card_scanner,
+            icon = Res.drawable.card_scanner,
             modifier = Modifier.fillMaxWidth(),
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 fontWeight = FontWeight.Medium
@@ -127,66 +126,4 @@ internal fun AddPaymentScreenContent(
             onClick = onScanCard
         )
     }
-}
-
-@Composable
-private fun CardInput(
-    cardNumber: Flow<String>,
-    onFillCard: (PaymentMethodCreateParams?) -> Unit
-) {
-    var inputWidget by remember { mutableStateOf<CardInputWidget?>(null) }
-    var cardComplete by remember { mutableStateOf(false) }
-    var cvcComplete by remember { mutableStateOf(false) }
-    var yearComplete by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        cardNumber.collect { card ->
-            Log.v(TAG, "cardNumber = $card")
-            inputWidget?.setCardNumber(card)
-            inputWidget?.requestFocus()
-        }
-    }
-
-    fun cardUpdatedEvent() {
-        if (cardComplete && cvcComplete && yearComplete) {
-            Log.v(TAG, "cardUpdatedEvent")
-            inputWidget?.paymentMethodCreateParams?.let {
-                Log.i(TAG, "onFillCard = $it")
-                onFillCard(it)
-            }
-        } else onFillCard(null)
-    }
-
-    AndroidView(
-        modifier = Modifier.fillMaxWidth(),
-        factory = { context ->
-            CardInputWidget(context).apply {
-                inputWidget = this
-                postalCodeEnabled = false
-                setCardInputListener(object : CardInputListener {
-                    override fun onCardComplete() {
-                        cardComplete = true
-                        cardUpdatedEvent()
-                    }
-
-                    override fun onCvcComplete() {
-                        Log.v(TAG, "onCvcComplete")
-                        cvcComplete = true
-                        cardUpdatedEvent()
-                    }
-
-                    override fun onExpirationComplete() {
-                        Log.v(TAG, "onExpirationComplete")
-                        yearComplete = true
-                        cardUpdatedEvent()
-                    }
-
-                    override fun onFocusChange(focusField: CardInputListener.FocusField) {
-                    }
-
-                    override fun onPostalCodeComplete() {
-                    }
-                })
-            }
-        }
-    )
 }

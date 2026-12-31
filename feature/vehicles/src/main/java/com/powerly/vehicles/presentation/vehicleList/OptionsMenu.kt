@@ -1,12 +1,14 @@
 package com.powerly.vehicles.presentation.vehicleList
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.powerly.core.domain.model.powerly.Vehicle
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.delete
+import com.powerly.resources.edit
 import com.powerly.ui.dialogs.ItemOptionsMenu
 import com.powerly.ui.dialogs.MyDropdownMenu
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun OptionsMenu(
@@ -22,7 +24,7 @@ internal fun OptionsMenu(
     ) {
 
         ItemOptionsMenu(
-            title = stringResource(id = R.string.edit),
+            title = stringResource(Res.string.edit),
             onClick = {
                 uiEvents(VehicleEvents.Edit(vehicle))
                 onClose()
@@ -30,7 +32,7 @@ internal fun OptionsMenu(
         )
 
         ItemOptionsMenu(
-            title = stringResource(id = R.string.delete),
+            title = stringResource(Res.string.delete),
             onClick = {
                 uiEvents(VehicleEvents.Delete(vehicle))
                 onClose()
@@ -38,4 +40,3 @@ internal fun OptionsMenu(
         )
     }
 }
-

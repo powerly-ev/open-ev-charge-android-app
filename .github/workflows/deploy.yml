@@ -1,0 +1,106 @@
+# Pushes to test and main: the APK and the IPA go to Slack, the iOS app to TestFlight and the web app to GitHub Pages.
+# test deploys debug builds on the test server, main deploys release builds on the production server.
+# Each push runs every build, so change these branches with pull requests only.
+name: Deploy
+
+on:
+  push:
+    branches: [test, main]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: android
+      environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+      slack: true
+    secrets: inherit
+
+  ios:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: ios
+      environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+      slack: true
+    secrets: inherit
+
+  web:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: web
+      environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+      upload: true
+    secrets: inherit
+
+  # main is at the root of the website, test is in /test
+  pages:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # one at a time, since both websites are in one branch
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: ${{ runner.temp }}/web
+      - name: Publish the website
+        run: |
+          unzip -q "$RUNNER_TEMP/web/Powerly-web.zip" -d "$RUNNER_TEMP/site"
+          bash .github/scripts/pages.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/site"
+
+  # off until the repository variable TESTFLIGHT is true
+  testflight:
+    if: vars.TESTFLIGHT == 'true'
+    runs-on: macos-26
+    timeout-minutes: 90
+    # one upload at a time, since each takes the next build number
+    concurrency:
+      group: testflight
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          secrets: ${{ secrets[github.ref_name == 'main' && 'SECRETS_PRODUCTION' || 'SECRETS_DEBUG'] }}
+          local_properties: ${{ secrets.LOCAL_PROPERTIES }}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+
+      - name: Upload to TestFlight
+        id: testflight
+        working-directory: fastlane
+        env:
+          CONFIGURATION: ${{ github.ref_name == 'main' && 'Release' || 'Debug' }}
+          IOS_SCHEME: ${{ vars.IOS_SCHEME || 'iosApp' }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+          # downloading the Swift packages takes longer than the default
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "300"
+        run: |
+          bundle install
+          bundle exec fastlane ios deploy
+
+      - name: Notify Slack
+        env:
+          BUILD_NUMBER: ${{ steps.testflight.outputs.build_number }}
+          SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: bash .github/scripts/slack.sh "✅ iOS ($GITHUB_REF_NAME) build $BUILD_NUMBER uploaded to TestFlight"

@@ -5,13 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import com.powerly.navigation.IRoute
-import com.powerly.vehicles.presentation.newVehicle.NewVehicleViewModel
-import com.powerly.vehicles.presentation.vehicleDetails.options.connectors.ConnectorsDialog
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.fuel_electric
 import com.powerly.ui.components.rememberPickerState
 import com.powerly.ui.dialogs.rememberMyDialogState
+import com.powerly.vehicles.presentation.newVehicle.NewVehicleViewModel
+import com.powerly.vehicles.presentation.vehicleDetails.options.connectors.ConnectorsDialog
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "OptionsScreen"
 
@@ -43,7 +44,7 @@ internal fun DetailsScreen(
     val year = rememberPickerState(default = vehicle.year ?: "$currentYear")
     // fuel type
     val fuelType = rememberPickerState(
-        default = vehicle.fuelType ?: stringResource(id = R.string.fuel_electric)
+        default = vehicle.fuelType ?: stringResource(Res.string.fuel_electric)
     )
 
 

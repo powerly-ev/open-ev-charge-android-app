@@ -1,5 +1,6 @@
 package com.powerly.core.data.di
 
+import com.powerly.platform.ioDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.annotation.ComponentScan
@@ -13,7 +14,7 @@ import org.koin.core.annotation.Single
 class DataModule {
     @Single
     @Named("IO") // The qualifier name
-    fun provideIODispatcher(): CoroutineDispatcher = Dispatchers.IO
+    fun provideIODispatcher(): CoroutineDispatcher = ioDispatcher
 
     @Single
     @Named("Default")

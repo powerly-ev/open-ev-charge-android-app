@@ -13,13 +13,15 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 # Available Actions
 
-### build_and_deploy
+## iOS
+
+### ios deploy
 
 ```sh
-[bundle exec] fastlane build_and_deploy
+[bundle exec] fastlane ios deploy
 ```
 
-
+Builds the iOS app, signs it and uploads it to TestFlight
 
 ----
 

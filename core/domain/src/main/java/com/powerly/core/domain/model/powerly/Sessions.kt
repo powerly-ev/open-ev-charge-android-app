@@ -1,8 +1,8 @@
 package com.powerly.core.domain.model.powerly
 
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
+import com.powerly.core.domain.util.DateStyle
+import com.powerly.core.domain.util.roundTo2Decimals
+import com.powerly.core.domain.util.toLocalTime
 
 
 data class Session(
@@ -42,14 +42,14 @@ data class Session(
         get() = quantityRequested.equals("FULL", ignoreCase = true)
                 || quantity.equals("FULL", ignoreCase = true)
 
-    fun createdAt(format: String = "MMM dd h:mm a"): String =
-        createdAt.toLocalTime(format)
+    fun createdAt(style: DateStyle = DateStyle.DATE_TIME): String =
+        createdAt.toLocalTime(style)
 
-    fun reservedAt(format: String = "MMM dd h:mm a"): String =
-        reservedAt.toLocalTime(format)
+    fun reservedAt(style: DateStyle = DateStyle.DATE_TIME): String =
+        reservedAt.toLocalTime(style)
 
-    fun deliveredAt(format: String = "yyyy-MM-dd"): String =
-        deliveryAt.orEmpty().toLocalTime(format)
+    fun deliveredAt(style: DateStyle = DateStyle.DATE): String =
+        deliveryAt.orEmpty().toLocalTime(style)
 
     fun formatedQuantity(h: String, m: String, s: String): String {
         if (isTimedSession.not()) return quantity.orEmpty()
@@ -78,15 +78,13 @@ data class Session(
         get() = if (isFull) elapsedTime
         else (quantityRequested.toIntOrNull() ?: 0) * 60
 
-    private val Double.round get() = String.format(Locale.US, "%.2f", this).toDouble()
-
     /**
      * returns the charging price in app currency
      */
 
     fun chargingPrice(): Double {
         val amount = if (isTimedSession) chargingSessionTime else chargingSessionEnergy
-        return (amount * chargePoint.price).round
+        return (amount * chargePoint.price).roundTo2Decimals()
     }
 
     /**
@@ -111,18 +109,3 @@ data class Price(
     val endingTime: String = "",
     val startingTime: String = "",
 )
-
-private fun String.toLocalTime(format: String): String {
-    val inputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
-    val outputFormat = SimpleDateFormat(format, Locale.US).apply {
-        timeZone = TimeZone.getDefault()
-    }
-    return try {
-        val date = inputFormat.parse(this)
-        outputFormat.format(date!!)
-    } catch (e: Exception) {
-        this
-    }
-}

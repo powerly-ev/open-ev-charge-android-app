@@ -7,15 +7,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import com.powerly.payment.domain.model.StripCard
 import com.powerly.payment.presentation.PaymentViewModel
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.no
+import com.powerly.resources.payment_delete_card_message
+import com.powerly.resources.yes
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.alert.rememberAlertDialogState
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import com.powerly.ui.dialogs.rememberMyDialogState
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun WalletScreen(
@@ -64,9 +67,9 @@ internal fun WalletScreen(
 
     MyAlertDialog(
         state = deleteCardDialog,
-        message = stringResource(R.string.payment_delete_card_message),
-        positiveButton = stringResource(R.string.yes),
-        negativeButton = stringResource(R.string.no),
+        message = stringResource(Res.string.payment_delete_card_message),
+        positiveButton = stringResource(Res.string.yes),
+        negativeButton = stringResource(Res.string.no),
         positiveButtonClick = { deleteCard(selectedCard!!) }
     )
 

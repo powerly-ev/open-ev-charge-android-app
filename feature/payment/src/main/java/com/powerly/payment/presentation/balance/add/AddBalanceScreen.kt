@@ -6,15 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.powerly.core.domain.model.asErrorMessage
 import com.powerly.payment.presentation.PaymentViewModel
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.balance_refill_select_method
+import com.powerly.resources.payment_failed
 import com.powerly.ui.dialogs.alert.AlertDialogProperties
 import com.powerly.ui.dialogs.alert.MyAlertDialog
 import com.powerly.ui.dialogs.loading.rememberScreenState
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AddBalanceScreen(
@@ -24,7 +25,7 @@ internal fun AddBalanceScreen(
     selectPaymentMethod: () -> Unit,
     onBack: () -> Unit
 ) {
-    val context = LocalContext.current
+    val selectMethodMessage = stringResource(Res.string.balance_refill_select_method)
     val coroutineScope = rememberCoroutineScope()
     val screenState = rememberScreenState()
     val currency by remember { sharedViewModel.userCurrency }
@@ -34,10 +35,7 @@ internal fun AddBalanceScreen(
 
     fun refillBalance() {
         if (defaultPaymentMethod == null) {
-            val message = context.getString(
-                R.string.balance_refill_select_method
-            ).asErrorMessage
-            screenState.showMessage(message)
+            screenState.showMessage(selectMethodMessage.asErrorMessage)
             return
         }
         coroutineScope.launch {
@@ -58,7 +56,7 @@ internal fun AddBalanceScreen(
 
     MyAlertDialog(
         state = paymentFailureDialog,
-        title = stringResource(R.string.payment_failed),
+        title = stringResource(Res.string.payment_failed),
         positiveButtonClick = {},
         properties = AlertDialogProperties(
             type = AlertDialogProperties.MODAL_DIALOG

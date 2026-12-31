@@ -27,7 +27,11 @@ import com.powerly.core.domain.model.powerly.Session
 import com.powerly.orders.presentation.SessionItemTitle
 import com.powerly.orders.presentation.SessionOutlinedButton
 import com.powerly.orders.presentation.active.ListSessions
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.charge
+import com.powerly.resources.order_Id
+import com.powerly.resources.sessions_history_empty
+import com.powerly.resources.station_recharge
 import com.powerly.ui.components.RatingBar
 import com.powerly.ui.containers.MyCardColum
 import com.powerly.ui.containers.MyRefreshBox
@@ -93,7 +97,7 @@ internal fun CompleteSessionsContent(
     ) {
         ListSessions(
             items = items,
-            emptyMessage = R.string.sessions_history_empty
+            emptyMessage = Res.string.sessions_history_empty
         ) { session ->
             session.currency = currency
             ItemSessionUser(
@@ -118,7 +122,7 @@ private fun ItemSessionUser(
     ) {
 
         SessionItemTitle(
-            title = R.string.order_Id,
+            title = Res.string.order_Id,
             id = session.id,
             price = session.price,
             checked = true,
@@ -143,8 +147,8 @@ private fun ItemSessionUser(
         }
         MyRow(spacing = 4.dp) {
             if (session.chargePoint.isAvailable) SessionOutlinedButton(
-                title = R.string.station_recharge,
-                icon = R.drawable.charge,
+                title = Res.string.station_recharge,
+                icon = Res.drawable.charge,
                 border = null,
                 background = MyColors.viewColor,
                 color = MaterialTheme.colorScheme.secondary,

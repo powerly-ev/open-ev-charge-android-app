@@ -1,8 +1,8 @@
 package com.powerly.scan.presentation
 
 import androidx.lifecycle.ViewModel
-import com.powerly.core.domain.repository.PowerSourceRepository
 import com.powerly.core.domain.model.ApiStatus
+import com.powerly.core.domain.repository.PowerSourceRepository
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.KoinViewModel
 

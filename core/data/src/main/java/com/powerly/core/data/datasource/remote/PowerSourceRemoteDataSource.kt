@@ -17,6 +17,7 @@ import com.powerly.core.network.api.ApiResponse
 import com.powerly.core.network.api.BaseResponsePaginated
 import com.powerly.core.network.asErrorMessage
 import com.powerly.core.network.safeApiCall
+import com.powerly.logging.AppLog
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
@@ -43,10 +44,10 @@ internal class PowerSourceRemoteDataSource(
             SourcesStatus.Success(response.data.orEmpty().map { it.toDomain() })
         } else SourcesStatus.Error(response.getMessage())
     } catch (e: ResponseException) {
-        e.printStackTrace()
+        AppLog.e(TAG, "sources request failed", e)
         SourcesStatus.Error(e.asErrorMessage())
     } catch (e: Exception) {
-        e.printStackTrace()
+        AppLog.e(TAG, "sources request failed", e)
         SourcesStatus.Error(e.asErrorMessage())
     }
 
@@ -93,4 +94,8 @@ internal class PowerSourceRemoteDataSource(
     suspend fun connectors(): ApiStatus<List<Connector>> = safeApiCall<List<ConnectorDto>> {
         client.get(ApiEndpoints.CONNECTORS).body<ApiResponse<List<ConnectorDto>?>>()
     }.map { dtos -> dtos.map { it.toDomain() } }
+
+    private companion object {
+        const val TAG = "PowerSourceRemoteDataSource"
+    }
 }

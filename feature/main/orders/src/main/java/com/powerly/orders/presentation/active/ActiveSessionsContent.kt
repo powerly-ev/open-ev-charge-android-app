@@ -1,6 +1,5 @@
 package com.powerly.orders.presentation.active
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,7 +29,11 @@ import com.powerly.core.domain.model.powerly.Session
 import com.powerly.orders.presentation.SessionButton
 import com.powerly.orders.presentation.SessionItemTitle
 import com.powerly.orders.presentation.SessionOutlinedButton
-import com.powerly.resources.R
+import com.powerly.resources.Res
+import com.powerly.resources.charge
+import com.powerly.resources.sessions_active_empty
+import com.powerly.resources.station_charging
+import com.powerly.resources.station_charging_stop
 import com.powerly.ui.components.ItemsEmpty
 import com.powerly.ui.components.RatingBar
 import com.powerly.ui.containers.MyCardColum
@@ -41,6 +44,7 @@ import com.powerly.ui.theme.AppTheme
 import com.powerly.ui.theme.MyColors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import org.jetbrains.compose.resources.StringResource
 
 @Preview
 @Composable
@@ -90,7 +94,7 @@ internal fun ActiveSessionsContent(
     ) {
         ListSessions(
             items = items,
-            emptyMessage = R.string.sessions_active_empty
+            emptyMessage = Res.string.sessions_active_empty
         ) { session ->
             session.currency = currency
             ItemSessionUser(
@@ -105,7 +109,7 @@ internal fun ActiveSessionsContent(
 @Composable
 internal fun ListSessions(
     items: LazyPagingItems<Session>,
-    @StringRes emptyMessage: Int,
+    emptyMessage: StringResource,
     itemContent: @Composable (Session) -> Unit
 ) {
     LazyColumn(
@@ -170,13 +174,13 @@ private fun ItemSessionUser(
                 color = MaterialTheme.colorScheme.secondary
             )
             SessionOutlinedButton(
-                title = R.string.station_charging,
-                icon = R.drawable.charge,
+                title = Res.string.station_charging,
+                icon = Res.drawable.charge,
             )
         }
         MyRow(spacing = 4.dp) {
             SessionButton(
-                title = R.string.station_charging_stop,
+                title = Res.string.station_charging_stop,
                 onClick = { onButtonClick?.invoke() }
             )
             Spacer(modifier = Modifier.weight(1f))
