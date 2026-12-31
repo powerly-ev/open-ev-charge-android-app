@@ -47,8 +47,8 @@ LAUNCHER_SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi":
 MIN_ICON_SIZE = 192
 IOS_ICON_SIZE = 1024
 
-# Android's old language codes, and the ones iOS uses
-LANGUAGE_ALIASES = {"in": "id", "iw": "he"}
+# languages with two codes: Android's old one, and the one iOS and new phones use
+LANGUAGE_ALIASES = {"in": "id", "id": "in", "iw": "he", "he": "iw"}
 
 
 class ConfigError(Exception):
@@ -287,12 +287,15 @@ def strings_of(xml):
 
 def convert_translation(xml, base):
     """
-    Turns an Android translation into the format of composeResources: quotes have no backslash, and
-    arguments are numbered, ex: `%s` becomes `%1$s`.
+    Turns an Android translation into the format of composeResources: quotes have no backslash,
+    arguments are numbered, ex: `%s` becomes `%1$s`, and `<array>` becomes `<string-array>`.
     """
+    def unquote(text):
+        return text.replace("\\'", "'").replace('\\"', '"')
+
     def convert(match):
         opening, name, text, closing = match.groups()
-        text = text.replace("\\'", "'").replace('\\"', '"')
+        text = unquote(text)
         if re.search(r"%\d+\$s", base.get(name, "")):
             index = 0
 
@@ -304,6 +307,8 @@ def convert_translation(xml, base):
             text = re.sub(r"%(?:(\d+)\$)?(?:\.\d+)?[sdf]", number, text)
         return opening + text + closing
 
+    xml = re.sub(r"<(/?)array\b", r"<\1string-array", xml)
+    xml = re.sub(r"(?<=<item>).*?(?=</item>)", lambda m: unquote(m[0]), xml, flags=re.DOTALL)
     return re.sub(r'(<string name="([^"]+)"[^>]*>)(.*?)(</string>)', convert, xml, flags=re.DOTALL)
 
 
@@ -315,17 +320,19 @@ def apply_languages(chosen):
     base = strings_of(read(default))
 
     for code, _ in chosen:
+        alias = LANGUAGE_ALIASES.get(code)
         target = SHARED_RES / f"values-{code}/strings.xml"
         source = TRANSLATIONS / f"values-{code}/strings.xml"
+        if alias and not source.is_file():
+            source = TRANSLATIONS / f"values-{alias}/strings.xml"
         # the project's own translations are already in the right format
         if code != "en" and not target.is_file():
             if not source.is_file():
                 warn(f"there is no translation for {code}, so its texts show in the default language")
                 continue
             write(target, convert_translation(read(source), base))
-        if code in LANGUAGE_ALIASES:
-            alias = SHARED_RES / f"values-{LANGUAGE_ALIASES[code]}/strings.xml"
-            write(alias, read(target))
+        if alias:
+            write(SHARED_RES / f"values-{alias}/strings.xml", read(target))
 
     # the first language replaces the English texts, and what it lacks stays in English
     first = SHARED_RES / f"values-{chosen[0][0]}/strings.xml"
