@@ -98,9 +98,11 @@ Without the key, `gms` uses the free map and place search. Without `google-servi
 | Build type | Holds |
 |---|---|
 | `debug` | The test server, with logs. The package name ends with `.test` |
-| `release` | The production server, with code shrinking (R8) |
+| `release` | The production server, with code shrinking (R8). For phones only, not emulators |
 | `preRelease` | The production server, debuggable and not shrunk. Useful for staging and QA |
 | `benchmark` | The release build that `app:benchmark` measures |
+
+The native files are compressed in the APK, and unpacked when it is installed. 32-bit `x86` emulators aren't supported.
 
 ## iOS
 
