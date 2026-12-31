@@ -30,7 +30,6 @@ kotlin {
             api(libs.navigation.compose)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
-            implementation(libs.compose.materialIconsExtended)
             implementation(libs.compose.uiBackhandler)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
