@@ -63,6 +63,7 @@ fun HomeScreen(
                     mapViewModel.initMap()
                     if (isLoggedIn) mapViewModel.loadNearPowerSources()
                     screenState.loading = false
+                    mapViewModel.refreshLocation(loadStations = isLoggedIn)
                 }
             }
         )

@@ -12,7 +12,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,6 +29,7 @@ import com.powerly.resources.ic_location_pin
 import com.powerly.ui.extensions.isPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
@@ -128,6 +131,8 @@ fun MyMapView(
     var centerLocation by remember { mapState.centerLocation }
     val location = centerLocation ?: return
     val camera = map.rememberCamera(location, mapState.zoom)
+    val currentOnMapDrag by rememberUpdatedState(onMapDrag)
+    val currentOnCameraLongMove by rememberUpdatedState(onCameraLongMove)
     val placesManager = if (mapState.observeLocation) koinInject<PlacesManager>() else null
 
     map.Map(
@@ -199,23 +204,26 @@ fun MyMapView(
         }
     }
 
-    LaunchedEffect(camera.target, camera.zoom, camera.isMoving) {
-        if (camera.isMoving) return@LaunchedEffect
-        val target = camera.target
-        if (mapState.observeLocation) updateAddress(target)
-        if (camera.movedByUser) {
-            delay(1000.milliseconds)
-            AppLog.i(TAG, "onMapDrag")
-            mapState.currentCameraZoom = camera.zoom
-            centerLocation = target
-            onMapDrag?.invoke()
-            // call onCameraLongMove function only when camera move by dragging
-            // and if camera moved to a distance `Distance.RANGE > 50` km
-            if (onCameraLongMove != null &&
-                Distance.outsideRange(target.latitude, target.longitude)
-            ) {
-                AppLog.i(TAG, "onCameraLongMove")
-                onCameraLongMove(target.latitude, target.longitude)
+    LaunchedEffect(camera) {
+        // read in a flow, so a moving camera doesn't recompose the map
+        snapshotFlow {
+            Triple(camera.target, camera.zoom, camera.isMoving)
+        }.collectLatest { (target, zoom, isMoving) ->
+            if (isMoving) return@collectLatest
+            if (mapState.observeLocation) updateAddress(target)
+            if (camera.movedByUser) {
+                delay(1000.milliseconds)
+                AppLog.i(TAG, "onMapDrag")
+                mapState.currentCameraZoom = zoom
+                centerLocation = target
+                currentOnMapDrag?.invoke()
+                // call onCameraLongMove function only when camera move by dragging
+                // and if camera moved to a distance `Distance.RANGE > 50` km
+                val onLongMove = currentOnCameraLongMove
+                if (onLongMove != null && Distance.outsideRange(target.latitude, target.longitude)) {
+                    AppLog.i(TAG, "onCameraLongMove")
+                    onLongMove(target.latitude, target.longitude)
+                }
             }
         }
     }

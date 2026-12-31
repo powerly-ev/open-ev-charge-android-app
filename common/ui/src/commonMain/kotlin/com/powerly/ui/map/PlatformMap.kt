@@ -38,14 +38,16 @@ interface PlatformMap {
     )
 
     /**
-     * Shows [content] on the map, with its bottom center at [position].
+     * Shows [content] on the map, centered above [position].
      *
+     * @param anchorY The part of the marker's height that is at [position]: 0 is its top, 1 its bottom.
      * @param keys What [content] shows. Google Maps draws the marker as an image, and draws it again only
      * when these change.
      */
     @Composable
     fun Marker(
         position: Target,
+        anchorY: () -> Float,
         zIndex: Float,
         keys: List<Any>,
         onClick: () -> Unit,

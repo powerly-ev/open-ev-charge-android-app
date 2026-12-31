@@ -55,19 +55,22 @@ class MyMapViewModel(
     }
 
 
-    suspend fun loadNearPowerSources() {
+    /**
+     * Loads the stations near the user.
+     *
+     * @param moveToNearest Also moves the map to the nearest station.
+     */
+    suspend fun loadNearPowerSources(moveToNearest: Boolean = true) {
         val target = userLocation.value ?: DEFAULT_LOCATION
         AppLog.v(TAG, "loadNearPowerSources - ($target)")
-        powerSourcesMap.clear()
-        nearPowerSources.clear()
         val result = powerSourceRepository.getNearPowerSources(target.latitude, target.longitude)
         if (result is SourcesStatus.Success) {
             val sources = result.sources
-            if (sources.isEmpty()) return
-            displayPowerSources(result.sources)
-            val nearestSource = nearPowerSources.sortedBy { it.distance() }.firstOrNull {
-                it.distance() < 10.0
-            } ?: sources.first()
+            powerSourcesMap.clear()
+            displayPowerSources(sources)
+            if (sources.isEmpty() || !moveToNearest) return
+            val nearestSource = sources.minBy { it.distance() }.takeIf { it.distance() < 10.0 }
+                ?: sources.first()
             mapState.moveCamera(nearestSource.location)
         }
     }
@@ -97,15 +100,33 @@ class MyMapViewModel(
         }
     }
 
+    /** Opens the map at the last location the device knows, without waiting for the current one. */
     suspend fun initMap() {
         AppLog.i(TAG, "initMap")
         mapState.locationEnabled.value = true
-        val location = locationManager.requestLocation(forceUpdate = true)
+        val location = locationManager.requestLocation()
         if (location != null) {
             userLocation.value = location
             mapState.initCenterLocation(location)
         } else if (mapState.hasLocation.not()) {
             mapState.initCenterLocation(DEFAULT_LOCATION)
+        }
+    }
+
+    /**
+     * Gets the current location, and centers the map there.
+     *
+     * @param loadStations Also loads the stations again when the user is not where the map opened.
+     */
+    fun refreshLocation(loadStations: Boolean) {
+        viewModelScope.launch {
+            val openedAt = userLocation.value
+            val location = locationManager.requestLocation(forceUpdate = true) ?: return@launch
+            userLocation.value = location
+            mapState.initCenterLocation(location)
+            val moved = openedAt == null || openedAt.distanceTo(location) >= MIN_MOVE_KM
+            AppLog.i(TAG, "refreshLocation - moved = $moved")
+            if (loadStations && moved) loadNearPowerSources(moveToNearest = false)
         }
     }
 
@@ -118,6 +139,8 @@ class MyMapViewModel(
 
     companion object {
         private const val TAG = "MapViewModel"
+
+        private const val MIN_MOVE_KM = 0.1
 
         /** Riyadh, where the map opens when the user's location is unknown. */
         private val DEFAULT_LOCATION = Target(latitude = 24.7136, longitude = 46.6753)

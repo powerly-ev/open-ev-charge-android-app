@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import com.powerly.core.domain.model.location.Target
 import com.powerly.logging.AppLog
@@ -145,6 +146,7 @@ internal class OpenStreetMap : PlatformMap {
     @Composable
     override fun Marker(
         position: Target,
+        anchorY: () -> Float,
         zIndex: Float,
         keys: List<Any>,
         onClick: () -> Unit,
@@ -156,6 +158,7 @@ internal class OpenStreetMap : PlatformMap {
                 modifier = Modifier
                     .placedAt(position.toPosition, Alignment.BottomCenter)
                     .zIndex(zIndex)
+                    .graphicsLayer { translationY = (1 - anchorY()) * size.height }
                     .clickable(
                         interactionSource = null,
                         indication = null,

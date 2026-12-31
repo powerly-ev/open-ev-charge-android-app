@@ -3,18 +3,11 @@ package com.powerly.core.domain.model.powerly
 import com.powerly.core.domain.model.location.MyAddress
 import com.powerly.core.domain.model.location.Target
 import com.powerly.core.domain.util.isOpenBetween
-import com.powerly.core.domain.util.roundTo2Decimals
 import com.powerly.core.domain.util.to12hTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
-import kotlin.math.PI
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 data class PowerSource(
     val id: String = "",
@@ -62,22 +55,8 @@ data class PowerSource(
 
     fun distance(): Double = distance ?: distance(latitude, longitude)
 
-    fun distance(latitude: Double?, longitude: Double?): Double {
-        val r = 6371.0
-        val lat1 = (latitude ?: 0.0).toRadians()
-        val lon1 = (longitude ?: 0.0).toRadians()
-        val lat2 = (this.latitude ?: 0.0).toRadians()
-        val lon2 = (this.longitude ?: 0.0).toRadians()
-
-        val diffLon = lon2 - lon1
-        val diffLat = lat2 - lat1
-
-        val a = sin(diffLat / 2).pow(2) + cos(lat1) * cos(lat2) * sin(diffLon / 2).pow(2)
-        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-        return (r * c).roundTo2Decimals().also { distance = it }
-    }
-
-    private fun Double.toRadians(): Double = this * PI / 180
+    fun distance(latitude: Double?, longitude: Double?): Double =
+        location.distanceTo(Target(latitude ?: 0.0, longitude ?: 0.0)).also { distance = it }
 
     val isNear: Boolean get() = distance() <= 0.1
 

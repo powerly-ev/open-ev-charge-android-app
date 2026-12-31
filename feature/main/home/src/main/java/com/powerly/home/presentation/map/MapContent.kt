@@ -55,7 +55,7 @@ import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.map.MapActionButton
 import com.powerly.ui.map.MapViewState
 import com.powerly.ui.map.MyMapScreen
-import com.powerly.ui.map.PowerSourceMarker
+import com.powerly.ui.map.PowerSourceMarkers
 import com.powerly.ui.map.rememberMapState
 import com.powerly.ui.screen.WideScreenPreviews
 import com.powerly.ui.theme.AppTheme
@@ -237,7 +237,6 @@ private fun SectionMap(
     loadPowerSources: (Double, Double) -> Unit,
     onClickStation: (PowerSource, Boolean) -> Unit
 ) {
-    val powerSources = nearPowerSources()
     var showMap by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -248,21 +247,12 @@ private fun SectionMap(
             onCameraLongMove = loadPowerSources,
             onMapLoaded = { showMap = true }
         ) {
-            powerSources.forEachIndexed { index, ps ->
-                PowerSourceMarker(
-                    animated = true,
-                    zoom = { mapState.currentCameraZoom },
-                    powerSource = ps,
-                    selected = {
-                        (index == 0 && selectedPowerSource() == null)
-                                || selectedPowerSource()?.id == ps.id
-                    },
-                    onClick = {
-                        val selected = selectedPowerSource()?.id == ps.id
-                        onClickStation(ps, selected)
-                    }
-                )
-            }
+            PowerSourceMarkers(
+                powerSources = nearPowerSources,
+                selected = selectedPowerSource,
+                animated = true,
+                onClick = { onClickStation(it, selectedPowerSource()?.id == it.id) }
+            )
         }
         if (!showMap) MapPlaceHolder()
     }

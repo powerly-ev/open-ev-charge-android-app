@@ -9,6 +9,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import com.powerly.core.domain.model.location.Target
 import com.powerly.logging.AppLog
 import com.powerly.resources.Res
@@ -130,6 +131,7 @@ internal class GoogleMaps : PlatformMap {
     @Composable
     override fun Marker(
         position: Target,
+        anchorY: () -> Float,
         zIndex: Float,
         keys: List<Any>,
         onClick: () -> Unit,
@@ -143,6 +145,7 @@ internal class GoogleMaps : PlatformMap {
         MarkerComposable(
             keys = keys.toTypedArray(),
             state = rememberUpdatedMarkerState(position.toLatLng),
+            anchor = Offset(0.5f, anchorY()),
             zIndex = zIndex,
             onClick = {
                 currentOnClick()
