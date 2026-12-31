@@ -22,9 +22,11 @@ Xcode. Fastlane signs the iOS app and uploads it to TestFlight.
 | APK | Slack | Debug | Release |
 | Unsigned IPA | Slack | Debug | Release |
 | iOS app | TestFlight, when it is on | Debug | Release |
-| Web app | GitHub Pages | [/test](https://powerly-ev.github.io/open-ev-charge-android-app/test/) | [/](https://powerly-ev.github.io/open-ev-charge-android-app/) |
+| Web app | GitHub Pages | [/test](https://powerly-ev.github.io/open-ev-charge-app/test/) | [/](https://powerly-ev.github.io/open-ev-charge-app/) |
 
 Each one is a separate job, so one that fails doesn't stop the others. The APKs are of the `default` flavor.
+In Slack, the test APK's name has the date, ex: `open-powerly-test-20-Mar.apk`. The production one is
+`open-powerly-production.apk`.
 
 ## Servers
 

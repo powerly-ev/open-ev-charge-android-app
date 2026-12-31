@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.StarHalf
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,8 +26,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.powerly.resources.Res
+import com.powerly.resources.ic_baseline_star_24
+import com.powerly.resources.outline_star_24
+import com.powerly.resources.outline_star_half_24
 import com.powerly.ui.containers.MyColumn
 import com.powerly.ui.theme.AppTheme
+import org.jetbrains.compose.resources.painterResource
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -119,7 +120,7 @@ fun RatingBar(
     ) {
         repeat(filledStars) {
             Icon(
-                imageVector = Icons.Outlined.Star,
+                painter = painterResource(Res.drawable.ic_baseline_star_24),
                 contentDescription = null,
                 tint = starsColor,
                 modifier = Modifier.size(starSize)
@@ -127,7 +128,7 @@ fun RatingBar(
         }
         if (halfStar) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.StarHalf,
+                painter = painterResource(Res.drawable.outline_star_half_24),
                 contentDescription = null,
                 tint = starsColor,
                 modifier = Modifier.size(starSize),
@@ -135,7 +136,7 @@ fun RatingBar(
         }
         repeat(unfilledStars) {
             Icon(
-                imageVector = Icons.Outlined.StarOutline,
+                painter = painterResource(Res.drawable.outline_star_24),
                 contentDescription = null,
                 tint = starsColor,
                 modifier = Modifier.size(starSize)

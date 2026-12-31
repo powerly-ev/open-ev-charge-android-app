@@ -116,6 +116,12 @@ android {
     }
 
     packaging {
+        jniLibs {
+            // compresses the native files in the APK
+            useLegacyPackaging = true
+            // old 32-bit emulators
+            excludes += "**/x86/*.so"
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             // duplicated in the libraries of the on-device tests
@@ -131,6 +137,10 @@ androidComponents {
         if (variant.flavorName == "gms" && mapsApiKey.isNotBlank()) {
             variant.packaging.jniLibs.excludes.add("**/libmaplibre-native-*.so")
         }
+    }
+    // the production app doesn't run on emulators
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.excludes.add("**/x86_64/*.so")
     }
 }
 
