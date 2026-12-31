@@ -26,8 +26,6 @@ class DeviceHelper : AppInfo {
 
     val isTest: Boolean get() = BuildInfo.IS_TEST
     val isDebug: Boolean get() = BuildInfo.DEBUG
-    val googlePlacesApiKey: String get() = BuildInfo.PLACES_API_KEY
     val publishableKey: String get() = BuildInfo.STRIP_PUBLISHABLE_KEY
-    val supportMap: Boolean get() = googlePlacesApiKey.isNotBlank()
     override val appLink: String get() = device.appLink(BuildInfo.APPLICATION_ID)
 }

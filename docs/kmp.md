@@ -1,7 +1,7 @@
 # Kotlin Multiplatform Guide
 
-How the shared code for Android, iOS and Web (Wasm) is organized and set up. See the
-[Architecture Guide](architecture.md) for the layers, variants and tests.
+How the shared code for Android, iOS and Web (Wasm) is organized. See the [Build Guide](build.md) for the keys
+and build variants, and the [Architecture Guide](architecture.md) for the layers and tests.
 
 ## Modules
 
@@ -29,6 +29,7 @@ How the shared code for Android, iOS and Web (Wasm) is organized and set up. See
 | `feature:splash` | Splash and the update screen |
 | `feature:user` | Welcome, login and registration |
 | `feature:vehicles` | The user's vehicles |
+| `common:google` | Google Maps and Google Places, for Android and iOS |
 | `common:navigation` | `AppRoutes`: the screens of the app |
 | `common:platform` | The platform code: logging (`AppLog`), storage, HTTP engine, location and places, notifications, Stripe, device info |
 | `common:resources` | Strings in 4 languages, images, fonts and raw files, read through `com.powerly.resources.Res` |
@@ -44,7 +45,7 @@ How the shared code for Android, iOS and Web (Wasm) is organized and set up. See
 | Group | Holds | Folders |
 |---|---|---|
 | `core`, `feature` | Common code only | `src/main/java`, `src/test/java` |
-| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain`, and in `common:ui` also `mobileMain` for Android and iOS, and `skikoMain` for iOS and web |
+| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain`, `skikoMain` in `common:ui` for iOS and web, and `mobileMain` in `common:google` for Android and iOS |
 
 | Plugin | Adds |
 |---|---|
@@ -87,25 +88,6 @@ They are in `common/resources/src/commonMain/composeResources`. Android code cha
 - `isMediumWindow()`, from 600 dp, puts the main tabs at the side.
 - `isWideWindow()`, from 840 dp, puts the slider of the home screen beside the map.
 - `@WideScreenPreviews` shows a preview on a tablet and a desktop.
-
-## Configuration
-
-The files are in the project root.
-
-- **Versions and libraries:** `gradle/libs.versions.toml`.
-- **`local.properties`:** signing keys (`DEBUG_*`, `RELEASE_*`), and optional `PACKAGE_NAME`, `VERSION_NAME` and
-  `VERSION_CODE`. Signing keys can also come from environment variables.
-- **Secrets:** `secrets.debug.properties` for debug, `secrets.production.properties` for release and preRelease.
-  Missing keys are read from `secrets.default.properties`.
-- **gms flavor:** needs `app/android/src/gms/google-services.json`.
-- **CI:** the workflows write these files from the repository secrets, see [CI Workflows](ci.md).
-- **iOS:** `app/ios/Configuration/Config.xcconfig`, with machine values in `Local.xcconfig`.
-- **Theme colors:** optional `PRIMARY_COLOR` and `SECONDARY_COLOR` in `local.properties`, ex: `#008CE9`.
-- **Customer branding:** `scripts/customize.py`, see [Customizing the App](customization.md).
-
-`BuildInfo` follows the requested task, so build one build type per run. `assemble` counts as debug.
-
-Everything in `BuildInfo` ships inside the apps, and is readable in the web app.
 
 ## App start
 
@@ -151,10 +133,36 @@ Tapping a message opens the station in its `cp_id`, or the app on its current sc
 
 ## Map
 
-- **Android and iOS:** Google Maps. `PLACES_API_KEY` also needs the Maps SDK for Android and the Maps SDK for iOS.
-- **iOS:** the Xcode project has the `ios-maps-sdk` package. Keep it at the version `kmp-maps-compose` was built with:
-  `10.15.0` for `0.7.0`.
-- **Web:** MapLibre with OpenFreeMap, which need no key.
+`PlatformMap` in `common:ui` is the map of the app.
+
+- **All platforms:** `OpenStreetMap`, which is MapLibre with OpenFreeMap. It needs no key. On iOS, the Xcode project links
+  the system libraries MapLibre uses, in **Other Linker Flags**.
+- **Android `gms` flavor and iOS `iosApp-Google` target:** Google Maps, when `PLACES_API_KEY` is set. The key needs the
+  Maps SDK for Android and the Maps SDK for iOS.
+
+`common:google` holds the Google map and place search. `flavorModules()` replaces the shared ones with them:
+
+| App | Its `flavorModules()` |
+|---|---|
+| Android | `app/android/src/gms` and `src/default` |
+| iOS | `app/shared/src/iosGoogle` and `src/iosDefault` |
+
+The `iosApp-Google` target builds the shared code with `-PiosGoogle=true`, and has the `ios-maps-sdk` package. Keep the
+package at the version `kmp-maps-compose` was built with: `10.15.0` for `0.7.0`. Settings of one target must also be set
+on the other.
+
+### Behavior
+
+Both maps share the same behavior, in `MyMapViewModel` and `MyMapView`:
+
+- Home opens at the last known location, then centers on the nearest station within 10 km (`NEAR_KM`). Without one, it
+  stays on the user.
+- When the current location is more than 100 m away from there, the stations load again and the map centers again.
+- The map screen opens at the station the user tapped, or at the nearest one.
+- `PowerSourceMarkers` draws the stations. The selected marker moves up and down on the map screen.
+
+The free map shows its credits for 5 seconds, then folds them into an info button. OpenStreetMap requires them, so keep
+them on the map.
 
 ## Scanner
 
@@ -162,8 +170,12 @@ On web the camera covers what is drawn over it, so the frame and the flash butto
 
 ## Location and places
 
-`PLACES_API_KEY` needs the Places API (New), and must allow the app that calls it. A Google key can be
-restricted to one kind of app: Android, iOS or websites. Addresses are a placeholder on web.
+- **All platforms:** Photon, which needs no key. Its public server is for occasional searches: for production, run your own
+  and set its address in `PhotonPlacesSearch`. It returns English, German, French or local names.
+- **Android `gms` flavor and iOS `iosApp-Google` target:** Google Places, when `PLACES_API_KEY` is set. The key needs the
+  Places API (New). One key serves both apps, so don't restrict it to only one of them.
+
+Addresses are a placeholder on web.
 
 ## Logging
 

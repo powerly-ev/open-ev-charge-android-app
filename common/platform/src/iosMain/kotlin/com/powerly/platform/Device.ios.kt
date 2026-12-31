@@ -8,6 +8,9 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKString
 import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.Foundation.NSLocale
+import platform.Foundation.NSLocaleLanguageCode
+import platform.Foundation.currentLocale
 import platform.Network.nw_path_get_status
 import platform.Network.nw_path_monitor_cancel
 import platform.Network.nw_path_monitor_create
@@ -34,6 +37,9 @@ private object IosDevice : Device {
         }
 
     override val version: String get() = UIDevice.currentDevice.systemVersion
+
+    override val language: String
+        get() = NSLocale.currentLocale.objectForKey(NSLocaleLanguageCode) as? String ?: "en"
 
     override fun appLink(applicationId: String) = "https://apps.apple.com/app/id6470798141"
 

@@ -65,7 +65,7 @@ fun MapScreen(
 
     LaunchedEffect(Unit) {
         if (selectedPowerSource == null) {
-            selectedPowerSource = powerSources.getOrNull(0)
+            selectedPowerSource = viewModel.nearestStation()
         }
         selectedPowerSource?.let {
             delay(1000)

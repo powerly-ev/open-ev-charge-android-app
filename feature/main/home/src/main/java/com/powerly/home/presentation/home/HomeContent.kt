@@ -59,7 +59,7 @@ import com.powerly.ui.dialogs.loading.rememberBasicScreenState
 import com.powerly.ui.extensions.asPadding
 import com.powerly.ui.map.MapViewState
 import com.powerly.ui.map.MyMapView
-import com.powerly.ui.map.PowerSourceMarker
+import com.powerly.ui.map.PowerSourceMarkers
 import com.powerly.ui.map.rememberMapState
 import com.powerly.ui.screen.MyScreen
 import com.powerly.ui.screen.ScreenMaxWidth
@@ -320,17 +320,12 @@ private fun ColumnScope.SectionMap(
             onMapLongClick = onMapClick,
             onMapLoaded = { showMap = true }
         ) {
-            powerSources().forEachIndexed { index, ps ->
-                PowerSourceMarker(
-                    powerSource = ps,
-                    selected = {
-                        (index == 0 && selectedPowerSource() == null)
-                                || selectedPowerSource()?.id == ps.id
-                    },
-                    showRating = mapState.isGoogle,
-                    onClick = { onPowerSource(ps) }
-                )
-            }
+            PowerSourceMarkers(
+                powerSources = powerSources,
+                selected = selectedPowerSource,
+                showRating = mapState.isGoogle,
+                onClick = onPowerSource
+            )
         }
         if (!showMap) MapPlaceHolder()
     }

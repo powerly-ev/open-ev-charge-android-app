@@ -56,7 +56,7 @@ class TestApp : App() {
                 }
             }
             single<PaymentManager> { mockk(relaxed = true) }
-            // Concrete @Single(createdAtStart) — faked to avoid Google Places init at launch.
+            // Concrete @Single(createdAtStart) — faked to avoid place requests.
             single<PlacesManager> { mockk(relaxed = true) }
             single<ReminderManager> { mockk(relaxed = true) }
         }

@@ -1,8 +1,12 @@
-package com.powerly.location
+package com.powerly.google
 
 import com.powerly.core.config.BuildInfo
 import com.powerly.http.createHttpEngine
+import com.powerly.location.DeviceLocation
+import com.powerly.location.PlaceItem
+import com.powerly.location.PlacesSearch
 import com.powerly.logging.AppLog
+import com.powerly.platform.device
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
@@ -17,15 +21,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.koin.core.annotation.Single
+import platform.Foundation.NSBundle
 
-/** Searches with the Places web service. */
-internal abstract class PlacesWebService : PlacesSearch {
-
-    /** The language code of the results, ex: "en". */
-    protected abstract val language: String
-
-    /** Adds the headers that tell Google which app is calling. */
-    protected open fun HttpRequestBuilder.appHeaders() = Unit
+/** Searches with the Google Places web service. The API key must allow this app's bundle ID. */
+@Single(binds = [PlacesSearch::class])
+internal class GooglePlacesSearch : PlacesSearch {
 
     private val apiKey = BuildInfo.PLACES_API_KEY
     private val client by lazy { HttpClient(createHttpEngine()) { expectSuccess = true } }
@@ -36,7 +37,7 @@ internal abstract class PlacesWebService : PlacesSearch {
         AppLog.v(TAG, "autoCompletePlaces - $query")
         val body = buildJsonObject {
             put("input", query)
-            put("languageCode", language)
+            put("languageCode", device.language)
         }
         val response = request {
             client.post("$BASE_URL/places:autocomplete") {
@@ -69,7 +70,7 @@ internal abstract class PlacesWebService : PlacesSearch {
 
     private fun HttpRequestBuilder.googleHeaders() {
         header("X-Goog-Api-Key", apiKey)
-        appHeaders()
+        header("X-Ios-Bundle-Identifier", NSBundle.mainBundle.bundleIdentifier.orEmpty())
     }
 
     /** The response, or null when the request fails. */
@@ -77,7 +78,7 @@ internal abstract class PlacesWebService : PlacesSearch {
         block()
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Throwable) { // on web a failed connection is an Error
+    } catch (e: Exception) {
         AppLog.e(TAG, "places request failed", e)
         null
     }

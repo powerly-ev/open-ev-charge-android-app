@@ -11,6 +11,9 @@ interface Device {
     /** The system version, ex: `16`. */
     val version: String
 
+    /** The language code, ex: `en`. */
+    val language: String
+
     /** The link to the app's store page. */
     fun appLink(applicationId: String): String
 

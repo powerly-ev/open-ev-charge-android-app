@@ -14,7 +14,7 @@ open class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        AppSetup.start(this, testOverrideModules())
+        AppSetup.start(this, flavorModules() + testOverrideModules())
     }
 
     /** Overridden by `TestApp` to replace bindings with fakes for E2E journeys. */

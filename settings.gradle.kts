@@ -62,6 +62,7 @@ include(":core:managers")
 include(":core:network")
 
 // common
+include(":common:google")
 include(":common:navigation")
 include(":common:platform")
 include(":common:resources")

@@ -24,7 +24,7 @@ Xcode. Fastlane signs the iOS app and uploads it to TestFlight.
 | iOS app | TestFlight, when it is on | Debug | Release |
 | Web app | GitHub Pages | [/test](https://powerly-ev.github.io/open-ev-charge-android-app/test/) | [/](https://powerly-ev.github.io/open-ev-charge-android-app/) |
 
-Each one is a separate job, so one that fails doesn't stop the others.
+Each one is a separate job, so one that fails doesn't stop the others. The APKs are of the `default` flavor.
 
 ## Servers
 
@@ -96,6 +96,9 @@ The branch holds both websites, and each deploy replaces only its own. The websi
 5. Set the `IOS_*` and `APP_STORE_*` secrets.
 6. In **Settings → Secrets and variables → Actions → Variables**, add `TESTFLIGHT` with the value `true`. Without it the
    TestFlight job is skipped.
+
+To build the `iosApp-Google` target, add the variable `IOS_SCHEME` with the value `iosApp-Google`. Without it CI builds
+`iosApp`.
 
 The provisioning profile is created on the first deploy. Each deploy takes the next TestFlight build number. `test` and
 `main` upload to the same app.

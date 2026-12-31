@@ -179,8 +179,8 @@ fun NavGraphBuilder.userDestinations(
             RegisterVerificationScreen(
                 viewModel = emailViewModel,
                 callSupport = {
-                    val url = "tel:${userViewModel.supportNumber}"
-                    uriHandler.openUriSafely(url)
+                    val number = userViewModel.supportNumber.replace(" ", "")
+                    uriHandler.openUriSafely("tel:$number")
                 },
                 navigateToHome = { navigateToHome(userViewModel, loggedIn = true) },
                 onBack = { navController.popBackStack() }

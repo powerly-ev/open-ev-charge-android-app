@@ -14,6 +14,7 @@ import com.powerly.payment.di.*
 import com.powerly.powersource.charging.di.*
 import com.powerly.powersource.details.di.*
 import com.powerly.splash.di.*
+import com.powerly.ui.di.*
 import com.powerly.user.di.*
 import com.powerly.vehicles.di.*
 import org.koin.core.context.startKoin
@@ -37,6 +38,7 @@ internal fun initKoin(
 
 private fun productionModules(): List<Module> = listOf(
     PlatformModule().module(),
+    UiModule().module(),
     ManagersModule().module(),
     DatabaseModule().module(),
     NetworkModule().module(),
