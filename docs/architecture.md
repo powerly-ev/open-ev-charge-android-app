@@ -1,6 +1,6 @@
 # Application Architecture
 
-This document describes the architecture of **`open-ev-charge`**, the Android, iOS and Web client of the **Powerly** open-source EV charging ecosystem. The three apps share their code and UI with **Kotlin Multiplatform** and **Compose Multiplatform**. See the [Kotlin Multiplatform Guide](kmp.md) for the setup of each platform.
+This document describes the architecture of **`open-ev-charge`**, the Android, iOS and Web client of the **Powerly** open-source EV charging ecosystem. The three apps share their code and UI with **Kotlin Multiplatform** and **Compose Multiplatform**. See the [Build Guide](build.md) to run them, and the [Kotlin Multiplatform Guide](kmp.md) for the shared code.
 
 ---
 
@@ -121,32 +121,9 @@ maestro test .maestro/login.yaml
 
 ## 5. Build Variants
 
-### Android
+Android has the flavors `default` and `gms`, each with the build types `debug`, `release`, `preRelease` and `benchmark`. iOS has the targets `iosApp` and `iosApp-Google`. `gms` and `iosApp-Google` hold Google Maps. iOS and web have a debug and a release build.
 
-| Build type | Holds |
-|---|---|
-| `debug` | The test server, with logs. The package name ends with `.test` |
-| `release` | The production server, with code shrinking (R8) |
-| `preRelease` | The production server, debuggable and not shrunk |
-| `benchmark` | The release build that `app:benchmark` measures |
-
-| Flavor | Holds |
-|---|---|
-| `default` | The free map and place search, without Firebase |
-| `gms` | Google Maps and Google Places when `PLACES_API_KEY` is set, and Firebase Messaging and Crashlytics when `app/android/src/gms/google-services.json` exists |
-
-Every flavor has every build type, ex: `defaultDebug` and `gmsPreRelease`.
-
-### iOS and web
-
-They have two builds: debug on the test server, and release on the production server.
-
-| iOS target | Holds |
-|---|---|
-| `iosApp` | The free map and place search |
-| `iosApp-Google` | Google Maps and Google Places when `PLACES_API_KEY` is set |
-
-Both targets are the same app, with the same bundle ID.
+See the [Build Guide](build.md#android) for what each one holds.
 
 ---
 

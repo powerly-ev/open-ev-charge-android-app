@@ -24,7 +24,7 @@ Xcode. Fastlane signs the iOS app and uploads it to TestFlight.
 | iOS app | TestFlight, when it is on | Debug | Release |
 | Web app | GitHub Pages | [/test](https://powerly-ev.github.io/open-ev-charge-android-app/test/) | [/](https://powerly-ev.github.io/open-ev-charge-android-app/) |
 
-Each one is a separate job, so one that fails doesn't stop the others.
+Each one is a separate job, so one that fails doesn't stop the others. The APKs are of the `default` flavor.
 
 ## Servers
 
