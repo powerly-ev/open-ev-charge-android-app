@@ -54,9 +54,9 @@ jobs:
           SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
         run: |
-          FILE="$RUNNER_TEMP/Powerly-$GITHUB_REF_NAME.apk"
-          cp dist/Powerly.apk "$FILE"
-          bash .github/scripts/slack.sh "✅ Android ($GITHUB_REF_NAME)" "$FILE"
+          # named by Gradle, ex: open-powerly-test-20-Mar.apk or open-powerly-production.apk
+          FILE=$(ls app/android/build/outputs/apk/default/*/*.apk)
+          bash .github/scripts/slack.sh "✅ Android ($(basename "$FILE" .apk))" "$FILE"
 
       - uses: actions/upload-artifact@v7
         if: inputs.upload
