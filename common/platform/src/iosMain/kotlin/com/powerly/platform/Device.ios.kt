@@ -2,6 +2,7 @@
 
 package com.powerly.platform
 
+import com.powerly.core.config.BuildInfo
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
@@ -41,7 +42,11 @@ private object IosDevice : Device {
     override val language: String
         get() = NSLocale.currentLocale.objectForKey(NSLocaleLanguageCode) as? String ?: "en"
 
-    override fun appLink(applicationId: String) = "https://apps.apple.com/app/id6470798141"
+    /** The app's page in the App Store, or the store itself when the app has no id. */
+    override fun appLink(applicationId: String): String {
+        val id = BuildInfo.APP_STORE_ID
+        return if (id.isEmpty()) "https://apps.apple.com" else "https://apps.apple.com/app/id$id"
+    }
 
     override suspend fun isOnline(): Boolean = suspendCancellableCoroutine { continuation ->
         val monitor = nw_path_monitor_create()

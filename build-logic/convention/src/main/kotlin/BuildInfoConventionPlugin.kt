@@ -2,6 +2,7 @@ import com.powerly.AppBuildType
 import com.powerly.GenerateBuildInfo
 import com.powerly.appBuildType
 import com.powerly.appId
+import com.powerly.appStoreId
 import com.powerly.appVersionCode
 import com.powerly.appVersionName
 import com.powerly.libs
@@ -32,6 +33,7 @@ class BuildInfoConventionPlugin : Plugin<Project> {
                 versionName.set(appVersionName)
                 versionCode.set(appVersionCode)
                 appType.set(libs.versionInt("project-appType"))
+                appStoreId.set(target.appStoreId)
                 themeColors.set(target.themeColors)
                 secrets.set(target.secrets(type))
                 outputDir.set(layout.buildDirectory.dir("generated/buildInfo/kotlin"))

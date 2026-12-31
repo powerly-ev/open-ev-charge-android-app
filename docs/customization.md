@@ -45,6 +45,7 @@ python scripts/customize.py --config config.json --logo logo.png --icon icon.png
 | `VERSION_NAME`, `VERSION_CODE` | The version. iOS keeps its numbers only |
 | `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | Android signing, required with `--keystore` |
 | `TEAM_ID`, `BUNDLE_ID` | iOS only: the Apple team, and a bundle ID other than the package name |
+| `APP_STORE_ID` | iOS only: the number in the app's App Store page, for the invite and update links. Without it they open the App Store itself |
 
 Missing optional values keep the project's, and other keys are ignored. Wrong values stop the script before it changes
 anything.
@@ -57,5 +58,9 @@ anything.
 ## iOS
 
 Build the `iosApp-Google` scheme for a customer with a `PLACES_API_KEY`, and `iosApp` for the others.
+
+`fastlane ios deploy` signs the customized app and uploads it to TestFlight, with the `IOS_*` and `APP_STORE_*` values of
+[ci.md](ci.md#repository-secrets) as environment variables. It sets the team, the bundle ID and the build number, and
+keeps the script's other values.
 
 The script empties `iosApp.entitlements`, so station links of `powerly.app` don't open a customized app.

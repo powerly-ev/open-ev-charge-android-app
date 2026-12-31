@@ -39,6 +39,12 @@ val Project.appVersionName: String
 val Project.appVersionCode: Int
     get() = localProperty("VERSION_CODE")?.toIntOrNull() ?: libs.versionInt("project-versionCode")
 
+/** `APP_STORE_ID` of `local.properties`, where empty means none, or the catalog's id. */
+internal val Project.appStoreId: String
+    get() = rootDir.resolve("local.properties").loadProperties().getProperty("APP_STORE_ID")
+        ?.trim()?.removeSurrounding("\"")
+        ?: libs.version("project-appStoreId")
+
 /** The theme colors of `local.properties`, ex: `#008CE9`. Empty when they aren't set. */
 internal val Project.themeColors: Map<String, String>
     get() = listOf("PRIMARY_COLOR", "SECONDARY_COLOR").associateWith { localProperty(it).orEmpty() }

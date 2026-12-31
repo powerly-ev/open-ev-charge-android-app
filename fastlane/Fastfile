@@ -42,7 +42,9 @@ platform :ios do
     get_provisioning_profile(api_key: api_key, app_identifier: bundle_id, output_path: files)
     profile = lane_context[SharedValues::SIGH_NAME]
 
-    File.write('../app/ios/Configuration/Local.xcconfig', <<~CONFIG)
+    # added to the values of scripts/customize.py, and the last value of a key wins
+    File.write('../app/ios/Configuration/Local.xcconfig', <<~CONFIG, mode: 'a')
+
       TEAM_ID=#{team_id}
       PRODUCT_BUNDLE_IDENTIFIER=#{bundle_id}
       CURRENT_PROJECT_VERSION=#{build_number}

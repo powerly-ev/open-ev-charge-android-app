@@ -43,6 +43,9 @@ abstract class GenerateBuildInfo : DefaultTask() {
     abstract val appType: Property<Int>
 
     @get:Input
+    abstract val appStoreId: Property<String>
+
+    @get:Input
     abstract val themeColors: MapProperty<String, String>
 
     @get:Input
@@ -70,6 +73,7 @@ abstract class GenerateBuildInfo : DefaultTask() {
             appendLine("    const val VERSION_NAME: String = ${versionName.get().literal()}")
             appendLine("    const val VERSION_CODE: Int = ${versionCode.get()}")
             appendLine("    const val APP_TYPE: Int = ${appType.get()}")
+            appendLine("    const val APP_STORE_ID: String = ${appStoreId.get().literal()}")
             appendLine()
             (themeColors.get() + secrets.get()).toSortedMap().forEach { (key, value) ->
                 appendLine("    const val $key: String = ${value.literal()}")

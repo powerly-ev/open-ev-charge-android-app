@@ -49,6 +49,8 @@ IOS_ICON_SIZE = 1024
 
 # languages with two codes: Android's old one, and the one iOS and new phones use
 LANGUAGE_ALIASES = {"in": "id", "id": "in", "iw": "he", "he": "iw"}
+# the codes iOS uses in place of Android's
+IOS_LANGUAGES = {"in": "id", "iw": "he", "zh-rCN": "zh-Hans", "zh-rTW": "zh-Hant", "zh-rHK": "zh-Hant-HK"}
 
 
 class ConfigError(Exception):
@@ -163,6 +165,8 @@ def validate(config, keystore):
         raise ConfigError("APP_NAME can't hold '//', '$(' or '${'")
     if "VERSION_CODE" in config and not re.fullmatch(r"[1-9]\d{0,9}", config["VERSION_CODE"]):
         raise ConfigError("VERSION_CODE must be a whole number")
+    if "APP_STORE_ID" in config and not re.fullmatch(r"\d{6,12}", config["APP_STORE_ID"], re.ASCII):
+        raise ConfigError("APP_STORE_ID must be the number of the app's App Store page")
     if "TEAM_ID" in config and not re.fullmatch(r"[A-Z0-9]{10}", config["TEAM_ID"]):
         raise ConfigError("TEAM_ID must be the 10 characters of an Apple team id")
     if keystore:
@@ -201,6 +205,10 @@ def apply_settings(config, primary, secondary, keystore):
             warn(f"{key} is missing, so it keeps the project's value")
 
     local = {key: config[key] for key in ("PACKAGE_NAME", "VERSION_NAME", "VERSION_CODE") if key in config}
+    # empty in place of the project's id, which opens the original app
+    local["APP_STORE_ID"] = config.get("APP_STORE_ID", "")
+    if not local["APP_STORE_ID"]:
+        warn("APP_STORE_ID is missing, so the iOS app's store link opens the App Store only")
     if primary:
         local["PRIMARY_COLOR"] = primary
     if secondary:
@@ -348,6 +356,17 @@ def apply_languages(chosen):
     write(SHARED_RES / "values/strings_locales.xml", "<resources>\n" + array(
         "available_languages", [name for _, name in chosen]
     ) + "\n" + array("available_language_codes", [code for code, _ in chosen]) + "</resources>\n")
+    codes = dict.fromkeys(IOS_LANGUAGES.get(code, code.replace("-r", "-")) for code, _ in chosen)
+    plist = IOS / "iosApp/Info.plist"
+    text, count = re.subn(
+        r"(<key>CFBundleLocalizations</key>\s*<array>\n).*?(\t</array>)",
+        lambda m: m[1] + "".join(f"\t\t<string>{code}</string>\n" for code in codes) + m[2],
+        read(plist),
+        flags=re.DOTALL,
+    )
+    if count != 1:
+        raise RuntimeError(f"CFBundleLocalizations isn't in {plist}")
+    write(plist, text)
     log(f"set the languages: {', '.join(code for code, _ in chosen)}")
 
 
