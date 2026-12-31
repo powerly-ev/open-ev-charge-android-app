@@ -17,7 +17,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
-            implementation(libs.google.places)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.play.services.location)
             implementation(libs.stripe.android)

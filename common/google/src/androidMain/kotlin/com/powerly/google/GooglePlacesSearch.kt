@@ -1,4 +1,4 @@
-package com.powerly.location
+package com.powerly.google
 
 import android.content.Context
 import com.google.android.gms.tasks.Task
@@ -9,14 +9,17 @@ import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.powerly.core.config.BuildInfo
+import com.powerly.location.DeviceLocation
+import com.powerly.location.PlaceItem
+import com.powerly.location.PlacesSearch
 import com.powerly.logging.AppLog
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.core.annotation.Single
 import kotlin.coroutines.resume
 
-/** Searches with the Places SDK. */
+/** Searches with the Google Places SDK. */
 @Single(binds = [PlacesSearch::class])
-internal class AndroidPlacesSearch(private val context: Context) : PlacesSearch {
+internal class GooglePlacesSearch(private val context: Context) : PlacesSearch {
 
     private val apiKey = BuildInfo.PLACES_API_KEY
 

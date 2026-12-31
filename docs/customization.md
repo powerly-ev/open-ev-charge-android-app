@@ -37,7 +37,8 @@ python scripts/customize.py --config config.json --logo logo.png --icon icon.png
 | `PACKAGE_NAME` (required) | The Android package, and the iOS bundle ID with `-` in place of `_` |
 | `API_URL`, `API_TOKEN` (required) | The server |
 | `PUSHER_HOST`, `PUSHER_APP_KEY` | Live charging updates |
-| `PLACES_API_KEY`, `STRIP_PUBLISHABLE_KEY` | Map, place search and payments |
+| `PLACES_API_KEY` | Google Maps and place search, in the Android `gms` flavor and the iOS `iosApp-Google` target |
+| `STRIP_PUBLISHABLE_KEY` | Payments |
 | `PRIVACY_POLICY_URL`, `TERMS_AND_CONDITIONS_URL`, `SUPPORT_NUMBER` | Links and support |
 | `PRIMARY_COLOR`, `SECONDARY_COLOR` | The theme colors |
 | `LOCALE_CODES`, `LOCALE_NAMES` | The languages, from the project or from `strings-translator/res` |
@@ -54,5 +55,7 @@ anything.
 - **Icon:** a square image of 1024x1024, at least 192x192. Keep its content away from the corners, which Android rounds.
 
 ## iOS
+
+Build the `iosApp-Google` scheme for a customer with a `PLACES_API_KEY`, and `iosApp` for the others.
 
 The script empties `iosApp.entitlements`, so station links of `powerly.app` don't open a customized app.

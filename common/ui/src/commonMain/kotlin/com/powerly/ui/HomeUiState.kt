@@ -8,7 +8,7 @@ class HomeUiState(val deviceHelper: DeviceHelper? = null) {
     val hasSupportNumber = deviceHelper?.supportNumber?.isNotBlank() ?: true
     val languageCode = mutableStateOf("en")
     val isLoggedIn = mutableStateOf(false)
-    val supportMap = mutableStateOf(deviceHelper?.supportMap ?: false)
+    val supportMap = mutableStateOf(deviceHelper != null)
     val userName = mutableStateOf("")
     val balance = mutableStateOf("0.00")
     val currency = mutableStateOf("SAR")

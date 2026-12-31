@@ -44,7 +44,7 @@ How the shared code for Android, iOS and Web (Wasm) is organized and set up. See
 | Group | Holds | Folders |
 |---|---|---|
 | `core`, `feature` | Common code only | `src/main/java`, `src/test/java` |
-| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain`, and in `common:ui` also `mobileMain` for Android and iOS, and `skikoMain` for iOS and web |
+| `common` | Shared UI and all platform code | `src/commonMain/kotlin`, `androidMain`, `iosMain`, `wasmJsMain`, `skikoMain` in `common:ui` for iOS and web, and `mobileMain` in `common:google` for Android and iOS |
 
 | Plugin | Adds |
 |---|---|
@@ -97,7 +97,7 @@ The files are in the project root.
   `VERSION_CODE`. Signing keys can also come from environment variables.
 - **Secrets:** `secrets.debug.properties` for debug, `secrets.production.properties` for release and preRelease.
   Missing keys are read from `secrets.default.properties`.
-- **gms flavor:** needs `app/android/src/gms/google-services.json`.
+- **gms flavor:** `app/android/src/gms/google-services.json` is optional. Without it the flavor has no Firebase.
 - **CI:** the workflows write these files from the repository secrets, see [CI Workflows](ci.md).
 - **iOS:** `app/ios/Configuration/Config.xcconfig`, with machine values in `Local.xcconfig`.
 - **Theme colors:** optional `PRIMARY_COLOR` and `SECONDARY_COLOR` in `local.properties`, ex: `#008CE9`.
@@ -151,10 +151,23 @@ Tapping a message opens the station in its `cp_id`, or the app on its current sc
 
 ## Map
 
-- **Android and iOS:** Google Maps. `PLACES_API_KEY` also needs the Maps SDK for Android and the Maps SDK for iOS.
-- **iOS:** the Xcode project has the `ios-maps-sdk` package. Keep it at the version `kmp-maps-compose` was built with:
-  `10.15.0` for `0.7.0`.
-- **Web:** MapLibre with OpenFreeMap, which need no key.
+`PlatformMap` in `common:ui` is the map of the app.
+
+- **All platforms:** `OpenStreetMap`, which is MapLibre with OpenFreeMap. It needs no key. On iOS, the Xcode project links
+  the system libraries MapLibre uses, in **Other Linker Flags**.
+- **Android `gms` flavor and iOS `iosApp-Google` target:** Google Maps, when `PLACES_API_KEY` is set. The key needs the
+  Maps SDK for Android and the Maps SDK for iOS.
+
+`common:google` holds the Google map and place search. `flavorModules()` replaces the shared ones with them:
+
+| App | Its `flavorModules()` |
+|---|---|
+| Android | `app/android/src/gms` and `src/default` |
+| iOS | `app/shared/src/iosGoogle` and `src/iosDefault` |
+
+The `iosApp-Google` target builds the shared code with `-PiosGoogle=true`, and has the `ios-maps-sdk` package. Keep the
+package at the version `kmp-maps-compose` was built with: `10.15.0` for `0.7.0`. Settings of one target must also be set
+on the other.
 
 ## Scanner
 
@@ -162,8 +175,12 @@ On web the camera covers what is drawn over it, so the frame and the flash butto
 
 ## Location and places
 
-`PLACES_API_KEY` needs the Places API (New), and must allow the app that calls it. A Google key can be
-restricted to one kind of app: Android, iOS or websites. Addresses are a placeholder on web.
+- **All platforms:** Photon, which needs no key. Its public server is for occasional searches: for production, run your own
+  and set its address in `PhotonPlacesSearch`. It returns English, German, French or local names.
+- **Android `gms` flavor and iOS `iosApp-Google` target:** Google Places, when `PLACES_API_KEY` is set. The key needs the
+  Places API (New). One key serves both apps, so don't restrict it to only one of them.
+
+Addresses are a placeholder on web.
 
 ## Logging
 

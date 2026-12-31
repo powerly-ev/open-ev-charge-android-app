@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import com.powerly.core.domain.model.location.Target
 import com.powerly.logging.AppLog
+import org.koin.core.annotation.Single
 import org.maplibre.compose.camera.CameraAnimation
 import org.maplibre.compose.camera.CameraMoveReason
 import org.maplibre.compose.camera.CameraPosition
@@ -33,7 +34,7 @@ import org.maplibre.spatialk.geojson.Position
 import kotlin.time.Duration.Companion.milliseconds
 import org.maplibre.compose.map.rememberMapState as rememberMaplibreState
 
-private const val TAG = "PlatformMap"
+private const val TAG = "OpenStreetMap"
 
 /** OpenFreeMap, which needs no account or key. */
 private const val STYLE_URL = "https://tiles.openfreemap.org/styles/positron"
@@ -71,93 +72,98 @@ private class MaplibreCamera(val state: MapState) : MapCamera {
         )
 }
 
-@Composable
-internal actual fun rememberMapCamera(target: Target, zoom: Float): MapCamera {
-    val state = rememberMaplibreState(
-        baseStyle = BaseStyle.Uri(STYLE_URL),
-        initialCameraPosition = cameraPosition(target, zoom)
-    )
-    return remember(state) { MaplibreCamera(state) }
-}
+/** OpenStreetMap, drawn by MapLibre. */
+@Single(binds = [PlatformMap::class])
+internal class OpenStreetMap : PlatformMap {
 
-@Composable
-internal actual fun PlatformMap(
-    camera: MapCamera,
-    mapState: MapViewState,
-    onMapLoaded: () -> Unit,
-    onMapClick: () -> Unit,
-    onMapLongClick: () -> Unit,
-    content: @Composable () -> Unit
-) {
-    val state = (camera as MaplibreCamera).state
-    val currentOnMapClick by rememberUpdatedState(onMapClick)
-    val currentOnMapLongClick by rememberUpdatedState(onMapLongClick)
-    val loadState = state.style.loadState
-
-    LaunchedEffect(loadState) {
-        if (loadState is StyleLoadState.Failed) {
-            AppLog.e(TAG, "can't load the map - ${loadState.reason}")
-            onMapLoaded()
-        } else if (loadState == StyleLoadState.Ready) onMapLoaded()
+    @Composable
+    override fun rememberCamera(target: Target, zoom: Float): MapCamera {
+        val state = rememberMaplibreState(
+            baseStyle = BaseStyle.Uri(STYLE_URL),
+            initialCameraPosition = cameraPosition(target, zoom)
+        )
+        return remember(state) { MaplibreCamera(state) }
     }
 
-    val interactions = remember(mapState) {
-        MapInteractions {
-            this.camera {
-                pan { enabled = mapState.scrollGesturesEnabled }
-                zoom { enabled = mapState.zoomGesturesEnabled }
-            }
-            callbacks {
-                click {
-                    onEvent {
-                        currentOnMapClick()
-                        ClickResult.Consume
-                    }
+    @Composable
+    override fun Map(
+        camera: MapCamera,
+        mapState: MapViewState,
+        onMapLoaded: () -> Unit,
+        onMapClick: () -> Unit,
+        onMapLongClick: () -> Unit,
+        content: @Composable () -> Unit
+    ) {
+        val state = (camera as MaplibreCamera).state
+        val currentOnMapClick by rememberUpdatedState(onMapClick)
+        val currentOnMapLongClick by rememberUpdatedState(onMapLongClick)
+        val loadState = state.style.loadState
+
+        LaunchedEffect(loadState) {
+            if (loadState is StyleLoadState.Failed) {
+                AppLog.e(TAG, "can't load the map - ${loadState.reason}")
+                onMapLoaded()
+            } else if (loadState == StyleLoadState.Ready) onMapLoaded()
+        }
+
+        val interactions = remember(mapState) {
+            MapInteractions {
+                this.camera {
+                    pan { enabled = mapState.scrollGesturesEnabled }
+                    zoom { enabled = mapState.zoomGesturesEnabled }
                 }
-                longClick {
-                    onEvent {
-                        currentOnMapLongClick()
-                        ClickResult.Consume
+                callbacks {
+                    click {
+                        onEvent {
+                            currentOnMapClick()
+                            ClickResult.Consume
+                        }
+                    }
+                    longClick {
+                        onEvent {
+                            currentOnMapLongClick()
+                            ClickResult.Consume
+                        }
                     }
                 }
             }
         }
-    }
 
-    MaplibreMap(
-        modifier = Modifier.fillMaxSize(),
-        state = state,
-        cameraConstraints = remember(mapState) {
-            CameraConstraints { maxZoom = mapState.maxZoom - ZOOM_OFFSET }
-        },
-        interactions = interactions
-    ) {
-        CompositionLocalProvider(LocalMapOverlay provides this) { content() }
-        include(MapOverlay.AttributionOnly)
-    }
-}
-
-@Composable
-internal actual fun MapMarker(
-    position: Target,
-    zIndex: Float,
-    keys: List<Any>,
-    onClick: () -> Unit,
-    content: @Composable () -> Unit
-) {
-    val overlay = LocalMapOverlay.current ?: return
-    with(overlay) {
-        Box(
-            modifier = Modifier
-                .placedAt(position.toPosition, Alignment.BottomCenter)
-                .zIndex(zIndex)
-                .clickable(
-                    interactionSource = null,
-                    indication = null,
-                    onClick = onClick
-                )
+        MaplibreMap(
+            modifier = Modifier.fillMaxSize(),
+            state = state,
+            cameraConstraints = remember(mapState) {
+                CameraConstraints { maxZoom = mapState.maxZoom - ZOOM_OFFSET }
+            },
+            interactions = interactions
         ) {
-            content()
+            CompositionLocalProvider(LocalMapOverlay provides this) { content() }
+            include(MapOverlay.AttributionOnly)
+        }
+    }
+
+    @Composable
+    override fun Marker(
+        position: Target,
+        zIndex: Float,
+        keys: List<Any>,
+        onClick: () -> Unit,
+        content: @Composable () -> Unit
+    ) {
+        val overlay = LocalMapOverlay.current ?: return
+        with(overlay) {
+            Box(
+                modifier = Modifier
+                    .placedAt(position.toPosition, Alignment.BottomCenter)
+                    .zIndex(zIndex)
+                    .clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClick = onClick
+                    )
+            ) {
+                content()
+            }
         }
     }
 }

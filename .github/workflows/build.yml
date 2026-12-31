@@ -114,11 +114,13 @@ jobs:
 
       # the Xcode project runs Gradle to build the shared framework
       - name: Build the app
+        env:
+          IOS_SCHEME: ${{ vars.IOS_SCHEME || 'iosApp' }}
         run: |
           if [ "$PRODUCTION" = true ]; then CONFIGURATION=Release; else CONFIGURATION=Debug; fi
           xcodebuild archive \
             -project app/ios/iosApp.xcodeproj \
-            -scheme iosApp \
+            -scheme "$IOS_SCHEME" \
             -configuration "$CONFIGURATION" \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Powerly.xcarchive" \

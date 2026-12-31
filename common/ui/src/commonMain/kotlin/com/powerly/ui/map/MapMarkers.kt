@@ -33,6 +33,7 @@ import com.powerly.ui.theme.AppTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 /**
  * The marker of a station. The selected one is larger.
@@ -72,7 +73,7 @@ fun PowerSourceMarker(
         else -> stringResource(Res.string.station_new)
     }
 
-    MapMarker(
+    koinInject<PlatformMap>().Marker(
         position = Target(location.latitude + placement, location.longitude),
         zIndex = if (powerSource.isExternal.not()) 3f else if (isSelected) 2f else 1f,
         keys = listOf(powerSource.id, isSelected, rating.orEmpty()),

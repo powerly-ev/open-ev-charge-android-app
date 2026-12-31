@@ -24,6 +24,7 @@ import com.powerly.core.managers.PlacesManager
 import com.powerly.logging.AppLog
 import com.powerly.resources.Res
 import com.powerly.resources.ic_location_pin
+import com.powerly.ui.extensions.isPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -105,8 +106,7 @@ fun MyMapScreen(
 }
 
 /**
- * The map: Google Maps on Android and iOS, and OpenStreetMap on web. Shows nothing until [mapState]
- * has a location.
+ * The app's [PlatformMap]. Shows nothing in previews, or until [mapState] has a location.
  *
  * @param onMapDrag Called one second after the user moved the map.
  * @param onCameraLongMove Called when the user moved the map more than 50 km.
@@ -122,13 +122,15 @@ fun MyMapView(
     onCameraLongMove: ((Double, Double) -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
+    if (isPreview()) return
+    val map = koinInject<PlatformMap>()
     val coroutineScope = rememberCoroutineScope()
     var centerLocation by remember { mapState.centerLocation }
     val location = centerLocation ?: return
-    val camera = rememberMapCamera(location, mapState.zoom)
+    val camera = map.rememberCamera(location, mapState.zoom)
     val placesManager = if (mapState.observeLocation) koinInject<PlacesManager>() else null
 
-    PlatformMap(
+    map.Map(
         camera = camera,
         mapState = mapState,
         onMapLoaded = { onMapLoaded?.invoke() },

@@ -13,6 +13,9 @@ platform :ios do
 
     team_id = ENV['IOS_TEAM_ID'].strip
     bundle_id = ENV['IOS_BUNDLE_ID'].strip
+    # iosApp, or iosApp-Google
+    scheme = ENV['IOS_SCHEME'].to_s.strip
+    scheme = 'iosApp' if scheme.empty?
     files = Dir.mktmpdir
 
     api_key = app_store_connect_api_key(
@@ -46,7 +49,7 @@ platform :ios do
     CONFIG
     update_code_signing_settings(
       path: 'app/ios/iosApp.xcodeproj',
-      targets: ['iosApp'],
+      targets: [scheme],
       use_automatic_signing: false,
       team_id: team_id,
       code_sign_identity: 'Apple Distribution',
@@ -54,7 +57,7 @@ platform :ios do
     )
     build_app(
       project: 'app/ios/iosApp.xcodeproj',
-      scheme: 'iosApp',
+      scheme: scheme,
       configuration: ENV['CONFIGURATION'] || 'Release',
       xcargs: 'ENABLE_DEBUG_DYLIB=NO',
       export_method: 'app-store',

@@ -81,7 +81,7 @@ The web app has [some limits](docs/kmp.md#payments): adding cards, place search 
 - Coroutines
 - Multiplatform Settings for local persistence
 - Koin for dependency injection
-- Google Maps on Android and iOS, MapLibre on web
+- MapLibre with OpenStreetMap, and Google Maps in the Android `gms` flavor and the iOS `iosApp-Google` target
 - Stripe on Android and iOS
 - GitHub Actions for CI/CD, with Fastlane for TestFlight
 
@@ -126,7 +126,7 @@ SUPPORT_NUMBER=your_support_number
 | Key | Used for |
 |---|---|
 | `API_BASE_URL`, `API_KEY` | The test or production server |
-| `PLACES_API_KEY` | The map on Android and iOS, and place search |
+| `PLACES_API_KEY` | Optional: Google Maps and place search, in the Android `gms` flavor and the iOS `iosApp-Google` target |
 | `STRIP_PUBLISHABLE_KEY` | Payments |
 | `PUSHER_HOST`, `PUSHER_APP_KEY` | Live charging updates |
 | `PRIVACY_POLICY_URL`, `TERMS_AND_CONDITIONS_URL`, `SUPPORT_NUMBER` | Optional links and support number |
@@ -166,8 +166,8 @@ The APKs are in `app/android/build/outputs/apk/`.
 
 | Flavor | Holds |
 |---|---|
-| `default` | The app without Firebase |
-| `gms` | Adds Firebase Messaging and Crashlytics. Needs a `google-services.json` in `app/android/src/gms/` |
+| `default` | The free map and place search, which need no key |
+| `gms` | Google Maps and Google Places when `PLACES_API_KEY` is set, and Firebase Messaging and Crashlytics when `app/android/src/gms/google-services.json` exists |
 
 | Build type | Holds |
 |---|---|
@@ -185,7 +185,12 @@ Join them for the task name, ex: `assembleGmsRelease`.
    TEAM_ID=your_team_id
    ```
 
-2. Open `app/ios/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme.
+2. Open `app/ios/iosApp.xcodeproj` in Xcode and run a scheme:
+
+| Scheme | Holds |
+|---|---|
+| `iosApp` | The free map and place search, which need no key |
+| `iosApp-Google` | Google Maps and Google Places when `PLACES_API_KEY` is set |
 
 The `Debug` configuration uses the test server, and `Release` the production one. Push messages need
 [more setup](docs/kmp.md#push-messages).

@@ -55,6 +55,7 @@ open-ev-charge
 │   └── managers           # Location, places, live updates, notifications, reminders
 │
 ├── common
+│   ├── google             # Google Maps and Google Places, for Android and iOS
 │   ├── navigation         # The routes of the app
 │   ├── platform           # Platform code: logging, storage, HTTP, location, notifications, Stripe
 │   ├── ui                 # Theme and reusable Compose components
@@ -70,7 +71,7 @@ open-ev-charge
 
 - **Dependency injection:** [Koin](https://insert-koin.io/) with annotations. Each module declares its own definitions, and `app:shared` loads them all.
 - **Libraries:** dependencies and versions are in the Gradle [version catalog](https://docs.gradle.org/current/userguide/version_catalogs.html) (`gradle/libs.versions.toml`).
-- **iOS packages:** Google Maps and Stripe are Swift packages of the Xcode project.
+- **iOS packages:** Stripe, and Google Maps in `iosApp-Google`, are Swift packages of the Xcode project.
 
 ---
 
@@ -84,7 +85,8 @@ open-ev-charge
 - **Asynchrony:** Kotlin Coroutines & Flow
 - **Dependency injection:** [Koin](https://insert-koin.io/)
 - **Image loading:** [Coil](https://coil-kt.github.io/coil/)
-- **Maps:** Google Maps on Android and iOS, [MapLibre](https://maplibre.org/) on web
+- **Maps:** [MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/), and Google Maps in the Android `gms` flavor and the iOS `iosApp-Google` target
+- **Place search:** [Photon](https://photon.komoot.io/), and Google Places in `gms` and `iosApp-Google`
 - **Payments:** [Stripe](https://stripe.com/) on Android and iOS
 
 ### Tests
@@ -130,14 +132,21 @@ maestro test .maestro/login.yaml
 
 | Flavor | Holds |
 |---|---|
-| `default` | The app without Firebase and Google services plugins |
-| `gms` | Adds Firebase Cloud Messaging and Crashlytics. Needs `google-services.json` in `app/android/src/gms/` |
+| `default` | The free map and place search, without Firebase |
+| `gms` | Google Maps and Google Places when `PLACES_API_KEY` is set, and Firebase Messaging and Crashlytics when `app/android/src/gms/google-services.json` exists |
 
 Every flavor has every build type, ex: `defaultDebug` and `gmsPreRelease`.
 
 ### iOS and web
 
 They have two builds: debug on the test server, and release on the production server.
+
+| iOS target | Holds |
+|---|---|
+| `iosApp` | The free map and place search |
+| `iosApp-Google` | Google Maps and Google Places when `PLACES_API_KEY` is set |
+
+Both targets are the same app, with the same bundle ID.
 
 ---
 

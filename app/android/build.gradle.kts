@@ -12,8 +12,9 @@ plugins {
     alias(libs.plugins.powerly.koin)
 }
 
-// the Google services plugins need google-services.json, so they only run for the gms flavor
-if (gradle.startParameter.taskNames.any { it.contains("gms", ignoreCase = true) }) {
+// the Google services plugins need google-services.json. Without it the gms flavor has no Firebase
+val hasFirebase = file("src/gms/google-services.json").isFile
+if (hasFirebase && gradle.startParameter.taskNames.any { it.contains("gms", ignoreCase = true) }) {
     pluginManager.apply(libs.plugins.google.services.get().pluginId)
     pluginManager.apply(libs.plugins.firebase.crashlytics.get().pluginId)
 }
@@ -98,7 +99,7 @@ android {
             isDefault = true
             dimension = "services"
         }
-        // adds firebase messaging and crashlytics
+        // google maps and places, firebase messaging and crashlytics
         create("gms") {
             dimension = "services"
         }
@@ -126,6 +127,10 @@ android {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { appBuildName(variant.name, it) }
+        // Google Maps replaces MapLibre
+        if (variant.flavorName == "gms" && mapsApiKey.isNotBlank()) {
+            variant.packaging.jniLibs.excludes.add("**/libmaplibre-native-*.so")
+        }
     }
 }
 
@@ -150,6 +155,7 @@ dependencies {
     "gmsImplementation"(platform(libs.firebase.bom))
     "gmsImplementation"(libs.firebase.messaging)
     "gmsImplementation"(libs.firebase.crashlytics)
+    "gmsImplementation"(projects.common.google)
 
     // on-device tests
     androidTestImplementation(projects.common.resources)

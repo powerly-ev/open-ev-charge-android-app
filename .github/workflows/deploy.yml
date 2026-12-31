@@ -84,6 +84,7 @@ jobs:
         working-directory: fastlane
         env:
           CONFIGURATION: ${{ github.ref_name == 'main' && 'Release' || 'Debug' }}
+          IOS_SCHEME: ${{ vars.IOS_SCHEME || 'iosApp' }}
           IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
           IOS_BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
           IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}

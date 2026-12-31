@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.powerly.kmp.feature)
 }
 
+// the iosApp-Google target of app/ios builds with -PiosGoogle=true
+val iosGoogle = providers.gradleProperty("iosGoogle").orNull.toBoolean()
+
 kotlin {
     // the framework app/ios links
     targets.withType<KotlinNativeTarget>().configureEach {
@@ -43,6 +46,12 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
+        }
+        iosMain.configure {
+            kotlin.srcDir(if (iosGoogle) "src/iosGoogle/kotlin" else "src/iosDefault/kotlin")
+            dependencies {
+                if (iosGoogle) implementation(projects.common.google)
+            }
         }
     }
 }

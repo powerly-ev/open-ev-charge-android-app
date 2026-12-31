@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.Locale
 
 actual val device: Device = AndroidDevice
 
@@ -21,6 +22,8 @@ private object AndroidDevice : Device {
         }
 
     override val version: String get() = Build.VERSION.RELEASE.orEmpty()
+
+    override val language: String get() = Locale.getDefault().language
 
     override fun appLink(applicationId: String) =
         "https://play.google.com/store/apps/details?id=$applicationId"
