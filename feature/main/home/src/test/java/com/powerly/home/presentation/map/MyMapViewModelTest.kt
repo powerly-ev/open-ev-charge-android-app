@@ -26,6 +26,8 @@ class MyMapViewModelTest {
     private val lastKnown = Target(24.7136, 46.6753)
     private val station = PowerSource(id = "p1", latitude = 24.72, longitude = 46.68)
 
+    private val farStation = PowerSource(id = "p3", latitude = 25.0, longitude = 46.68)
+
     private fun givenLocations(current: Target?) {
         coEvery { locationManager.requestLocation(forceUpdate = false) } returns lastKnown
         coEvery { locationManager.requestLocation(forceUpdate = true) } returns current
@@ -43,6 +45,31 @@ class MyMapViewModelTest {
     }
 
     @Test
+    fun `the map opens at the nearest station within 10 km`() = runTest {
+        givenLocations(current = null)
+        val further = PowerSource(id = "p2", latitude = 24.75, longitude = 46.70)
+        coEvery { repository.getNearPowerSources(any(), any()) } returns
+            SourcesStatus.Success(listOf(further, station))
+        viewModel.initMap()
+        viewModel.loadNearPowerSources()
+
+        assertEquals(24.72, viewModel.mapState.latitude, 0.0)
+        assertEquals(station, viewModel.nearestStation())
+    }
+
+    @Test
+    fun `the map opens at the user when no station is within 10 km`() = runTest {
+        givenLocations(current = null)
+        coEvery { repository.getNearPowerSources(any(), any()) } returns
+            SourcesStatus.Success(listOf(farStation))
+        viewModel.initMap()
+        viewModel.loadNearPowerSources()
+
+        assertEquals(lastKnown.latitude, viewModel.mapState.latitude, 0.0)
+        assertEquals(farStation, viewModel.nearestStation())
+    }
+
+    @Test
     fun `refreshLocation loads the stations again when the user is somewhere else`() = runTest {
         val jeddah = Target(21.4858, 39.1925)
         givenLocations(current = jeddah)
@@ -56,13 +83,12 @@ class MyMapViewModelTest {
     }
 
     @Test
-    fun `refreshLocation only centers the map when the user didn't move`() = runTest {
-        val current = Target(24.7137, 46.6754)
-        givenLocations(current = current)
+    fun `refreshLocation keeps the map when the user didn't move`() = runTest {
+        givenLocations(current = Target(24.7137, 46.6754))
         viewModel.initMap()
         viewModel.refreshLocation(loadStations = true)
 
-        assertEquals(current.latitude, viewModel.mapState.latitude, 0.0)
+        assertEquals(lastKnown.latitude, viewModel.mapState.latitude, 0.0)
         coVerify(exactly = 0) { repository.getNearPowerSources(any(), any()) }
     }
 }
