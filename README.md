@@ -8,9 +8,9 @@
 ---
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/powerly-ev/open-ev-charge-android-app)](https://github.com/powerly-ev/open-ev-charge-android-app/issues)
-[![Releases](https://img.shields.io/github/v/release/powerly-ev/open-ev-charge-android-app?include_prereleases&sort=semver)](https://github.com/powerly-ev/open-ev-charge-android-app/releases)
-[![Stars](https://img.shields.io/github/stars/powerly-ev/open-ev-charge-android-app)](https://github.com/powerly-ev/open-ev-charge-android-app/stargazers)
+[![Issues](https://img.shields.io/github/issues/powerly-ev/open-ev-charge-app)](https://github.com/powerly-ev/open-ev-charge-app/issues)
+[![Releases](https://img.shields.io/github/v/release/powerly-ev/open-ev-charge-app?include_prereleases&sort=semver)](https://github.com/powerly-ev/open-ev-charge-app/releases)
+[![Stars](https://img.shields.io/github/stars/powerly-ev/open-ev-charge-app)](https://github.com/powerly-ev/open-ev-charge-app/stargazers)
 
 ---
 
@@ -87,8 +87,8 @@ The web app has [some limits](docs/kmp.md#payments): adding cards and push messa
 You need JDK 21 and Android Studio, and for iOS a Mac with Xcode 26.
 
 ```bash
-git clone https://github.com/powerly-ev/open-ev-charge-android-app.git
-cd open-ev-charge-android-app
+git clone https://github.com/powerly-ev/open-ev-charge-app.git
+cd open-ev-charge-app
 ```
 
 Add your server and keys in `secrets.debug.properties`, as described in [Configuration](docs/build.md#configuration). The
